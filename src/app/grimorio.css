@@ -306,3 +306,92 @@ table.conta td{border-color:var(--line)}
 /* o reset do Tailwind deixa todo <svg> como bloco: os ícones do Grimório andam junto com o texto */
 .ic,.emb{display:inline-block}
 .res .rot{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+
+/* =====================================================================
+   Desktop (≥1200px): a mesa inteira. Placa do herói pregada à esquerda,
+   aba em duas colunas; a coluna de controles fica fixa enquanto a lista rola.
+   ===================================================================== */
+.placa-heroi{display:none}
+@media(min-width:1200px){
+  #topo .cabecalho-in,.barra-heroi .abas{max-width:1600px;padding-left:var(--s-6);padding-right:var(--s-6)}
+  .barra-heroi .abas{padding-top:var(--s-2);padding-bottom:var(--s-2)}
+  .barra-heroi .status,.barra-heroi .pv-rapido{display:none}
+  .mesa-app{display:grid;grid-template-columns:340px minmax(0,1fr);gap:var(--s-6);max-width:1600px;margin:0 auto;padding:var(--s-5) var(--s-6) 0;align-items:start}
+  .mesa-app>main{max-width:none;margin:0;padding:0 0 160px;min-width:0}
+  .placa-heroi{display:block;position:sticky;top:76px;max-height:calc(100vh - 92px);overflow-y:auto;padding:var(--s-4) var(--s-4) var(--s-5);scrollbar-width:thin}
+  .so-movel{display:none}
+  .colunas{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--s-6);align-items:start}
+  .colunas.iguais{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .colunas>div>:first-child{margin-top:0}
+  .col-fixa{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow-y:auto;padding:0 6px 4px 0;scrollbar-width:thin}
+  .mesa{margin:0;padding:var(--s-5)}
+  .pericias{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+  .confirmar-nivel{text-align:center}
+  .col-fixa>.grade{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .col-fixa input[type=text]{flex:1 1 220px}
+}
+
+/* ---------- placa do herói ---------- */
+.placa-heroi{--tx:var(--on-placa);--mut:color-mix(in srgb,var(--on-placa) 68%,transparent);--line:color-mix(in srgb,var(--aro) 26%,transparent);
+  --musgo-tx:color-mix(in srgb,white 35%,var(--musgo));--lacre-tx:color-mix(in srgb,white 45%,var(--lacre));--ametista-tx:color-mix(in srgb,white 55%,var(--ametista));
+  /* pregos de latão nos quatro cantos, como a ficha presa na mesa */
+  background:
+    radial-gradient(circle at 12px 12px,var(--aro) 0 3px,transparent 3.5px),radial-gradient(circle at calc(100% - 12px) 12px,var(--aro) 0 3px,transparent 3.5px),
+    radial-gradient(circle at 12px calc(100% - 12px),var(--aro) 0 3px,transparent 3.5px),radial-gradient(circle at calc(100% - 12px) calc(100% - 12px),var(--aro) 0 3px,transparent 3.5px),
+    radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--madeira) 32%,var(--placa)),var(--placa) 70%)}
+:where(.placa-heroi) button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+.placa-heroi section{padding:var(--s-3) 0;border-top:1px solid var(--line)}
+.ph-cab{display:flex;gap:var(--s-3);align-items:center;padding:var(--s-2) var(--s-2) var(--s-3)}
+.ph-nivel{--c:var(--mostarda);flex:none}
+.ph-nivel .n{font:400 36px/1 var(--display);color:var(--mostarda);text-shadow:0 2px 0 var(--couro)}
+.ph-nivel:hover{filter:brightness(1.12)}
+.ph-nome{font:400 27px/1.05 var(--display);color:var(--on-placa);margin:0 0 6px;overflow-wrap:anywhere}
+.ph-nome::before{display:none}
+.ph-quem{font:italic 500 15px/1.4 var(--body);color:var(--mut);margin:0}
+.ph-pv .barra{display:block;width:100%;height:32px;cursor:pointer}
+.ph-pv .barra>b{line-height:30px;font-size:16px}
+.ph-pv .barra:hover{filter:brightness(1.08)}
+.ph-pv-acoes{display:flex;gap:6px;align-items:center;margin-top:var(--s-3)}
+.ph-pv-acoes input{width:78px;min-height:38px;padding:6px 10px;background:var(--couro);color:var(--on-placa);border-color:color-mix(in srgb,var(--aro) 40%,transparent)}
+.ph-pv-acoes .btn{margin-bottom:var(--press)}
+.ph-pv-acoes .btn.fantasma{color:var(--mut)}
+.ph-numeros{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ph-numeros button{display:grid;justify-items:center;gap:2px;padding:8px 2px;border-radius:var(--r2);background:var(--couro);border:1px solid var(--line)}
+.ph-numeros button:hover{border-color:var(--aro)}
+.ph-numeros b{font:400 22px/1.1 var(--display);color:var(--on-placa)}
+.ph-numeros span:not(.hex){font:700 12px/1.2 var(--body);color:var(--mut)}
+.ph-numeros .hex{display:none}
+/* atributos: seis hexágonos (o motivo do sistema), aro musgo = teste de resistência treinado */
+.ph-attrs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 6px;justify-items:center}
+.ph-attrs button{--c:color-mix(in srgb,var(--aro) 55%,transparent);position:relative;width:96px;height:86px;display:grid;align-content:center;justify-items:center;gap:1px;
+  background:var(--c);clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}
+.ph-attrs button::before{content:"";position:absolute;inset:3px;background:radial-gradient(circle at 50% 30%,var(--couro-2),var(--couro));clip-path:inherit}
+.ph-attrs button>*{position:relative}
+.ph-attrs button.tr-prof{--c:var(--musgo)}
+.ph-attrs button:hover{filter:brightness(1.15)}
+.ph-mod{font:400 24px/1 var(--display);color:var(--on-placa)}
+.ph-attr-nome{font:800 13px/1 var(--body);color:var(--mostarda)}
+.ph-tr{font:600 12px/1 var(--body);color:var(--mut)}
+.ph-attrs button.tr-prof .ph-tr{color:var(--musgo-tx);font-weight:800}
+.ph-attrs button.tr-prof .ph-tr::before{content:"● "}
+.ph-rec{display:flex;width:100%;justify-content:space-between;align-items:center;gap:var(--s-3);padding:7px 2px;border-radius:6px}
+.ph-rec:hover{background:color-mix(in srgb,white 5%,transparent)}
+.ph-rec-nome{font:700 15px/1.2 var(--body);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.ph-rec-nome .ic{width:16px;height:16px;color:var(--mut)}
+.ph-rec-val{display:inline-flex;gap:var(--s-2);align-items:center}
+.ph-nivel-esp{display:inline-flex;align-items:center;gap:4px}
+.ph-nivel-esp small{font:700 12px/1 var(--body);color:var(--mut)}
+.ph-poco{width:130px;height:22px}
+.ph-poco>b{line-height:20px;font-size:13px}
+.usos{display:inline-flex;gap:3px}
+.usos i{width:17px;height:15px;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}
+.usos-magia i{background:radial-gradient(circle at 40% 30%,color-mix(in srgb,white 30%,var(--ametista)),var(--ametista))}
+.usos-uso i{background:radial-gradient(circle at 40% 30%,color-mix(in srgb,white 30%,var(--oliva)),var(--oliva))}
+.usos i.gasto{background:color-mix(in srgb,var(--on-placa) 18%,transparent)}
+.ph-estado{display:flex;flex-wrap:wrap;gap:6px}
+.ph-tag{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:4px 12px;border-radius:var(--pill);font:700 14px/1 var(--body);border:1px solid var(--line)}
+.ph-tag.turno{background:color-mix(in srgb,var(--petroleo) 40%,transparent);border-color:var(--petroleo)}
+.ph-tag.conc{background:color-mix(in srgb,var(--ametista) 40%,transparent);border-color:var(--ametista)}
+.ph-tag.alerta{background:color-mix(in srgb,var(--lacre) 35%,transparent);border-color:var(--lacre)}
+.ph-salvo{margin:var(--s-2) 0 0;font-size:14px;color:var(--mut)}
+.ph-salvo.erro{color:var(--lacre-tx);font-weight:700}

@@ -54,7 +54,8 @@ export function TelaInv() {
   const [cat, setCat] = useState("arma:Adaga"), [qtd, setQtd] = useState("1"), [livre, setLivre] = useState("");
   const grupos: [Item["tipo"], string][] = [["arma", "Armas"], ["armadura", "Armaduras"], ["escudo", "Escudos"], ["item", "Itens e equipamento"]];
   return (
-    <>
+    <div className="colunas">
+      <div className="col-fixa">
       <div className="grade">
         <Stat k="ca" v={ca.valor} rot="CA atual" s={ca.nome} />
         <div className="stat"><div className="k">Mãos ocupadas</div><div className="v">{R.maosUsadas(c)}/2</div></div>
@@ -68,10 +69,6 @@ export function TelaInv() {
         Regras de equipar: você tem 2 mãos (escudo ocupa 1; armas de duas mãos ocupam 2). Só uma armadura por vez.{" "}
         {c.emCombate ? <><b>Em combate:</b> sacar ou guardar uma arma usa a interação grátis do turno (a segunda custa sua ação); escudo custa 1 ação; armadura não dá para trocar.</> : "Fora de combate, trocar é livre (armadura pesada leva 10 minutos para vestir)."} <Ix k="objeto" />
       </div>
-      {grupos.map(([t, n]) => {
-        const g = c.inv.filter((i) => i.tipo === t);
-        return g.length ? <div key={t}><h2>{n}</h2><div className="card">{g.map((i) => <ItemInv key={i.id} i={i} />)}</div></div> : null;
-      })}
       <h2>Adicionar item</h2>
       <div className="card">
         <div className="linha">
@@ -92,7 +89,14 @@ export function TelaInv() {
           <button type="button" className="btn" onClick={() => { A.invLivre(livre); setLivre(""); }}>Adicionar texto livre</button>
         </div>
       </div>
-    </>
+      </div>
+      <div>
+      {grupos.map(([t, n]) => {
+        const g = c.inv.filter((i) => i.tipo === t);
+        return g.length ? <div key={t}><h2>{n}</h2><div className="card">{g.map((i) => <ItemInv key={i.id} i={i} />)}</div></div> : null;
+      })}
+      </div>
+    </div>
   );
 }
 
@@ -101,7 +105,7 @@ export function TelaDesc() {
   const s = useStore(), A = acoes(s), c = s.C!;
   const max = R.maxPV(c);
   return (
-    <>
+    <div className="colunas iguais">
       <div className="card">
         <h3>Descanso curto (1 hora)</h3>
         <ul className="peq">
@@ -124,7 +128,7 @@ export function TelaDesc() {
         </ul>
         <BtnRegra label="Terminar descanso longo" onClick={A.descLongo} cls="p" check={c.emCombate ? { ok: false, msg: "Não dá para descansar no meio do combate." } : R.morto(c) ? { ok: false, msg: "Personagem morto não descansa." } : c.pvAtual === 0 ? { ok: false, msg: "Regra: é preciso ter pelo menos 1 PV no início do descanso longo." } : { ok: true }} />
       </div>
-    </>
+    </div>
   );
 }
 
@@ -160,7 +164,8 @@ export function TelaNivel() {
     });
   const talSel = D.talentos.find((x) => x.id === L.tal);
   return (
-    <>
+    <div className="colunas">
+      <div className="col-fixa">
       {pos}
       <div className={`card ${c.xp >= need ? "dest" : "info"}`}>
         <b>Próximo: nível {nv}.</b> Você tem {c.xp} XP; precisa de {need}.{" "}
@@ -180,6 +185,9 @@ export function TelaNivel() {
         </ul>
       </div>
 
+      <div className="card confirmar-nivel"><button type="button" className={`btn ${ui.pos ? "" : "p"}`} onClick={A.lvConfirma}>Subir para o nível {nv}</button></div>
+      </div>
+      <div>
       <h2>1. Pontos de vida <Ix k="pvnivel" /></h2>
       <div className="card">
         <Opcao on={L.hpModo !== "rolar"}>
@@ -274,8 +282,8 @@ export function TelaNivel() {
           </div>
         </>
       )}
-      <div className="card"><button type="button" className={`btn ${ui.pos ? "" : "p"}`} onClick={A.lvConfirma}>Subir para o nível {nv}</button></div>
-    </>
+      </div>
+    </div>
   );
 }
 
@@ -292,6 +300,8 @@ export function TelaAjuda() {
   const contas = CHAVES_SIMPLES.filter((k) => k !== "aura" || c.nivel >= 6);
   return (
     <>
+      <div className="colunas">
+      <div>
       <div className="card info"><h3>Como usar este guia</h3><p>Use a aba <b>Combate</b> durante a luta: ela mostra o que você pode fazer e faz as rolagens por você. A aba <b>Ficha</b> guarda PV e números. Em <b>Magias</b> você vê seus espaços. Tudo é salvo automaticamente no seu banco de dados.</p></div>
       <h2>Seu primeiro combate, passo a passo</h2>
       <div className="card"><ol>{D.primeiroCombate.map((x) => <li key={x}>{x}</li>)}</ol></div>
@@ -299,13 +309,6 @@ export function TelaAjuda() {
       <div className="card">
         <p className="peq mut">Toque para ver o que é e como o número é calculado com os <b>seus</b> valores. Em todo o app, o símbolo <Ico n="info" /> faz o mesmo.</p>
         <div className="linha">{contas.map((k) => <button key={k} type="button" className="btn peq" onClick={() => s.abrirModal(k)}>{NOMES_CONTAS[k]} ⓘ</button>)}</div>
-      </div>
-      <h2>Glossário</h2>
-      <div className="card">{D.glossario.map(([k, v]) => <div key={k} className="item"><div><b>{k}</b><div className="peq">{v}</div></div></div>)}</div>
-      <h2>Condições</h2>
-      <div className="card">
-        <p className="peq mut">Na aba Ficha você marca as condições e o app aplica as regras delas.</p>
-        {D.condicoes.map(([k, v]) => <div key={k} className="item"><div><b>{k}</b><div className="peq">{v}</div></div></div>)}
       </div>
       <h2>Backup</h2>
       <div className="card">
@@ -331,6 +334,17 @@ export function TelaAjuda() {
             </div>
           ))
         )}
+      </div>
+      </div>
+      <div>
+      <h2>Glossário</h2>
+      <div className="card">{D.glossario.map(([k, v]) => <div key={k} className="item"><div><b>{k}</b><div className="peq">{v}</div></div></div>)}</div>
+      <h2>Condições</h2>
+      <div className="card">
+        <p className="peq mut">Na aba Ficha você marca as condições e o app aplica as regras delas.</p>
+        {D.condicoes.map(([k, v]) => <div key={k} className="item"><div><b>{k}</b><div className="peq">{v}</div></div></div>)}
+      </div>
+      </div>
       </div>
       <p className="peq mut">Regras: Livro do Jogador de D&amp;D 5ª edição (2014). Onde o PDF traduzido tem erros de regra, este guia segue o texto original (ex.: Voto de Inimizade é ação bônus).</p>
     </>

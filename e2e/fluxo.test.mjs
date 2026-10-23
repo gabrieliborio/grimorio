@@ -1,5 +1,5 @@
 import { abrir } from "./cdp.mjs";
-const b = await abrir(1000, 900);
+const b = await abrir(+(process.env.LARG || 1000), 900);
 const B = "http://localhost:3100";
 let falhas = 0;
 const ok = (c, m) => { console.log(c ? "ok  " : "FALHA", m); if (!c) falhas++; };
@@ -41,7 +41,7 @@ try {
   ok((await pv()).endsWith("/40"), "PV máximo 40 como na ficha do PDF");
   ok((await b.js("[...document.querySelectorAll('.res')].find(e=>e.textContent.includes('CA')).textContent.replace(/\\D/g,'')")) === "18", "CA 18");
   await aba("Ficha"); const f = await txt();
-  ok(f.includes("CD das magias") && /\b13\b/.test(f), "CD das magias 13");
+  ok(/CD (das )?magias?/.test(f) && /\b13\b/.test(f), "CD das magias 13");
   await aba("Combate"); await b.clicarTexto("Iniciar combate"); await b.esperar(500);
   await b.clicarTexto("Atacar", ".btn"); await b.esperar(600); await b.clicarTexto("Acertou"); await b.clicarTexto("Rolar dano"); await b.esperar(300);
   ok((await txt()).includes("Destruição Divina"), "Destruição Divina oferecida após acerto");

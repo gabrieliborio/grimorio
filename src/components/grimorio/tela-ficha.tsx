@@ -52,7 +52,9 @@ export function TelaFicha() {
   return (
     <>
       <div className={`card ${dc}`}>{dt}</div>
-      <div className="card">
+      <div className="colunas">
+      <div>
+      <div className="card so-movel">
         <div className="linha" style={{ justifyContent: "space-between" }}>
           <div>
             <span className="pv">{c.pvAtual}</span>
@@ -80,6 +82,7 @@ export function TelaFicha() {
         </div>
       )}
       {c.pvAtual === 0 && !R.morto(c) && <CardMorte />}
+      <div className="so-movel">
       <h2>Números de combate</h2>
       <div className="grade">
         <Stat k="ca" v={ca.valor} rot="Classe de Armadura" s={ca.nome} />
@@ -90,8 +93,10 @@ export function TelaFicha() {
         <Stat k="ataques" v={R.ataques(c)} rot="Ataques por ação" />
         {aura && <Stat k="aura" v={sn(aura.bonus)} rot={`Aura (${aura.alcance} m)`} s="em todos os TR" />}
       </div>
+      </div>
       {ca.avisos.length > 0 && <div className="card info peq">{ca.avisos.map((a, i) => <div key={i}>{a}</div>)}</div>}
 
+      <div className="so-movel">
       <h2>Atributos e resistências</h2>
       <p className="sub">O número grande é o <b>modificador</b> (o que você soma no d20). Embaixo, o teste de resistência; <b>●</b> = treinado.</p>
       <div className="grade">
@@ -110,6 +115,7 @@ export function TelaFicha() {
         })}
       </div>
 
+      </div>
       <h2>Perícias</h2>
       <div className="card">
         <div className="pericias">
@@ -124,6 +130,8 @@ export function TelaFicha() {
         <div className="peq mut" style={{ marginTop: 8 }}>Ponto cheio = treinada (soma a proficiência). Percepção passiva: <b>{R.passiva(c, "percepcao")}</b> <Ix k="passiva" /></div>
       </div>
 
+      </div>
+      <div>
       <h2>Condições</h2>
       <div className="card">
         <div>
@@ -155,6 +163,8 @@ export function TelaFicha() {
         <p className="peq mut">
           {raca.nome} · {ant.nome} · {c.juramento ? D.juramentos[c.juramento]!.nome : "sem juramento ainda (nível 3)"} · estilo: {c.estilo ? <>{D.estilos[c.estilo]!.nome} <Ix k={`estilo:${c.estilo}`} /></> : "—"}
         </p>
+      </div>
+      </div>
       </div>
     </>
   );

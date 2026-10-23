@@ -11,6 +11,7 @@ import { TelaHabil, TelaMagias } from "./tela-magias";
 import { TelaAjuda, TelaDesc, TelaInv, TelaNivel } from "./tela-resto";
 import { ToastBar } from "./toast-bar";
 import { BarraHeroi, Topo } from "./topo";
+import { PlacaHeroi } from "./placa-heroi";
 
 function Tela() {
   const s = useStore();
@@ -34,7 +35,10 @@ export function Grimorio({ inicial }: { inicial: Personagem | null }) {
     <StoreContext.Provider value={store}>
       <Topo />
       <BarraHeroi />
-      <main id="app"><Tela /></main>
+      <div className="mesa-app">
+        <PlacaHeroi />
+        <main id="app"><Tela /></main>
+      </div>
       <ToastBar />
       <ModalExplicacao />
     </StoreContext.Provider>

@@ -43,6 +43,8 @@ export function TelaCriacao() {
     <>
       <div className="card"><h2 style={{ marginTop: 0 }}>Crie seu Paladino</h2><p>Vamos montar sua ficha em poucos passos. Não se preocupe: as sugestões já são boas para quem está começando. Tudo pode ser ajustado depois.</p></div>
 
+      <div className="colunas iguais">
+      <div>
       <h2>1. Nome</h2>
       <div className="card"><input type="text" value={X.nome} onChange={(e) => set("nome", e.target.value)} placeholder="Nome do personagem" style={{ width: "100%" }} aria-label="Nome do personagem" /></div>
 
@@ -105,6 +107,8 @@ export function TelaCriacao() {
         </p>
       </div>
 
+      </div>
+      <div>
       <h2>4. Atributos</h2>
       <div className="card">
         <p className="peq mut">Distribua os valores 15, 14, 13, 12, 10 e 8 (cada um só pode ser usado uma vez: escolher um valor já usado troca os dois de lugar). A sugestão foca em Força e Carisma (o ideal do paladino). O bônus da raça é somado depois. O número grande é o valor final; &quot;mod&quot; é o <b>modificador</b> = (valor − 10) ÷ 2, arredondado para baixo: é ele que você soma nas rolagens. O personagem nasce no nível 1: se sua ficha é de nível maior, os aumentos de atributo (nível 4, 8…) entram depois, na aba <b>Subir de nível</b>.</p>
@@ -162,6 +166,8 @@ export function TelaCriacao() {
         <label className={`opcao ${X.e3 === "aventureiro" ? "on" : ""}`}><input type="radio" name="e3" checked={X.e3 === "aventureiro"} onChange={() => set("e3", "aventureiro")} /><b>Pacote de aventureiro</b> (corda, tochas, pé de cabra…)</label>
       </div>
       <div className="card"><button type="button" className="btn p" onClick={A.criaOk}>Criar meu paladino</button></div>
+      </div>
+      </div>
     </>
   );
 }

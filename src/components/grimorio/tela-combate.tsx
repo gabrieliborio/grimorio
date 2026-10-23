@@ -384,7 +384,8 @@ export function TelaCombate() {
   const armas = R.equipados(c, "arma");
   const smMag = c.smitePend ? R.magia(c.smitePend.n) : null;
   return (
-    <>
+    <div className="colunas c-combate">
+      <div className="col-fixa">
       <CardTurno />
       {R.incapacitado(c) && <div className="card aviso"><b><Ico n="lock" /> {R.motivoIncap(c)}</b> Ações, ações bônus e reações estão bloqueadas.</div>}
       {c.pvAtual === 0 && !R.morto(c) && <CardMorte />}
@@ -418,15 +419,17 @@ export function TelaCombate() {
         <CardAtaque id="des" />
       </div>
       <CardUltimo />
-
-      <Arsenal />
-
       <h2>Rolar dados</h2>
       <div className="card linha">
         <input type="text" placeholder="ex.: 2d6+3" value={ui.rolEx} onChange={(e) => s.atualizarUi({ rolEx: e.target.value })} onKeyDown={(e) => e.key === "Enter" && A.rolar()} aria-label="Expressão de dados" />
         <button type="button" className="btn p" onClick={A.rolar}>Rolar</button>
         <span className="peq mut">Aceita 1d20+5, 2d8+3, 4d6...</span>
       </div>
-    </>
+      </div>
+      <div>
+      <Arsenal />
+      </div>
+
+    </div>
   );
 }

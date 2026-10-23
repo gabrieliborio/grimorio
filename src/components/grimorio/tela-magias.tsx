@@ -96,7 +96,8 @@ export function TelaMagias() {
   const tags = ["todas", ...Object.keys(TAGS)];
   const lista = R.listaPaladino(c).filter((m) => ui.filtro === "todas" || m.tag === ui.filtro);
   return (
-    <>
+    <div className="colunas">
+      <div className="col-fixa">
       <div className="card">
         <h3>Espaços de magia <Ix k="espacos" /></h3>
         <p className="peq mut">Hexágono cheio = espaço livre; vazado = gasto. O app gasta sozinho quando você conjura ou usa a Destruição Divina; toque num hexágono só para corrigir algo feito fora do app. Voltam no descanso longo.</p>
@@ -126,6 +127,9 @@ export function TelaMagias() {
           </>
         )}
       </div>
+      </div>
+      <div>
+      <h2>{ui.prep && pode ? "Escolher magias" : "Prontas para conjurar"}</h2>
       {ui.prep && pode ? (
         <div className="card">
           <div className="linha">
@@ -154,7 +158,8 @@ export function TelaMagias() {
           <div className="card">{jur.map((m) => <MagiaLinha key={m.n} m={m} />)}</div>
         </>
       )}
-    </>
+      </div>
+    </div>
   );
 }
 
@@ -190,7 +195,8 @@ export function TelaHabil() {
   const grupos: [string, string][] = [["acao", "Ações"], ["bonus", "Ação bônus"], ["reacao", "Reações"], ["livre", "Livres"], ["passiva", "Passivas (funcionam sozinhas)"]];
   const xmap: Record<string, string> = { sentido: "sentido", cura: "poco", smite: "smite", aura: "aura", extra: "ataques", canalizar: "canalizar", toque: "toque", conjuracao: "prep", "arma-sag": "armaSag", voto: "voto" };
   return (
-    <>
+    <div className="colunas">
+      <div className="col-fixa">
       <h2>Recursos (o que gasta e volta)</h2>
       <div className="card">
         <div className="item">
@@ -224,6 +230,8 @@ export function TelaHabil() {
         <NovoContador />
       </div>
 
+      </div>
+      <div>
       <h2>Suas habilidades</h2>
       {grupos.map(([t, nome]) => {
         const g = cs.filter((f) => f.tipo === t || (t === "passiva" && f.tipo === "escolha"));
@@ -270,6 +278,7 @@ export function TelaHabil() {
           </div>
         </>
       )}
-    </>
+      </div>
+    </div>
   );
 }
