@@ -7,7 +7,7 @@ App web (Next.js + TypeScript + Tailwind + shadcn/ui + Supabase), na mesma estru
 
 ```bash
 npm install
-cp .env.local.example .env.local   # preencha URL, chave secreta e RPG_USER_ID
+cp .env.local.example .env.local   # preencha a URL e a chave secreta do Supabase
 npm run dev                        # http://localhost:3000
 npm test                           # regras (src/lib/rpg)
 npm run build
@@ -22,7 +22,7 @@ npm run build
 | `design-system/` | Tokens, componentes e ícones do tema Grimório (importados pelo CSS do app) |
 | `e2e/` | Teste de ponta a ponta com Supabase simulado ([guia](e2e/LEIA-ME.md)) |
 
-Variáveis de ambiente (também na Vercel): `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY` (chave secreta, só no servidor) e `RPG_USER_ID` (dono dos dados).
+Variáveis de ambiente (também na Vercel): `NEXT_PUBLIC_SUPABASE_URL` e `SUPABASE_SECRET_KEY` (chave secreta, só no servidor). Não há usuário nem login: o banco guarda uma única linha de personagem.
 
 > **Segurança:** sem login, quem souber o endereço do site lê e edita o personagem. Na Vercel, ligue **Deployment Protection** (Vercel Authentication ou senha) no projeto para restringir o acesso.
 

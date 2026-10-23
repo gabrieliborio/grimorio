@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { configFaltando, createSupabaseAdminClient, donoId } from "@/lib/supabase/admin";
+import { configFaltando, createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 /** Últimas versões do personagem (cópias de antes das mudanças), com um resumo para escolher qual restaurar. */
 export async function GET() {
   const faltando = configFaltando();
   if (faltando.length) return NextResponse.json({ error: `Falta configurar: ${faltando.join(", ")}` }, { status: 500 });
-  const supabase = createSupabaseAdminClient(), dono = donoId();
-  const { data: p, error: e1 } = await supabase.from("rpg_personagens").select("id").eq("user_id", dono).limit(1);
+  const supabase = createSupabaseAdminClient();
+  const { data: p, error: e1 } = await supabase.from("rpg_personagens").select("id").limit(1);
   if (e1) return NextResponse.json({ error: e1.message }, { status: 500 });
   if (!p[0]) return NextResponse.json({ versoes: [] });
 

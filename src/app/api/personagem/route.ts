@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { configFaltando, createSupabaseAdminClient, donoId } from "@/lib/supabase/admin";
+import { configFaltando, createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { Personagem } from "@/lib/rpg/types";
 
 const MAX_BYTES = 500_000;
@@ -26,15 +26,15 @@ export async function PUT(request: Request) {
   if (!valido(corpo.dados)) return NextResponse.json({ error: "Personagem inválido" }, { status: 400 });
   const dados = corpo.dados;
 
-  const supabase = createSupabaseAdminClient(), dono = donoId();
+  const supabase = createSupabaseAdminClient();
   const campos = { nome: dados.nome, nivel: dados.nivel, dados };
 
-  const { data: existente, error: erroLer } = await supabase.from("rpg_personagens").select("id").eq("user_id", dono).order("atualizado_em", { ascending: false }).limit(1);
+  const { data: existente, error: erroLer } = await supabase.from("rpg_personagens").select("id").order("atualizado_em", { ascending: false }).limit(1);
   if (erroLer) return NextResponse.json({ error: erroLer.message }, { status: 500 });
 
   const r = existente[0]
     ? await supabase.from("rpg_personagens").update(campos).eq("id", existente[0].id)
-    : await supabase.from("rpg_personagens").insert({ ...campos, user_id: dono });
+    : await supabase.from("rpg_personagens").insert(campos);
   if (r.error) return NextResponse.json({ error: r.error.message }, { status: 500 });
   return NextResponse.json({ ok: true });
 }
@@ -44,7 +44,7 @@ export async function DELETE() {
   const faltando = configFaltando();
   if (faltando.length) return NextResponse.json({ error: `Falta configurar: ${faltando.join(", ")}` }, { status: 500 });
   const supabase = createSupabaseAdminClient();
-  const { error } = await supabase.from("rpg_personagens").delete().eq("user_id", donoId());
+  const { error } = await supabase.from("rpg_personagens").delete().not("id", "is", null);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ ok: true });
 }

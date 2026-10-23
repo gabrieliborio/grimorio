@@ -11,14 +11,13 @@ Tudo do sistema no banco começa com **`rpg_`**, para você achar fácil no pain
 
 ## Passo a passo (uma vez só)
 1. No Supabase (o mesmo projeto do `acelerium-relatorio` serve; tudo daqui tem prefixo `rpg_`), abra **SQL Editor**.
-2. Rode [migrations/001_rpg_personagens.sql](migrations/001_rpg_personagens.sql) e depois [migrations/002_rpg_um_por_usuario.sql](migrations/002_rpg_um_por_usuario.sql).
-3. **Authentication → Users**: copie o **User UID** de um usuário seu. Ele é só o "dono" das linhas (a tabela exige um dono); ninguém faz login.
-4. No `.env.local` (e nas variáveis do projeto na Vercel): `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY` (Project Settings → API → secret / service_role) e `RPG_USER_ID` (o UID do passo 3). A chave secreta **nunca** vai para o navegador nem para o Git.
-5. `npm run dev`. Se tiver um backup `.json`, use **Ajuda → Importar**.
+2. Rode, nesta ordem, [001](migrations/001_rpg_personagens.sql), [002](migrations/002_rpg_um_por_usuario.sql) e [003](migrations/003_rpg_sem_dono.sql). A 003 tira o "dono" das tabelas (não há usuário) e garante uma única linha de personagem.
+3. No `.env.local` (e nas variáveis do projeto na Vercel): `NEXT_PUBLIC_SUPABASE_URL` e `SUPABASE_SECRET_KEY` (Project Settings → API → chave secreta). A chave secreta **nunca** vai para o navegador nem para o Git.
+4. `npm run dev`. Se tiver um backup `.json`, use **Ajuda → Importar**.
 
 ## Como o app usa o banco
-- O navegador não fala com o Supabase: ele chama `/api/personagem` (Next.js), que acessa o banco **no servidor** com a chave secreta e sempre filtra por `RPG_USER_ID`.
-- As regras de RLS do banco continuam ligadas e fecham a tabela para quem usa a chave pública.
+- O navegador não fala com o Supabase: ele chama `/api/personagem` (Next.js), que acessa o banco **no servidor** com a chave secreta.
+- As regras de RLS do banco continuam ligadas: sem dono, a chave pública (anon) não enxerga nada. Só o servidor do app lê e grava.
 - Sem login, **o site é aberto a quem tiver o endereço**: na Vercel ligue *Deployment Protection* para restringir.
 - Cada mudança é gravada ~0,4 s depois (indicador "☁ salvando…" / "⚠ não salvou" no topo). Se falhar, o app avisa e tenta de novo na próxima mudança.
 - Se a leitura falhar ao abrir, o app **não** abre a criação (para não duplicar); mostra o erro.

@@ -9,7 +9,7 @@ histórico de versões, restaurar e apagar.
 node e2e/fake-supabase.mjs
 
 # terminal 2: app apontando para o simulado (use localhost: o dev do Next bloqueia 127.0.0.1)
-NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_SECRET_KEY=fake RPG_USER_ID=11111111-1111-1111-1111-111111111111 npm run dev -- -p 3100
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_SECRET_KEY=fake npm run dev -- -p 3100
 
 # terminal 3: o teste (precisa do Google Chrome instalado)
 node e2e/fluxo.test.mjs
