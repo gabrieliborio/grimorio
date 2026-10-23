@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseAdminClient, donoId } from "@/lib/supabase/admin";
 
 /** Últimas versões do personagem (cópias de antes das mudanças), com um resumo para escolher qual restaurar. */
 export async function GET() {
-  const supabase = await createSupabaseServerClient();
-  const { data: p, error: e1 } = await supabase.from("rpg_personagens").select("id").limit(1);
+  const supabase = createSupabaseAdminClient(), dono = donoId();
+  const { data: p, error: e1 } = await supabase.from("rpg_personagens").select("id").eq("user_id", dono).limit(1);
   if (e1) return NextResponse.json({ error: e1.message }, { status: 500 });
   if (!p[0]) return NextResponse.json({ versoes: [] });
 

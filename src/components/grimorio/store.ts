@@ -158,10 +158,6 @@ export class Store {
     this.render();
     try {
       const resp = await fetch("/api/personagem", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dados: this.C }) });
-      if (resp.status === 401) {
-        window.location.href = "/login";
-        return;
-      }
       if (!resp.ok) throw new Error(((await resp.json().catch(() => ({}))) as { error?: string }).error ?? `erro ${resp.status}`);
       this.ui.nuvem = "ok";
     } catch (e) {

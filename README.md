@@ -3,11 +3,11 @@
 Documentação de estudo do **Livro do Jogador de D&D 5ª edição (2014)**, a partir do PDF `~/Documents/PDF/LDJ.pdf` (tradução de fãs, 315 páginas), com um aprofundamento completo na classe **Paladino**.
 
 ## 🎮 App: ficha e guia de jogo interativo
-App web (Next.js + TypeScript + Tailwind + shadcn/ui + Supabase), na mesma estrutura do `acelerium-relatorio`. Mostra seu inventário, o que pode usar no combate, passivas, espaços de magia, guia de subida de nível e rola ataques e dano por você. O personagem fica no **banco (Supabase)**, nas tabelas `rpg_*`, atrás de login.
+App web (Next.js + TypeScript + Tailwind + shadcn/ui + Supabase), na mesma estrutura do `acelerium-relatorio`. Mostra seu inventário, o que pode usar no combate, passivas, espaços de magia, guia de subida de nível e rola ataques e dano por você. O personagem fica no **banco (Supabase)**, nas tabelas `rpg_*`. **Não há login**: o servidor acessa o banco com a chave secreta (veja a segurança abaixo).
 
 ```bash
 npm install
-cp .env.local.example .env.local   # preencha URL e chave publishable do Supabase
+cp .env.local.example .env.local   # preencha URL, chave secreta e RPG_USER_ID
 npm run dev                        # http://localhost:3000
 npm test                           # regras (src/lib/rpg)
 npm run build
@@ -17,12 +17,14 @@ npm run build
 |---|---|
 | `src/lib/rpg/` | Regras do paladino em TypeScript (`dados`, `magias`, `regras`) + teste |
 | `src/components/grimorio/` | Telas em React (Ficha, Combate, Magias, Habilidades, Inventário, Descanso, Subir de nível, Ajuda, Criação) |
-| `src/app/` | Rotas: `/` (app), `/login`, `/api/personagem` (+ `/versoes`) · `src/proxy.ts` protege tudo |
+| `src/app/` | Rotas: `/` (app) e `/api/personagem` (+ `/versoes`) · `src/lib/supabase/admin.ts` é o único acesso ao banco |
 | `supabase/migrations/` | SQL das tabelas `rpg_personagens` e `rpg_versoes` ([guia](supabase/LEIA-ME.md)) |
 | `design-system/` | Tokens, componentes e ícones do tema Grimório (importados pelo CSS do app) |
 | `e2e/` | Teste de ponta a ponta com Supabase simulado ([guia](e2e/LEIA-ME.md)) |
 
-Variáveis de ambiente (também na Vercel): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` e, opcional, `RPG_ALLOWED_EMAILS` (só esses e-mails entram).
+Variáveis de ambiente (também na Vercel): `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY` (chave secreta, só no servidor) e `RPG_USER_ID` (dono dos dados).
+
+> **Segurança:** sem login, quem souber o endereço do site lê e edita o personagem. Na Vercel, ligue **Deployment Protection** (Vercel Authentication ou senha) no projeto para restringir o acesso.
 
 ## 🛡️ Paladino (foco principal)
 | # | Arquivo | Conteúdo |

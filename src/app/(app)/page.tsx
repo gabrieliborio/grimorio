@@ -1,14 +1,15 @@
 import { Grimorio } from "@/components/grimorio/grimorio";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseAdminClient, donoId } from "@/lib/supabase/admin";
 
-// depende de sessão e do banco em tempo real
+// depende do banco em tempo real
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const supabase = await createSupabaseServerClient();
+  const supabase = createSupabaseAdminClient();
   const { data, error } = await supabase
     .from("rpg_personagens")
     .select("dados")
+    .eq("user_id", donoId())
     .order("atualizado_em", { ascending: false })
     .limit(1);
 

@@ -10,9 +10,8 @@ const topo = () => b.js("document.querySelector('#topo .marca span')?.textConten
 const pv = () => b.js("document.querySelector('#topo .recurso .v').textContent");
 const noCard = (h2, t) => b.js(`(()=>{const h=[...document.querySelectorAll('h2')].find(e=>e.textContent.includes(${JSON.stringify(h2)}));const l=[...h.nextElementSibling.querySelectorAll('label')].find(e=>e.textContent.trim().startsWith(${JSON.stringify(t)}));l.click();return true})()`);
 try {
-  await b.ir(B + "/"); ok((await b.js("location.pathname")) === "/login", "sem sessão vai para o login");
-  await b.digitar("#email", "eu@teste.com"); await b.digitar("#password", "ok");
-  await b.js("document.querySelector('form').requestSubmit()"); await b.esperar(4500);
+  await b.ir(B + "/"); await b.esperar(3500);
+  ok((await b.js("location.pathname")) === "/", "abre direto no app (sem login)");
   ok((await txt()).includes("Crie seu Paladino"), "banco vazio abre a criação");
   // cria o Theryn
   await b.digitar("input[placeholder='Nome do personagem']", "Theryn");
@@ -60,8 +59,6 @@ try {
   // apagar e criar outro
   await b.clicarTexto("Apagar e criar outro"); await b.esperar(1200);
   ok((await txt()).includes("Crie seu Paladino") && (await banco()).rpg_personagens.length === 0 && (await banco()).rpg_versoes.length > 0, "apagar volta à criação e mantém o histórico");
-  // sair
-  await b.clicarTexto("Sair").catch(() => {});
 } catch (e) { console.log("ERRO", e.message); falhas++; }
 console.log("erros JS:", b.erros, "\nlogs:", b.logs.filter((l) => !l.includes("scroll-behavior")).slice(0, 6));
 console.log(falhas ? `${falhas} FALHA(S)` : "TUDO OK");

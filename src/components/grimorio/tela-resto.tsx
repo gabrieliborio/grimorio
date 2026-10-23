@@ -7,7 +7,6 @@ import { BtnRegra, Chip, Ix, Stat } from "./bits";
 import { CHAVES_SIMPLES } from "./explica";
 import { Emb, Ico } from "./icons";
 import { useStore } from "./store";
-import { signOut } from "@/app/login/actions";
 
 const sn = R.sinal;
 
@@ -315,7 +314,6 @@ export function TelaAjuda() {
           <button type="button" className="btn" onClick={A.exportar}>Exportar personagem</button>
           <label className="btn">Importar<input type="file" accept="application/json" hidden onChange={(e) => { void A.importar(e.target.files?.[0]); e.target.value = ""; }} /></label>
           <button type="button" className="btn mal" onClick={() => void A.reiniciar()}>Apagar e criar outro</button>
-          <form action={signOut}><button type="submit" className="btn">Sair</button></form>
         </div>
       </div>
       <h2>Histórico de versões</h2>
