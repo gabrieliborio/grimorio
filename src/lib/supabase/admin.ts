@@ -19,3 +19,8 @@ export function donoId() {
   if (!id) throw new Error("Defina RPG_USER_ID (id de um usuário em Authentication → Users).");
   return id;
 }
+
+/** Variáveis de ambiente que ainda não foram preenchidas (para mostrar uma tela clara em vez de um erro). */
+export function configFaltando() {
+  return ["NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SECRET_KEY", "RPG_USER_ID"].filter((k) => !process.env[k]);
+}

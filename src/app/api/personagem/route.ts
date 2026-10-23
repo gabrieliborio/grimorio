@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createSupabaseAdminClient, donoId } from "@/lib/supabase/admin";
+import { configFaltando, createSupabaseAdminClient, donoId } from "@/lib/supabase/admin";
 import type { Personagem } from "@/lib/rpg/types";
 
 const MAX_BYTES = 500_000;
@@ -13,6 +13,8 @@ function valido(d: unknown): d is Personagem {
 
 /** Grava o personagem (cria na primeira vez). */
 export async function PUT(request: Request) {
+  const faltando = configFaltando();
+  if (faltando.length) return NextResponse.json({ error: `Falta configurar: ${faltando.join(", ")}` }, { status: 500 });
   const texto = await request.text();
   if (texto.length > MAX_BYTES) return NextResponse.json({ error: "Personagem grande demais" }, { status: 413 });
   let corpo: { dados?: unknown };
@@ -39,6 +41,8 @@ export async function PUT(request: Request) {
 
 /** Apaga o personagem (o histórico de versões continua). */
 export async function DELETE() {
+  const faltando = configFaltando();
+  if (faltando.length) return NextResponse.json({ error: `Falta configurar: ${faltando.join(", ")}` }, { status: 500 });
   const supabase = createSupabaseAdminClient();
   const { error } = await supabase.from("rpg_personagens").delete().eq("user_id", donoId());
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });

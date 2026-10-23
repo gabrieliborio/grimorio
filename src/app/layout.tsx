@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Toaster } from "@/components/ui/sonner";
 import { SCRIPT_TEMA, ThemeProvider } from "@/components/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -12,11 +13,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" suppressHydrationWarning className="h-full antialiased">
-      <head>
-        {/* aplica o tema (data-theme) antes da primeira pintura; roda só no HTML do servidor */}
-        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
-      </head>
       <body className="min-h-full flex flex-col">
+        {/* aplica o tema (data-theme) antes da primeira pintura */}
+        <Script id="tema-inicial" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
         <ThemeProvider>
           <TooltipProvider delayDuration={200}>
             {children}
