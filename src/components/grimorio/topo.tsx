@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useTheme } from "next-themes";
+import { useTema } from "@/components/theme-provider";
 import { R } from "@/lib/rpg";
 import { acoes } from "./acoes";
 import { Emb, Ico } from "./icons";
@@ -10,14 +9,10 @@ import { useStore, type Aba } from "./store";
 const ABAS: [Aba, string][] = [["ficha", "Ficha"], ["combate", "Combate"], ["magias", "Magias"], ["habil", "Habilidades"], ["inv", "Inventário"], ["desc", "Descanso"], ["nivel", "Subir de nível"], ["ajuda", "Ajuda"]];
 
 export function BotaoTema() {
-  const { resolvedTheme, setTheme } = useTheme();
-  const [montado, setMontado] = useState(false);
-  // padrão do next-themes: o tema real só é conhecido no cliente
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => setMontado(true), []);
-  const escuro = montado && resolvedTheme === "dark";
+  const { tema, setTema } = useTema();
+  const escuro = tema === "dark";
   return (
-    <button type="button" className="icone-btn" aria-label={escuro ? "Usar tema Dia" : "Usar tema Noite"} title="Trocar tema" onClick={() => setTheme(escuro ? "light" : "dark")}>
+    <button type="button" className="icone-btn" aria-label={escuro ? "Usar tema Dia" : "Usar tema Noite"} title="Trocar tema" onClick={() => setTema(escuro ? "light" : "dark")}>
       <Ico n={escuro ? "sun" : "moon"} />
     </button>
   );

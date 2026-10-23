@@ -7,7 +7,7 @@
 @import "../../design-system/componentes.css" layer(components);
 @import "./grimorio.css" layer(components);
 
-/* O design system escolhe o tema por [data-theme] (next-themes usa esse atributo). */
+/* O design system escolhe o tema por [data-theme] (o provedor em theme-provider.tsx usa esse atributo). */
 @custom-variant dark (&:is([data-theme=dark] *));
 
 @theme inline {
