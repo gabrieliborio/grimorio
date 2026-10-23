@@ -33,7 +33,16 @@ export async function abrir(largura = 1000, altura = 900) {
     async ir(url) { await cmd("Page.navigate", { url }); await esperar(1500); },
     async js(expr) { const r = await cmd("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text); return r.result.value; },
     async foto(arquivo) { const r = await cmd("Page.captureScreenshot", { format: "png", captureBeyondViewport: true }); (await import("node:fs")).writeFileSync(arquivo, Buffer.from(r.data, "base64")); },
-    async clicarTexto(texto, sel = "button, a, label, summary") { const ok = await api.js(`(()=>{const el=[...document.querySelectorAll(${JSON.stringify(sel)})].find(e=>e.textContent.trim().startsWith(${JSON.stringify(texto)})&&!e.disabled);if(!el)return false;el.click();return true})()`); if (!ok) throw new Error("não achei: " + texto); await esperar(300); },
+    async fotoTela(arquivo) { const r = await cmd("Page.captureScreenshot", { format: "png" }); (await import("node:fs")).writeFileSync(arquivo, Buffer.from(r.data, "base64")); },
+    // tenta por até 3 s (no modo dev a primeira renderização pode demorar)
+    async clicarTexto(texto, sel = "button, a, label, summary") {
+      for (let i = 0; i < 15; i++) {
+        const ok = await api.js(`(()=>{const el=[...document.querySelectorAll(${JSON.stringify(sel)})].find(e=>e.textContent.trim().startsWith(${JSON.stringify(texto)})&&!e.disabled);if(!el)return false;el.click();return true})()`);
+        if (ok) { await esperar(300); return; }
+        await esperar(200);
+      }
+      throw new Error("não achei: " + texto);
+    },
     async digitar(sel, valor) { await api.js(`(()=>{const el=document.querySelector(${JSON.stringify(sel)});const set=Object.getOwnPropertyDescriptor(el.constructor.prototype,'value').set;set.call(el,${JSON.stringify(valor)});el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))})()`); await esperar(150); },
     fechar() { ws.close(); proc.kill(); },
   };

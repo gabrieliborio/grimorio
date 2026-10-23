@@ -7,7 +7,7 @@ const txt = () => b.js("document.body.innerText");
 const aba = async (n) => { await b.clicarTexto(n, ".aba"); await b.esperar(300); };
 const banco = async () => (await (await fetch("http://127.0.0.1:54321/__log")).json()).tabelas;
 const topo = () => b.js("document.querySelector('#topo .marca span')?.textContent");
-const pv = () => b.js("document.querySelector('#topo .recurso .v').textContent");
+const pv = () => b.js("document.querySelector('.res.pv .t > span:last-child').textContent");
 const noCard = (h2, t) => b.js(`(()=>{const h=[...document.querySelectorAll('h2')].find(e=>e.textContent.includes(${JSON.stringify(h2)}));const l=[...h.nextElementSibling.querySelectorAll('label')].find(e=>e.textContent.trim().startsWith(${JSON.stringify(t)}));l.click();return true})()`);
 try {
   await b.ir(B + "/"); await b.esperar(3500);
@@ -30,7 +30,7 @@ try {
   await fetch("http://127.0.0.1:54321/__erro?on=1");
   await b.digitar("input[placeholder=valor]", "3"); await b.clicarTexto("Recebi dano"); await b.esperar(1200);
   ok((await txt()).includes("Não consegui salvar"), "falha de gravação avisa na tela");
-  ok((await b.js("document.querySelector('#topo .estado')?.textContent")).includes("não salvou"), "indicador 'não salvou' no topo");
+  ok((await b.js("document.querySelector('.barra-heroi .status').textContent")).includes("não salvou"), "indicador 'não salvou' no topo");
   await fetch("http://127.0.0.1:54321/__erro?on=0");
   await b.digitar("input[placeholder=valor]", "1"); await b.clicarTexto("Fui curado"); await b.esperar(1200);
   t = await banco(); ok(t.rpg_personagens[0].dados.pvAtual === 10, "volta a gravar depois do erro (PV 10 no banco)");
@@ -39,14 +39,18 @@ try {
     await aba("Subir de nível"); await passo(); await b.clicarTexto("Subir para o nível " + nv); await b.esperar(500);
   }
   ok((await pv()).endsWith("/40"), "PV máximo 40 como na ficha do PDF");
-  ok((await b.js("document.querySelectorAll('#topo .recurso .v')[1].textContent")) === "18", "CA 18");
+  ok((await b.js("[...document.querySelectorAll('.res')].find(e=>e.textContent.includes('CA')).textContent.replace(/\\D/g,'')")) === "18", "CA 18");
   await aba("Ficha"); const f = await txt();
   ok(f.includes("CD das magias") && /\b13\b/.test(f), "CD das magias 13");
-  await aba("Combate"); await b.clicarTexto("Iniciar combate");
-  await b.clicarTexto("Atacar", ".btn"); await b.clicarTexto("Acertou"); await b.clicarTexto("Rolar dano"); await b.esperar(300);
+  await aba("Combate"); await b.clicarTexto("Iniciar combate"); await b.esperar(500);
+  await b.clicarTexto("Atacar", ".btn"); await b.esperar(600); await b.clicarTexto("Acertou"); await b.clicarTexto("Rolar dano"); await b.esperar(300);
   ok((await txt()).includes("Destruição Divina"), "Destruição Divina oferecida após acerto");
   await b.clicarTexto("Usar Destruição Divina"); await b.esperar(300);
   ok((await txt()).includes("radiante"), "Destruição Divina rolada");
+  ok((await txt()).includes("Sem custo") && (await txt()).includes("Habilidades com usos") && (await txt()).includes("Gasta espaço de magia") && (await txt()).includes("Sempre ativo"), "arsenal agrupado por custo + passivas");
+  await b.clicarTexto("Cura", ".filtros button"); await b.esperar(200);
+  ok((await b.js("[...document.querySelectorAll('.acao-item')].every(e=>e.className.includes('cat-cura'))")), "filtro Cura mostra só itens de cura");
+  await b.clicarTexto("Tudo", ".filtros button");
   await b.clicarTexto("Encerrar combate");
   // histórico e restaurar
   await aba("Inventário"); await b.js("[...document.querySelectorAll('.item')].find(e=>e.textContent.includes('Água')||e.textContent.includes('Cobertor')).querySelector('button.mal').click()"); await b.esperar(900);

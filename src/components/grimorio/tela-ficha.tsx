@@ -80,6 +80,7 @@ export function TelaFicha() {
         </div>
       )}
       {c.pvAtual === 0 && !R.morto(c) && <CardMorte />}
+      <h2>Números de combate</h2>
       <div className="grade">
         <Stat k="ca" v={ca.valor} rot="Classe de Armadura" s={ca.nome} />
         <Stat k="ini" v={sn(R.iniciativa(c))} rot="Iniciativa" />
@@ -91,32 +92,36 @@ export function TelaFicha() {
       </div>
       {ca.avisos.length > 0 && <div className="card info peq">{ca.avisos.map((a, i) => <div key={i}>{a}</div>)}</div>}
 
-      <h2>Atributos</h2>
-      <div className="grade">{D.attrs.map(([k, n]) => <Stat key={k} k={`attr:${k}`} v={sn(R.m(c, k))} rot={n} s={`valor ${c.atr[k]}`} />)}</div>
-      <div className="peq mut">O número grande é o <b>modificador</b>: é ele que você soma nas rolagens. Toque em qualquer quadro para ver a conta.</div>
-
-      <h2>Testes de resistência</h2>
+      <h2>Atributos e resistências</h2>
+      <p className="sub">O número grande é o <b>modificador</b> (o que você soma no d20). Embaixo, o teste de resistência; <b>●</b> = treinado.</p>
       <div className="grade">
         {D.attrs.map(([k, n]) => {
-          const sp = R.salvaPartes(c, k);
-          return <Stat key={k} k={`salva:${k}`} v={sn(sp.total)} rot={n} s={<>{R.salvaProf(c, k) ? "● treinado" : ""}{sp.notas.length ? <> <Ico n="alert" /></> : null}</>} />;
+          const sp = R.salvaPartes(c, k), prof = R.salvaProf(c, k);
+          return (
+            <div key={k} className="attr">
+              <button type="button" onClick={() => s.abrirModal(`attr:${k}`)} aria-label={`${n}: modificador ${sn(R.m(c, k))}, valor ${c.atr[k]}`}>
+                <div className="k">{n}</div><div className="v">{sn(R.m(c, k))}</div><div className="s">valor {c.atr[k]}</div>
+              </button>
+              <button type="button" className={`tr ${prof ? "prof" : ""}`} style={{ width: "100%", border: 0, cursor: "pointer", background: undefined }} onClick={() => s.abrirModal(`salva:${k}`)}>
+                {prof ? "● " : ""}Resistência <b>{sn(sp.total)}</b>{sp.notas.length ? <> <Ico n="alert" /></> : null}
+              </button>
+            </div>
+          );
         })}
       </div>
 
       <h2>Perícias</h2>
       <div className="card">
-        <table>
-          <tbody>
-            {D.pericias.map(([id, n, a]) => (
-              <tr key={id} className="clic" onClick={() => s.abrirModal(`per:${id}`)}>
-                <td>{c.pericias.includes(id) ? "●" : "○"}</td>
-                <td>{n} <span className="mut peq">({R.nomeAttr(a).slice(0, 3)})</span></td>
-                <td style={{ whiteSpace: "nowrap" }}><b>{sn(R.periciaBonus(c, id))}</b> <span className="mut"><Ico n="info" /></span></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <div className="peq mut">● = treinado (soma a proficiência). Percepção passiva: {R.passiva(c, "percepcao")} <Ix k="passiva" /></div>
+        <div className="pericias">
+          {D.pericias.map(([id, n, a]) => (
+            <button key={id} type="button" className={`pericia ${c.pericias.includes(id) ? "treinada" : ""}`} onClick={() => s.abrirModal(`per:${id}`)}>
+              <span className="ponto-tr" aria-label={c.pericias.includes(id) ? "treinada" : "não treinada"} />
+              <span className="n">{n} <span className="mut peq">({R.nomeAttr(a).slice(0, 3)})</span></span>
+              <span className="b">{sn(R.periciaBonus(c, id))}</span>
+            </button>
+          ))}
+        </div>
+        <div className="peq mut" style={{ marginTop: 8 }}>Ponto cheio = treinada (soma a proficiência). Percepção passiva: <b>{R.passiva(c, "percepcao")}</b> <Ix k="passiva" /></div>
       </div>
 
       <h2>Condições</h2>
@@ -138,15 +143,13 @@ export function TelaFicha() {
         </div>
       </div>
 
-      <h2>Experiência <Ix k="xp" /></h2>
-      <div className="card linha">
-        XP: <input key={c.xp} type="number" min={0} defaultValue={c.xp} onBlur={(e) => A.xp(e.target.value)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} aria-label="Pontos de experiência" />
-        <span className="mut">{prox ? `Próximo nível: ${prox} XP` : "Nível máximo"}</span>
-      </div>
-
       <h2>Personagem</h2>
       <div className="card">
         <div className="linha">
+          XP <Ix k="xp" />: <input key={c.xp} type="number" min={0} defaultValue={c.xp} onBlur={(e) => A.xp(e.target.value)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} aria-label="Pontos de experiência" />
+          <span className="mut peq">{prox ? `Próximo nível: ${prox} XP` : "Nível máximo"}</span>
+        </div>
+        <div className="linha" style={{ marginTop: 8 }}>
           Nome: <input key={c.nome} type="text" defaultValue={c.nome} onBlur={(e) => A.nome(e.target.value)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} aria-label="Nome do personagem" />
         </div>
         <p className="peq mut">

@@ -190,3 +190,119 @@ table.conta td{border-color:var(--line)}
 .caixa-modal{max-width:580px;width:calc(100% - 2 * var(--s-3));max-height:86vh;overflow-y:auto}
 .caixa-modal h3{font:400 24px/1.15 var(--display)}
 [data-slot=dialog-overlay].overlay-couro{background:color-mix(in srgb,var(--couro) 70%,transparent);-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* =====================================================================
+   Organização para iniciantes (v2): barra do herói, categorias e arsenal
+   ===================================================================== */
+
+/* cabeçalho rola junto; a barra do herói (abas + recursos) fica fixa no topo */
+#topo{position:static}
+.barra-heroi{position:sticky;top:0;z-index:40;background:var(--couro);color:var(--on-placa);border-bottom:1px solid color-mix(in srgb,var(--aro) 45%,transparent);
+  box-shadow:0 4px 12px color-mix(in srgb,black 30%,transparent);--tx:var(--on-placa);--mut:color-mix(in srgb,var(--on-placa) 70%,transparent)}
+.barra-heroi .abas{max-width:880px;margin:0 auto;padding:var(--s-2) var(--s-3) 0;display:flex;gap:var(--s-1);overflow-x:auto;scrollbar-width:none}
+.barra-heroi .abas::-webkit-scrollbar{display:none}
+.barra-heroi .aba{flex:none;font-size:15px;padding:8px 13px;min-height:38px}
+.barra-heroi .status{max-width:880px;margin:0 auto;padding:var(--s-2) var(--s-3);display:flex;gap:var(--s-2);align-items:center;overflow-x:auto;scrollbar-width:none}
+.barra-heroi .status::-webkit-scrollbar{display:none}
+/* cada recurso é uma pílula de couro: rótulo pequeno + valor */
+.res{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 10px;border-radius:var(--pill);background:var(--couro-2);
+  border:1px solid color-mix(in srgb,var(--aro) 35%,transparent);color:var(--on-placa);font:700 15px/1 var(--body);cursor:pointer}
+.res:hover{border-color:var(--aro)}
+.res .rot{font:600 12px/1 var(--body);color:color-mix(in srgb,var(--on-placa) 70%,transparent)}
+.res .ic{width:16px;height:16px}
+.res.pv{min-width:132px;flex-direction:column;align-items:stretch;gap:3px;padding:5px 12px;border-radius:var(--r2)}
+.res.pv .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.res.pv .mini{height:6px;border-radius:var(--pill);background:color-mix(in srgb,black 35%,transparent);overflow:hidden}
+.res.pv .mini>i{display:block;height:100%;background:var(--musgo);border-radius:inherit}
+.res.pv.baixo .mini>i{background:var(--lacre)}
+.res.pv .temp{color:color-mix(in srgb,white 30%,var(--musgo))}
+.mini-pips{display:inline-flex;gap:3px}
+.mini-pips i{width:11px;height:10px;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:var(--ametista)}
+.mini-pips i.gasto{background:color-mix(in srgb,var(--on-placa) 25%,transparent)}
+.res.alerta{border-color:var(--lacre);background:color-mix(in srgb,var(--lacre) 30%,var(--couro-2))}
+.res.conc{border-color:var(--ametista);background:color-mix(in srgb,var(--ametista) 30%,var(--couro-2))}
+.res.turno{border-color:var(--petroleo);background:color-mix(in srgb,var(--petroleo) 30%,var(--couro-2))}
+/* PV rápido: abre abaixo da barra, em qualquer aba */
+.pv-rapido{max-width:880px;margin:0 auto;padding:0 var(--s-3) var(--s-3);display:flex;gap:var(--s-2);flex-wrap:wrap;align-items:center}
+.pv-rapido input{width:90px}
+@media(max-width:520px){.barra-heroi .aba{padding:8px 10px;font-size:14px}}
+
+/* ---------- categorias: cor = para que serve ---------- */
+.cat-ataque{--cc:var(--lacre);--cc-tx:var(--lacre-tx)}
+.cat-cura{--cc:var(--musgo);--cc-tx:var(--musgo-tx)}
+.cat-defesa{--cc:var(--petroleo);--cc-tx:var(--petroleo-tx)}
+.cat-controle{--cc:var(--ametista);--cc-tx:var(--ametista-tx)}
+.cat-apoio{--cc:var(--mostarda);--cc-tx:var(--mostarda-tx)}
+.cat-utilidade{--cc:var(--mut);--cc-tx:var(--mut)}
+.chip[class*=cat-]{--c:var(--cc);color:var(--cc-tx);font-weight:700;gap:4px}
+.chip[class*=cat-] .ic{color:var(--cc)}
+/* economia do turno e custo: contorno discreto, o custo tem a cor do recurso */
+.chip.eco{--c:var(--tx);background:transparent;font-weight:700}
+.chip.custo-nada{--c:var(--musgo);color:var(--musgo-tx)}
+.chip.custo-uso{--c:var(--mostarda);color:var(--mostarda-tx)}
+.chip.custo-espaco{--c:var(--ametista);color:var(--ametista-tx)}
+
+/* filtro por categoria */
+.filtros{display:flex;gap:var(--s-2);flex-wrap:wrap;margin:var(--s-2) 0 var(--s-3)}
+.filtros button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 12px;border-radius:var(--pill);cursor:pointer;
+  border:var(--bw) solid color-mix(in srgb,var(--cc,var(--tx)) 50%,transparent);background:transparent;color:var(--cc-tx,var(--tx));font:700 15px/1 var(--body)}
+.filtros button .ic{width:16px;height:16px;color:var(--cc,currentColor)}
+.filtros button[aria-pressed=true]{background:color-mix(in srgb,var(--cc,var(--tx)) 22%,transparent);border-color:var(--cc,var(--tx))}
+.filtros button .n{font-size:13px;opacity:.75}
+
+/* arsenal: grupos por custo, cartões com faixa da categoria */
+.grupo{border-radius:var(--r);margin:var(--s-4) 0;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.palco .grupo{background:var(--couro-2);border-color:color-mix(in srgb,var(--aro) 30%,transparent);box-shadow:var(--lift)}
+.grupo>header{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3) var(--s-4);border-bottom:1px solid var(--line)}
+.palco .grupo>header{border-color:color-mix(in srgb,var(--aro) 25%,transparent)}
+.grupo>header h3{margin:0;font-size:19px}
+.grupo>header .peq{margin:0}
+.grupo>header .ico-grupo{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--gc) 28%,transparent);color:var(--gc)}
+.grupo>header .ico-grupo .ic{width:22px;height:22px}
+.grupo.g-nada{--gc:var(--musgo)} .grupo.g-uso{--gc:var(--mostarda)} .grupo.g-espaco{--gc:var(--ametista)} .grupo.g-passiva{--gc:var(--petroleo)}
+.grupo>.corpo{padding:0 var(--s-4)}
+.acao-item{display:flex;gap:var(--s-3);justify-content:space-between;align-items:flex-start;padding:var(--s-3) 0 var(--s-3) var(--s-3);border-top:1px solid var(--line);
+  box-shadow:inset 3px 0 0 var(--cc,var(--line))}
+.palco .acao-item{border-color:color-mix(in srgb,var(--aro) 20%,transparent)}
+.acao-item:first-child{border-top:0}
+.acao-item>div:first-child{flex:1;min-width:0}
+.acao-item .tit{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.acao-item .tit b{font-size:17px;margin-right:2px}
+.acao-item .desc{margin-top:4px}
+.acao-item.off{opacity:.55}
+.acao-item>.btns{display:flex;flex-direction:column;align-items:flex-end;gap:var(--s-1)}
+@media(max-width:560px){.acao-item{flex-direction:column}.acao-item>.btns{align-items:flex-start;flex-direction:row;flex-wrap:wrap}}
+.vazio-filtro{padding:var(--s-3) 0;color:var(--mut)}
+
+/* turno: quatro contadores grandes */
+.turno-grade{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-2);margin-top:var(--s-3)}
+.turno-grade .tog{width:100%;min-height:56px;flex-direction:column;display:flex;align-items:center;justify-content:center;gap:2px}
+.turno-grade .tog small{font:600 12px/1 var(--body);opacity:.85;text-decoration:none}
+
+/* ficha: atributo + teste de resistência no mesmo quadro; perícias em colunas */
+.attr{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);overflow:hidden;box-shadow:0 3px 0 var(--line)}
+.attr>button{width:100%;border:0;background:none;cursor:pointer;padding:var(--s-2);text-align:center}
+.attr>button:hover{background:var(--soft)}
+.attr .v{font:400 28px/1.15 var(--display);color:var(--tx)}
+.attr .k{font:700 14px/1.25 var(--body);color:var(--mut)}
+.attr .s{font-size:13px;color:var(--mut)}
+.attr .tr{border-top:1px dashed var(--line);font-size:14px;padding:6px var(--s-2)}
+.attr .tr b{font-size:15px}
+.attr .tr.prof{background:color-mix(in srgb,var(--petroleo) 10%,transparent)}
+.pericias{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 var(--s-4)}
+.pericia{display:flex;align-items:center;gap:var(--s-2);width:100%;padding:8px 4px;border:0;border-bottom:1px solid var(--line);background:none;cursor:pointer;text-align:left;color:var(--tx);font:inherit}
+.pericia:hover{background:var(--soft)}
+.pericia .n{flex:1}
+.pericia .b{font-weight:800;min-width:2.5em;text-align:right}
+.pericia.treinada .n{font-weight:800}
+.pericia .ponto-tr{width:10px;height:10px;border-radius:50%;border:2px solid var(--line);flex:none}
+.pericia.treinada .ponto-tr{background:var(--petroleo);border-color:var(--petroleo)}
+/* título de seção com subtítulo curto */
+.sub{margin:-6px 0 var(--s-2);color:var(--mut);font-size:15px}
+.grupo details.basicas{margin:0;border-top:1px solid var(--line);padding:var(--s-3) 0}
+.palco .grupo details.basicas{border-color:color-mix(in srgb,var(--aro) 20%,transparent)}
+.grupo details.basicas>summary{font-size:15px;color:var(--mut);font-weight:700}
+.grupo details.basicas[open]>summary{margin-bottom:var(--s-2)}
+/* o reset do Tailwind deixa todo <svg> como bloco: os ícones do Grimório andam junto com o texto */
+.ic,.emb{display:inline-block}
+.res .rot{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}

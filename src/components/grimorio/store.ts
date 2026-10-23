@@ -53,6 +53,10 @@ export interface Ui {
   pvN: string;
   rolEx: string;
   curaPts: string;
+  /** painel de dano/cura rápido aberto na barra do herói */
+  pvRapido: boolean;
+  /** filtro do arsenal de combate por categoria */
+  filtroCat: string;
 }
 
 export interface ToastItem {
@@ -68,7 +72,7 @@ export const criaDef = (): CriaState => ({
 
 export const uiInicial = (): Ui => ({
   aba: "ficha", prep: false, lv: {}, smiteSlot: 0, mau: false, mag: false, alvo: { marcado: false, voto: false }, dificil: false,
-  cast: null, cdConc: 0, ultDano: 0, cria: null, filtro: "todas", pos: null, manual: 0, nuvem: "", versoes: null, pvN: "", rolEx: "1d20", curaPts: "",
+  cast: null, cdConc: 0, ultDano: 0, cria: null, filtro: "todas", pos: null, manual: 0, nuvem: "", versoes: null, pvN: "", rolEx: "1d20", curaPts: "", pvRapido: false, filtroCat: "todas",
 });
 
 /**

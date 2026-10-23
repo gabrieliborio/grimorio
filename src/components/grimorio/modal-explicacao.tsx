@@ -23,7 +23,7 @@ export function ModalExplicacao() {
           {e && (
             <>
               <DialogPrimitive.Title asChild><h3>{e.t}</h3></DialogPrimitive.Title>
-              <DialogDescription asChild><p>{e.o}</p></DialogDescription>
+              <DialogDescription asChild><p className="text-base" style={{ color: "var(--perg-ink)" }}>{e.o}</p></DialogDescription>
               {c && c.partes.length > 0 && (
                 <>
                   <div className="sec">{c.soLista ? "Detalhes" : "Como é calculado"}</div>
