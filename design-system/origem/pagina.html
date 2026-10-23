@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grimório Design System</title>
+<meta name="theme-color" content="#241812">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l12 7v14l-12 7L4 23V9z' fill='%23e1a730'/%3E%3Cpath d='M16 8l6 11H10z' fill='%2324181288'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fontes/fontes.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="componentes.css">
+<style>
+  /* só o layout desta página de referência; os componentes vêm de componentes.css */
+  .pagina{max-width:1240px;margin:0 auto;padding:var(--s-7) var(--s-5) var(--s-9);display:grid;grid-template-columns:196px minmax(0,1fr);gap:var(--s-8)}
+  main{min-width:0}
+  .inicio{border-top:0;padding-top:var(--s-3);display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:var(--s-7);align-items:center}
+  .inicio .lede{font-size:21px;line-height:1.55;color:var(--mut);max-width:34ch;margin-bottom:var(--s-6)}
+  .dado-palco{display:grid;justify-items:center;gap:var(--s-5);text-align:center;padding:var(--s-7) var(--s-5) var(--s-6)}
+  .dado{position:relative}
+  .dado .hex{--w:150px;--c:var(--mostarda)}
+  .dado .emb{width:82px;height:82px;color:var(--mostarda)}
+  .dado .lacre{position:absolute;right:-20px;bottom:-12px}
+  .dado.rola .hex{animation:gira var(--t-celebrate) var(--ease)}
+  @keyframes gira{50%{transform:rotate(180deg) scale(.88)}to{transform:rotate(360deg)}}
+  #resultado{font-weight:700;min-height:3.3em;margin:0;max-width:24ch}
+  .principios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-6) var(--s-8);max-width:860px}
+  .principios h3{display:flex;align-items:center;gap:var(--s-2);margin:0 0 var(--s-2)}
+  .principios h3::before{content:"";width:10px;height:9px;flex:none;background:var(--c);clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}
+  .principios p{color:var(--mut);margin:0}
+  table{border-collapse:collapse;width:100%;font-size:17px}
+  th,td{text-align:left;padding:var(--s-3) var(--s-4) var(--s-3) 0;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font:800 15px/1.3 var(--body);color:var(--mut)}
+  td:first-child{font-weight:800;white-space:nowrap}
+  .tabela{overflow-x:auto}
+  .sw{display:grid;gap:var(--s-3);grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .amostra{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);overflow:hidden}
+  .amostra i{display:block;height:64px;border-bottom:8px solid transparent}
+  .amostra div{padding:var(--s-2) var(--s-3) var(--s-3);display:grid;gap:2px}
+  .amostra b{font:800 16px/1.25 var(--body)} .amostra code{background:none;padding:0;color:var(--mut)} .amostra span{font-size:14px;color:var(--mut);line-height:1.35}
+  .especimes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--s-4)}
+  .especime .aa{font-size:72px;line-height:1;margin-bottom:var(--s-4)}
+  .escala{display:grid;grid-template-columns:170px minmax(0,1fr);gap:var(--s-5);align-items:baseline;padding:var(--s-4) 0;border-bottom:1px solid var(--line)}
+  .escala:last-child{border-bottom:0}
+  .escala small{color:var(--mut);font-size:14px;line-height:1.4}
+  .palco-grade{display:grid;gap:var(--s-6) var(--s-7);grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .rot{font:700 14px/1.2 var(--body);color:var(--mut);margin:0 0 var(--s-3)}
+  .pendoes{display:flex;flex-wrap:wrap;gap:var(--s-5);align-items:flex-start}
+  .demo-grade{display:grid;gap:var(--s-5);grid-template-columns:repeat(auto-fit,minmax(240px,1fr));align-items:start}
+  .quiz{max-width:620px;margin:var(--s-4) auto 0}
+  .quiz-topo{display:flex;align-items:center;gap:var(--s-3);margin-bottom:var(--s-5)}
+  .quiz-topo .medalhao{margin:0}
+  .quiz-pe{display:flex;justify-content:space-between;align-items:center;margin-top:var(--s-5)}
+  .vidas{display:flex;align-items:center;gap:4px;font:400 18px/1 var(--display);color:var(--lacre-tx)}
+  .fichagrid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:var(--s-5);align-items:start}
+  .coluna{display:grid;gap:var(--s-5);align-content:start}
+  .slots{display:grid;grid-template-columns:repeat(auto-fill,60px);gap:var(--s-2)}
+  .icones{display:grid;gap:var(--s-2);grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+  .icones div{display:grid;justify-items:center;gap:var(--s-2);padding:var(--s-4) var(--s-1) var(--s-3);border:1px solid var(--line);border-radius:var(--r2);background:var(--card)}
+  .icones .ic{width:24px;height:24px}.icones .emb{width:36px;height:36px}
+  .icones small{color:var(--mut);font-size:13px;font-family:ui-monospace,Menlo,monospace}
+  .regras{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--s-5) var(--s-7)}
+  .regras ul{margin:0;padding:0;list-style:none}
+  .regras li{position:relative;padding:var(--s-2) 0 var(--s-2) var(--s-5);border-bottom:1px solid var(--line)}
+  .regras li::before{content:"";position:absolute;left:0;top:17px;width:10px;height:9px;background:var(--c);clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}
+  .regras h3{color:var(--c-tx)}
+  @media(max-width:1023px){.pagina{grid-template-columns:minmax(0,1fr);padding-top:var(--s-5)}}
+  @media(max-width:860px){.principios{grid-template-columns:minmax(0,1fr)}.inicio{grid-template-columns:minmax(0,1fr)}.fichagrid{grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:600px){.pagina{padding-inline:var(--s-4)}.palco{padding:var(--s-5) var(--s-4)}.escala{grid-template-columns:minmax(0,1fr);gap:var(--s-1)}.marca span{display:none}.cabecalho-in{padding:0 var(--s-4)}}
+</style>
+</head>
+<body>
+
+<header class="cabecalho">
+  <div class="cabecalho-in">
+    <a class="marca" href="#inicio"><i data-emb="d20"></i><b>Grimório</b><span>Design system</span></a>
+    <div class="acoes">
+      <details class="sumario-movel"><summary><i data-ico="list"></i><span class="txt">Sumário</span><i data-ico="chevron"></i></summary><nav class="painel" aria-label="Sumário"></nav></details>
+      <button class="icone-btn" id="tema" aria-label="Alternar tema claro e escuro" title="Alternar tema"><i data-ico="moon"></i></button>
+    </div>
+  </div>
+</header>
+
+<div class="pagina">
+  <nav class="sumario" aria-label="Sumário">
+    <p>Sumário</p>
+    <ol>
+      <li><a href="#inicio">Início</a></li>
+      <li><a href="#principios">Princípios</a></li>
+      <li><a href="#cores">Cores</a></li>
+      <li><a href="#tipografia">Tipografia</a></li>
+      <li><a href="#materiais">Materiais</a></li>
+      <li><a href="#controles">Botões e controles</a></li>
+      <li><a href="#pergunta">Pergunta de estudo</a></li>
+      <li><a href="#ficha">Ficha do herói</a></li>
+      <li><a href="#trilha">Trilha</a></li>
+      <li><a href="#icones">Ícones</a></li>
+      <li><a href="#regras">Regras</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <section class="secao inicio" id="inicio">
+      <div>
+        <h1>Grimório</h1>
+        <p class="lede">O sistema visual para estudar D&amp;D 5e. Papel liso para ler, couro e madeira para o jogo, e controles que afundam quando você aperta.</p>
+        <div class="fila">
+          <button class="btn c-musgo" id="rolar"><i data-ico="dice"></i>Rolar o d20</button>
+          <a class="btn" href="#controles">Ver os componentes</a>
+        </div>
+      </div>
+      <div class="palco dado-palco">
+        <div class="dado" id="dado"><div class="hex"><i data-emb="d20"></i></div><div class="lacre" id="lacre">20</div></div>
+        <p id="resultado" aria-live="polite">O resultado aparece no selo de lacre.</p>
+      </div>
+    </section>
+
+    <section class="secao" id="principios">
+      <div class="secao-cab"><h2>Princípios</h2><p>Calmo como um livro, vivo como uma mesa de jogo, e cada coisa no seu lugar.</p></div>
+      <div class="principios">
+        <div style="--c:var(--musgo)"><h3>Calmo por padrão</h3><p>Papel liso, tinta escura e espaço em branco. A cor aparece para dizer algo, não para enfeitar.</p></div>
+        <div style="--c:var(--mostarda)"><h3>Jogo no palco</h3><p>Materiais, brilho e degraus ficam nos componentes de jogo: ficha, barras, trilha, lacre e dado.</p></div>
+        <div style="--c:var(--lacre)"><h3>Um destaque por tela</h3><p>Um selo de lacre, uma fita ou o botão principal. Se tudo brilha, nada brilha.</p></div>
+        <div style="--c:var(--petroleo)"><h3>O hexágono é o motivo</h3><p>Vem do d20 e marca slots, níveis, waypoints e o início de cada seção.</p></div>
+      </div>
+      <h3>Herança</h3>
+      <div class="tabela"><table>
+        <tr><th>Fonte</th><th>O que veio dela</th></tr>
+        <tr><td>Quest</td><td>Nomes dos tokens, ícones de linha de 2px com tema de RPG, cores pastel por categoria, o tom calmo e as regras para não quebrar a identidade.</td></tr>
+        <tr><td>Duolingo</td><td>Controles com degrau sólido que afundam, retorno imediato com cor, ícone e texto, barra de progresso e trilha.</td></tr>
+        <tr><td>Referências de jogo</td><td>Pergaminho com moldura, couro, lacre, fitas, pendões, slots hexagonais, barras de vida e a paleta retrô quente.</td></tr>
+      </table></div>
+    </section>
+
+    <section class="secao" id="cores">
+      <div class="secao-cab"><h2>Cores</h2><p>Cada cor de jogo tem uma sombra sólida, a faixa de baixo, e um papel só. Os valores são lidos do <code>tokens.css</code> e mudam com o tema.</p></div>
+      <h3>Cores de jogo</h3><div class="sw" id="sw-jogo"></div>
+      <h3>Materiais</h3><div class="sw" id="sw-mat"></div>
+      <h3>Tema atual</h3><div class="sw" id="sw-tema"></div>
+      <h3>Escolas de magia</h3><div class="sw" id="sw-esc"></div>
+      <h3>Raridade de itens</h3><div class="sw" id="sw-rar"></div>
+    </section>
+
+    <section class="secao" id="tipografia">
+      <div class="secao-cab"><h2>Tipografia</h2><p>Duas famílias, papéis claros. Bevan só para títulos e números grandes; Alegreya para todo o resto, inclusive botões e menu.</p></div>
+      <div class="especimes">
+        <div class="card especime"><div class="aa" style="font-family:var(--display);color:var(--lacre-tx)">Aa</div><h3>Bevan</h3><p class="mut">Slab pesada, de letreiro de taverna. Títulos de página e de seção, nível, moedas, o número do dado.</p></div>
+        <div class="card especime"><div class="aa" style="font-family:var(--body);font-weight:800;color:var(--musgo-tx)">Aa</div><h3>Alegreya</h3><p class="mut">Caligráfica e confortável em leitura longa. Texto em 500, rótulos em 700, botões e menu em 800.</p></div>
+      </div>
+      <h3>Escala</h3>
+      <div>
+        <div class="escala"><small>Título de página<br>Bevan 64</small><div style="font:400 clamp(36px,5vw,56px)/1.08 var(--display)">Aura de Proteção</div></div>
+        <div class="escala"><small>Título de seção<br>Bevan 34</small><div style="font:400 30px/1.1 var(--display)">Juramento de Devoção</div></div>
+        <div class="escala"><small>Título de bloco<br>Alegreya 800, 22</small><div style="font:800 22px/1.25 var(--body)">Destruição Divina</div></div>
+        <div class="escala"><small>Texto<br>Alegreya 500, 18/1,65</small><div>Depois de acertar um ataque corpo a corpo, gaste um espaço de magia para causar dano radiante extra. É a decisão mais importante do turno do paladino.</div></div>
+        <div class="escala"><small>Botão e menu<br>Alegreya 800, 17</small><div style="font:800 17px/1 var(--body)">Conferir resposta</div></div>
+        <div class="escala"><small>Legenda<br>Alegreya 500, 15</small><div class="mut peq">2d8 de dano radiante no 1º círculo, mais 1d8 por círculo acima.</div></div>
+      </div>
+    </section>
+
+    <section class="secao" id="materiais">
+      <div class="secao-cab"><h2>Materiais</h2><p>Papel, couro, madeira, cera e metal. Moram no palco, a mesa escura onde o jogo acontece, e cada um tem uma função.</p></div>
+      <div class="palco">
+        <div class="palco-grade">
+          <div><p class="rot">Fitas para títulos de painel</p><div class="fila" style="gap:var(--s-4)"><span class="fita c-lacre">Zonas</span><span class="fita c-musgo">Missões</span><span class="fita c-petroleo">Elementos</span><span class="fita c-mostarda">Inventário</span></div></div>
+          <div><p class="rot">Selo de lacre, um por tela</p><div class="fila" style="gap:var(--s-5)"><div class="lacre">7</div><div class="lacre ouro">20</div></div></div>
+          <div><p class="rot">Hexágonos</p><div class="fila" style="gap:var(--s-2)"><div class="hex"><i data-emb="espada"></i></div><div class="hex c-musgo"><i data-emb="escudo"></i></div><div class="hex c-mostarda"><i data-emb="tomo"></i></div><div class="hex c-ametista"><i data-emb="gota"></i></div><div class="hex c-lacre"><i data-emb="pocao"></i></div></div></div>
+          <div><p class="rot">Slots de inventário</p><div class="fila" style="gap:var(--s-2)"><div class="slot"><i data-emb="pocao"></i><span class="qtd">3</span></div><div class="slot"><i data-emb="pergaminho"></i><span class="qtd">12</span></div><div class="slot"><i data-emb="chave"></i></div></div></div>
+          <div><p class="rot">Pendões dos juramentos</p><div class="pendoes">
+            <div class="pendao c-petroleo"><i class="haste"></i><div class="pano"><i data-emb="escudo"></i>Devoção</div></div>
+            <div class="pendao c-musgo"><i class="haste"></i><div class="pano"><i data-emb="estrela"></i>Anciões</div></div>
+            <div class="pendao c-lacre"><i class="haste"></i><div class="pano"><i data-emb="espada"></i>Vingança</div></div></div></div>
+          <div style="display:grid;gap:var(--s-4);align-content:start">
+            <p class="rot" style="margin:0">Pergaminho, couro e madeira</p>
+            <div class="perg pregos com-fita"><span class="fita c-musgo">Pergaminho</span><p style="margin:0">Painel de leitura dentro do jogo: perguntas, missões, mapas.</p></div>
+            <div class="placa" style="padding:var(--s-4) var(--s-5)"><b>Placa de couro</b><p class="peq" style="margin:2px 0 0;color:color-mix(in srgb,var(--on-placa) 76%,transparent)">Status, recursos e dicas de item.</p></div>
+            <span class="cartela">Dica: guarde a Destruição para os críticos.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="secao" id="controles">
+      <div class="secao-cab"><h2>Botões e controles</h2><p>Todo controle afunda 4px ao ser apertado e a sombra some, como uma tecla de madeira. O degrau é sólido, sem blur.</p></div>
+      <h3>Botões</h3>
+      <div class="fila">
+        <button class="btn c-musgo">Continuar</button><button class="btn c-lacre">Excluir</button><button class="btn c-petroleo">Praticar</button>
+        <button class="btn c-mostarda">Resgatar baú</button><button class="btn c-ametista">Abrir tomo</button><button class="btn">Voltar</button><button class="btn fantasma c-petroleo">Agora não</button>
+      </div>
+      <div class="tabela" style="margin-top:var(--s-5)"><table>
+        <tr><th>Classe</th><th>Quando usar</th></tr>
+        <tr><td><code>.btn.c-musgo</code></td><td>A ação principal da tela. Uma por tela.</td></tr>
+        <tr><td><code>.btn.c-lacre</code></td><td>Confirmar algo destrutivo ou reconhecer um erro.</td></tr>
+        <tr><td><code>.btn</code></td><td>Ação secundária: voltar, pular, cancelar.</td></tr>
+        <tr><td><code>.btn.fantasma</code></td><td>Ação terciária, sem peso visual.</td></tr>
+      </table></div>
+      <h3>Estados e tamanhos</h3>
+      <div class="fila">
+        <button class="btn c-musgo" disabled>Conferir</button><button class="btn c-musgo sm">Compacto</button><button class="btn c-musgo"><i data-ico="plus"></i>Adicionar</button>
+        <button class="medalhao" aria-label="Ouvir a pronúncia"><i data-ico="sound"></i></button><button class="medalhao" aria-label="Pausar"><i data-ico="pause"></i></button>
+      </div>
+      <h3>Abas</h3>
+      <div class="palco" style="padding:var(--s-5)">
+        <div class="madeira abas" role="tablist" aria-label="Inventário" id="abas">
+          <button class="aba" role="tab" aria-selected="true">Tudo</button><button class="aba" role="tab" aria-selected="false">Equipamento</button><button class="aba" role="tab" aria-selected="false">Itens</button><button class="aba" role="tab" aria-selected="false">Materiais</button><button class="aba" role="tab" aria-selected="false">Missões</button>
+        </div>
+      </div>
+      <h3>Campos e chaves</h3>
+      <div class="demo-grade">
+        <div><label class="rotulo" for="f1">Nome do personagem</label><input class="campo" id="f1" placeholder="Irmã Aldara"></div>
+        <div><label class="rotulo" for="f2">Nível</label><input class="campo erro" id="f2" value="25" aria-describedby="f2a"><div class="ajuda" id="f2a">O nível vai de 1 a 20. Digite um número menor.</div></div>
+        <div><label class="linha-opcao">Efeitos sonoros <input type="checkbox" class="interruptor" checked></label><label class="linha-opcao">Tema Noite <input type="checkbox" class="interruptor" id="chaveTema"></label></div>
+      </div>
+    </section>
+
+    <section class="secao" id="pergunta">
+      <div class="secao-cab"><h2>Pergunta de estudo</h2><p>O padrão de lição: progresso no topo, opções com atalho, Conferir só depois de escolher e retorno com cor, ícone e texto.</p></div>
+      <div class="palco">
+        <div class="perg com-fita quiz">
+          <span class="fita c-petroleo">Lição: o paladino</span>
+          <div class="quiz-topo">
+            <button class="medalhao sm" aria-label="Fechar a lição"><i data-ico="x"></i></button>
+            <div class="barra c-musgo" style="flex:1" id="qbar" role="progressbar" aria-label="Progresso da lição" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><i></i><b>0 de 4</b></div>
+            <span class="vidas" aria-label="Vidas"><i data-emb="coracao"></i><span id="vidas">5</span></span>
+          </div>
+          <h3>Qual característica soma o Carisma aos testes de resistência dos aliados por perto?</h3>
+          <div id="opts" role="group" aria-label="Respostas">
+            <button class="opt" aria-pressed="false"><kbd>1</kbd>Destruição Divina</button>
+            <button class="opt" aria-pressed="false" data-certa><kbd>2</kbd>Aura de Proteção</button>
+            <button class="opt" aria-pressed="false"><kbd>3</kbd>Cura pelas Mãos</button>
+          </div>
+          <div id="retorno" aria-live="polite" style="min-height:76px;margin-top:var(--s-4)"></div>
+          <div class="quiz-pe"><button class="btn" id="pular">Pular</button><button class="btn c-musgo" id="conferir" disabled>Conferir</button></div>
+        </div>
+      </div>
+      <p class="peq mut" style="margin-top:var(--s-3)">Teclas 1, 2 e 3 escolhem; Enter confere e continua.</p>
+    </section>
+
+    <section class="secao" id="ficha">
+      <div class="secao-cab"><h2>Ficha do herói</h2><p>Status em couro, inventário e missões em pergaminho. Vida em lacre, magia em ametista e experiência em mostarda.</p></div>
+      <div class="palco">
+        <div class="fichagrid">
+          <div class="coluna">
+            <div class="placa" style="display:grid;gap:var(--s-4)">
+              <div class="fila" style="flex-wrap:nowrap;gap:var(--s-4)">
+                <div class="hex lg c-mostarda"><span class="n">5</span></div>
+                <div><h3 style="margin:0">Irmã Aldara</h3><p class="peq" style="margin:2px 0 0;color:color-mix(in srgb,var(--on-placa) 72%,transparent)">Paladina, Juramento de Devoção</p></div>
+              </div>
+              <div class="coracoes" role="img" aria-label="5 de 7 corações"><i data-emb="coracao"></i><i data-emb="coracao"></i><i data-emb="coracao"></i><i data-emb="coracao"></i><i data-emb="coracao"></i><span class="vazio"><i data-emb="coracao"></i></span><span class="vazio"><i data-emb="coracao"></i></span></div>
+              <div class="barra c-lacre" style="--p:86%"><i></i><b>Vida 38 de 44</b></div>
+              <div class="barra c-ametista" style="--p:75%"><i></i><b>Espaços de magia 3 de 4</b></div>
+              <div class="barra c-mostarda" style="--p:51%"><i></i><b>XP 7.200 de 14.000</b></div>
+              <div class="fila" style="gap:var(--s-2)">
+                <span class="recurso"><i data-emb="moeda"></i><span class="v" id="ouro">1.245</span><button class="mais" aria-label="Ganhar 10 de ouro"><i data-ico="plus"></i></button></span>
+                <span class="recurso" style="min-width:96px"><i data-emb="chave"></i><span class="v">3</span></span>
+              </div>
+            </div>
+            <div class="placa item-placa">
+              <div class="fila" style="justify-content:space-between;flex-wrap:nowrap"><h4>Espada longa</h4><span class="tag rar-comum"><i></i>Comum</span></div>
+              <p class="peq" style="margin:0 0 var(--s-2)">Arma marcial, versátil</p>
+              <div class="stat"><span>Dano</span><b>1d8 cortante</b></div><div class="stat"><span>Dano versátil</span><b>1d10</b></div>
+              <p style="margin:var(--s-2) 0 0">Uma lâmina simples e confiável.</p>
+            </div>
+          </div>
+          <div class="coluna">
+            <div class="perg com-fita">
+              <span class="fita c-mostarda">Inventário</span>
+              <div class="slots">
+                <div class="slot"><i data-emb="espada"></i></div><div class="slot"><i data-emb="escudo"></i></div><div class="slot"><i data-emb="pocao"></i><span class="qtd">3</span></div><div class="slot"><i data-emb="tomo"></i></div><div class="slot"><i data-emb="pergaminho"></i><span class="qtd">2</span></div>
+                <div class="slot vazio"></div><div class="slot vazio"></div><div class="slot vazio"></div><div class="slot vazio"></div><div class="slot vazio"></div>
+              </div>
+              <p class="peq mut" style="margin:var(--s-3) 0 0">5 de 40 espaços usados</p>
+            </div>
+            <div class="perg com-fita">
+              <span class="fita c-musgo">Missões</span>
+              <div class="missoes">
+                <div class="missao"><div class="hex sm c-musgo"><i data-emb="pergaminho"></i></div><div><h4>Ler os juramentos</h4><p>Abra os três e compare os dogmas.</p></div><span class="prog">2/3</span></div>
+                <div class="missao"><div class="hex sm c-mostarda"><i data-emb="d20"></i></div><div><h4>Rolar um crítico</h4><p>Tire 20 natural num ataque.</p></div><span class="prog">0/1</span></div>
+                <div class="missao travada"><div class="hex sm vazio"><i data-emb="cadeado"></i></div><div><h4>Missão oculta</h4><p>Termine a anterior para ver esta.</p></div><span class="prog">–</span></div>
+              </div>
+            </div>
+            <div class="fila" style="flex-wrap:nowrap;align-items:flex-start;gap:var(--s-4)"><div class="hex" style="--w:56px"><i data-emb="escudo"></i></div><div class="balao">Cuidado, paladino: o juramento pesa mais que a espada.</div></div>
+          </div>
+        </div>
+      </div>
+      <h3>Etiquetas</h3>
+      <div class="fila" style="gap:var(--s-2)"><span class="tag esc-abjuracao"><i></i>Abjuração</span><span class="tag esc-evocacao"><i></i>Evocação</span><span class="tag esc-adivinhacao"><i></i>Adivinhação</span><span class="tag esc-necromancia"><i></i>Necromancia</span><span class="tag rar-incomum"><i></i>Incomum</span><span class="tag rar-raro"><i></i>Raro</span><span class="tag rar-lendario"><i></i>Lendário</span></div>
+    </section>
+
+    <section class="secao" id="trilha">
+      <div class="secao-cab"><h2>Trilha</h2><p>Os capítulos viram waypoints num mapa dobrado. O atual tem aro de petróleo, a cor da posição atual; os seguintes ficam bloqueados até você terminar o anterior.</p></div>
+      <div class="palco">
+        <div class="perg com-fita">
+          <span class="fita c-musgo">Capítulos do paladino</span>
+          <div class="mapa" tabindex="0" role="region" aria-label="Mapa dos capítulos"><div class="trilha" id="trilhaEl"></div></div>
+          <div class="fila" style="justify-content:space-between;margin-top:var(--s-4)">
+            <p id="trilhaMsg" aria-live="polite" style="margin:0;font-weight:700">Toque num capítulo.</p>
+            <div class="barra c-musgo" style="--p:33%;width:min(320px,100%)" role="progressbar" aria-label="Capítulos concluídos" aria-valuemin="0" aria-valuemax="9" aria-valuenow="3"><i></i><b>3 de 9 capítulos</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="secao" id="icones">
+      <div class="secao-cab"><h2>Ícones</h2><p>Dois estilos com funções diferentes: linha de 2px para a interface, emblema preenchido para recompensas, itens e status.</p></div>
+      <div class="tabela"><table>
+        <tr><th>Onde</th><th>Estilo</th><th>Exemplos</th></tr>
+        <tr><td>Botões, menu, campos, retorno</td><td>Linha</td><td>Rolar o d20 (<code>dice</code>), Adicionar (<code>plus</code>), Fechar (<code>x</code>), Sumário (<code>list</code>), tema (<code>moon</code>/<code>sun</code>)</td></tr>
+        <tr><td>Medalhões (ações de jogo)</td><td>Linha</td><td>Ouvir (<code>sound</code>), Pausar (<code>pause</code>)</td></tr>
+        <tr><td>Slots, hexágonos, barras, recursos</td><td>Emblema</td><td>Itens, vida, moeda, waypoint concluído (<code>certo</code>) ou bloqueado (<code>cadeado</code>)</td></tr>
+        <tr><td>Recompensa e marca</td><td>Emblema</td><td>Lição completa (<code>trofeu</code>), marca do Grimório (<code>d20</code>)</td></tr>
+      </table></div>
+      <h3>Linha, para a interface</h3><div class="icones" id="g-ico"></div>
+      <h3>Emblemas, para o jogo</h3><div class="palco"><div class="icones" id="g-emb"></div></div>
+    </section>
+
+    <section class="secao" id="regras">
+      <div class="secao-cab"><h2>Regras</h2><p>O que mantém a identidade inteira quando o sistema cresce.</p></div>
+      <div class="regras">
+        <div class="c-musgo"><h3>Faça</h3><ul>
+          <li>Use um token para cada cor e cada espaço.</li><li>Papel liso para documentar; palco para o jogo.</li>
+          <li>Um destaque por tela: lacre, fita ou botão principal.</li><li>Mostre acerto e erro com cor, ícone e texto.</li><li>Verbos claros nos botões: Conferir, Continuar, Salvar.</li></ul></div>
+        <div class="c-lacre"><h3>Evite</h3><ul>
+          <li>Cor solta (#hex) dentro de um componente.</li><li>Bevan em botões, menus e rótulos.</li><li>Caixa alta e sombra com blur em botões.</li>
+          <li>Material em tudo: pregos, fitas e moldura são exceção.</li><li>Ícone de linha dentro de slot: use emblema.</li></ul></div>
+      </div>
+      <h3>Movimento</h3>
+      <div class="tabela"><table>
+        <tr><th>Token</th><th>Valor</th><th>Uso</th></tr>
+        <tr><td><code>--t-fast</code></td><td>100 ms</td><td>Apertar botão e opção</td></tr>
+        <tr><td><code>--t</code></td><td>200 ms</td><td>Hover, seleção, retorno, marcador do sumário</td></tr>
+        <tr><td><code>--t-slow</code></td><td>320 ms</td><td>Pendões e pop-ups</td></tr>
+        <tr><td><code>--t-celebrate</code></td><td>600 ms</td><td>Rolagem do dado e conquistas</td></tr>
+      </table></div>
+    </section>
+  </main>
+</div>
+
+<script src="icons.js"></script>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+// ---- sumário: o celular usa os mesmos links da barra lateral
+$('.sumario-movel .painel').innerHTML = $$('.sumario a').map(a => a.outerHTML).join('');
+paintIcons();
+$$('.sumario-movel .painel a').forEach(a => a.onclick = () => $('.sumario-movel').open = false);
+const links = $$('.sumario a, .sumario-movel .painel a');
+const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && links.forEach(a => a.toggleAttribute('aria-current', a.hash === '#' + e.target.id))), { rootMargin: '-35% 0px -60% 0px' });
+$$('main .secao').forEach(s => io.observe(s));
+document.addEventListener('click', e => { const d = $('.sumario-movel'); if (d.open && !d.contains(e.target)) d.open = false; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('.sumario-movel').open = false; });
+
+// ---- tema
+const root = document.documentElement;
+const escuro = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+function setTema(d) {
+  root.dataset.theme = d ? 'dark' : 'light';
+  $('#chaveTema').checked = d;
+  $('#tema').innerHTML = ico(d ? 'sun' : 'moon');
+  try { localStorage.setItem('grimorio-tema', root.dataset.theme); } catch {}
+  swatches();
+}
+try { const t = localStorage.getItem('grimorio-tema'); if (t) root.dataset.theme = t; } catch {}
+$('#tema').onclick = () => setTema(!escuro());
+$('#chaveTema').onchange = e => setTema(e.target.checked);
+
+// ---- amostras de cor lidas dos tokens
+const hexDe = tok => {
+  const p = document.createElement('i'); p.style.cssText = `position:absolute;visibility:hidden;background:var(--${tok})`; document.body.append(p);
+  const [r, g, b] = getComputedStyle(p).backgroundColor.match(/[\d.]+/g).map(Number); p.remove();
+  return '#' + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase();
+};
+const amostra = ([tok, nome, papel, sh]) => `<div class="amostra"><i style="background:${hexDe(tok)};${sh ? `border-bottom-color:${hexDe(sh)}` : 'border-bottom-width:0;height:72px'}"></i><div><b>${nome}</b><code>${hexDe(tok)}</code><span>${papel}</span></div></div>`;
+const ESC = { abjuracao: 'Abjuração', adivinhacao: 'Adivinhação', conjuracao: 'Conjuração', encantamento: 'Encantamento', evocacao: 'Evocação', ilusao: 'Ilusão', necromancia: 'Necromancia', transmutacao: 'Transmutação' };
+function swatches() {
+  const G = {
+    'sw-jogo': [['musgo', 'Musgo', 'Ação principal, progresso, acerto', 'musgo-sh'], ['lacre', 'Lacre', 'Erro, dano, vida', 'lacre-sh'], ['petroleo', 'Petróleo', 'Seleção, posição atual, informação', 'petroleo-sh'], ['mostarda', 'Mostarda', 'Recompensa, nível, XP', 'mostarda-sh'], ['ametista', 'Ametista', 'Magia, raro, especial', 'ametista-sh'], ['oliva', 'Oliva', 'Barras de recurso', 'oliva-sh']],
+    'sw-mat': [['perg', 'Pergaminho', 'Painéis de jogo'], ['bege', 'Bege', 'Botão neutro'], ['aro', 'Aro dourado', 'Contornos e medalhões'], ['madeira', 'Madeira', 'Molduras e abas'], ['couro', 'Couro', 'Barras e recursos'], ['palco', 'Palco', 'Mesa do jogo']],
+    'sw-tema': [['bg', 'Página', 'Fundo'], ['card', 'Cartão', 'Cartões e campos'], ['soft', 'Suave', 'Áreas discretas'], ['line', 'Linha', 'Bordas'], ['tx', 'Tinta', 'Texto'], ['mut', 'Tinta clara', 'Legendas']],
+    'sw-esc': Object.entries(ESC).map(([k, n]) => ['esc-' + k, n, 'Escola de magia']),
+    'sw-rar': [['rar-comum', 'Comum'], ['rar-incomum', 'Incomum'], ['rar-raro', 'Raro'], ['rar-muito-raro', 'Muito raro'], ['rar-lendario', 'Lendário']].map(([t, n]) => [t, n, 'Raridade']),
+  };
+  for (const id in G) $('#' + id).innerHTML = G[id].map(amostra).join('');
+}
+
+// ---- dado
+let rolando = false;
+$('#rolar').onclick = () => {
+  if (rolando) return; rolando = true;
+  const lac = $('#lacre'), res = $('#resultado'), dado = $('#dado'); dado.classList.add('rola'); res.textContent = 'Rolando…';
+  let t = 0;
+  const iv = setInterval(() => {
+    lac.textContent = 1 + Math.floor(Math.random() * 20);
+    if ((t += 60) < 600) return;
+    clearInterval(iv);
+    const n = 1 + Math.floor(Math.random() * 20); lac.textContent = n; lac.classList.toggle('ouro', n === 20);
+    res.textContent = n === 20 ? 'Crítico! Dobre os dados de dano.' : n === 1 ? 'Falha crítica: o ataque erra, não importa o bônus.' : `Você tirou ${n}.`;
+    dado.classList.remove('rola'); rolando = false;
+  }, 60);
+};
+
+// ---- abas e ouro
+$$('#abas .aba').forEach(a => a.onclick = () => $$('#abas .aba').forEach(b => b.setAttribute('aria-selected', b === a)));
+$('.mais').onclick = () => { const o = $('#ouro'); o.textContent = (parseInt(o.textContent.replace(/\./g, '')) + 10).toLocaleString('pt-BR'); };
+
+// ---- pergunta de estudo
+let ok = 0, vidas = 5, conferido = false, escolha = null;
+const opts = $$('#opts .opt'), btn = $('#conferir');
+// retorno: na interface, ícone de linha num selo da cor; recompensa usa emblema
+const selo = n => `<span class="retorno-ic">${ico(n)}</span>`;
+const aviso = (cor, icone, t, p) => `<div class="retorno ${cor}">${icone}<div><h4>${t}</h4><p>${p}</p></div></div>`;
+function escolher(o) { if (conferido) return; escolha = o; opts.forEach(x => x.setAttribute('aria-pressed', x === o)); btn.disabled = false; }
+opts.forEach(o => o.onclick = () => escolher(o));
+function setBarra() { $('#qbar>i').style.width = ok * 25 + '%'; $('#qbar>b').textContent = `${ok} de 4`; $('#qbar').setAttribute('aria-valuenow', ok); }
+function proximo() {
+  conferido = false; escolha = null; btn.className = 'btn c-musgo'; btn.textContent = 'Conferir'; btn.disabled = true; $('#retorno').innerHTML = '';
+  opts.forEach(o => { o.classList.remove('certa', 'errada'); o.setAttribute('aria-pressed', 'false'); });
+  if (ok >= 4) { ok = 0; setBarra(); }
+}
+btn.onclick = () => {
+  if (conferido) return proximo();
+  conferido = true; const acertou = escolha.hasAttribute('data-certa');
+  escolha.classList.add(acertou ? 'certa' : 'errada'); escolha.setAttribute('aria-pressed', 'false');
+  if (acertou) {
+    ok++; setBarra();
+    $('#retorno').innerHTML = ok >= 4 ? aviso('c-mostarda', emb('trofeu'), 'Lição completa! +40 XP', 'Você acertou quatro seguidas.') : aviso('c-musgo', selo('check'), 'Certo!', 'A Aura de Proteção, a partir do nível 6, soma seu Carisma aos testes de resistência de você e dos aliados a 3 m.');
+    btn.className = 'btn c-musgo';
+  } else {
+    vidas = Math.max(0, vidas - 1); if (!vidas) vidas = 5; $('#vidas').textContent = vidas;
+    $('#retorno').innerHTML = aviso('c-lacre', selo('x'), 'Quase.', 'A resposta certa é Aura de Proteção, a partir do nível 6.'); btn.className = 'btn c-lacre';
+  }
+  btn.textContent = 'Continuar';
+};
+$('#pular').onclick = () => proximo();
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input,textarea')) return;
+  const r = $('#pergunta').getBoundingClientRect(); if (r.top > innerHeight || r.bottom < 0) return;
+  if (['1', '2', '3'].includes(e.key)) escolher(opts[e.key - 1]);
+  if (e.key === 'Enter' && !btn.disabled && !e.target.closest('button:not(.opt),a,summary')) { e.preventDefault(); btn.click(); }
+});
+
+// ---- trilha
+const caps = [['1', 'Classe', 'feito'], ['2', 'Juramentos', 'feito'], ['3', 'Magias', 'atual'], ['4', 'Regras', 'bloqueado'], ['5', 'Builds', 'bloqueado'], ['6', 'Tática', 'bloqueado']];
+$('#trilhaEl').innerHTML = caps.map(([n, nome, st]) => `<button class="ponto ${st}" data-nome="${nome}" data-st="${st}" aria-label="Capítulo ${n}, ${nome}, ${st === 'feito' ? 'concluído' : st === 'bloqueado' ? 'bloqueado' : 'atual'}">
+  ${st === 'atual' ? '<span class="aqui" aria-hidden="true">Você está aqui</span>' : ''}
+  <span class="hex">${st === 'feito' ? emb('certo') : st === 'bloqueado' ? emb('cadeado') : `<span class="n">${n}</span>`}</span><span class="nome">${nome}</span></button>`).join('');
+$$('.ponto').forEach(p => p.onclick = () => $('#trilhaMsg').textContent = p.dataset.st === 'bloqueado' ? `Termine o capítulo anterior para abrir ${p.dataset.nome}.` : p.dataset.st === 'feito' ? `${p.dataset.nome}: concluído. Quer revisar?` : `Abrindo ${p.dataset.nome}…`);
+
+// ---- galeria de ícones
+$('#g-ico').innerHTML = Object.keys(IC).map(n => `<div>${ico(n)}<small>${n}</small></div>`).join('');
+$('#g-emb').innerHTML = Object.keys(EM).map(n => `<div>${emb(n)}<small>${n}</small></div>`).join('');
+
+setTema(escuro());
+</script>
+</body>
+</html>

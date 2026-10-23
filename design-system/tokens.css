@@ -1,0 +1,145 @@
+/* Grimório · design system · tokens
+   Fonte única de cores, formas, profundidade, movimento e tipografia.
+   Regra: componente nunca usa cor solta (#hex); usa um token daqui.
+   Heranças: estrutura e tom do Quest (../../quest/design-system), camada tátil do Duolingo (../../design-system-duolingo)
+   e a pele de jogo de mesa das imagens de referência: pergaminho, madeira, lacre, fita e hexágono. */
+
+:root{color-scheme:light;
+  /* materiais fixos: não mudam com o tema (o pergaminho é sempre pergaminho) */
+  --perg:#F3E8CF;
+  --perg-2:#E8D8B6;
+  --perg-ink:#3B2619;
+  --perg-mut:#735A40;
+  --perg-line:#B89B6A;
+  --bege:#DCC9A9;
+  --couro:#241812;
+  --couro-2:#33231A;
+  --madeira:#6A4630;
+  --madeira-2:#4A3022;
+  --aro:#C99A3E;
+  --mostarda-ink:#7A5410;
+  --placa:#2A1B13;
+  --on-placa:#F0E3C6;
+
+  /* cores de jogo: cada uma com sombra sólida (-sh) e texto sobre ela (on-). Papel de cada cor na tabela do README */
+  --musgo:#4E6851;
+  --musgo-sh:#34493A;
+  --on-musgo:#F7F0DC;
+  --lacre:#B83A2D;
+  --lacre-sh:#86261D;
+  --on-lacre:#FBF1E4;
+  --petroleo:#2A7173;
+  --petroleo-sh:#1B4F51;
+  --on-petroleo:#F2FAF8;
+  --mostarda:#E1A730;
+  --mostarda-sh:#B07C12;
+  --on-mostarda:#3A2610;
+  --ametista:#6F4A93;
+  --ametista-sh:#4C3068;
+  --on-ametista:#F6EEFB;
+  --oliva:#6E7326;
+  --oliva-sh:#4B4F17;
+  --on-oliva:#FBF8E0;
+
+  /* papéis semânticos (nomes herdados do Quest) */
+  --acc:var(--musgo);       --acc-sh:var(--musgo-sh);       --on-acc:var(--on-musgo);       --acc-tx:var(--musgo-tx);       /* ação principal, progresso, seleção, acerto */
+  --ok:var(--musgo);        --ok-sh:var(--musgo-sh);        --on-ok:var(--on-musgo);        --ok-tx:var(--musgo-tx);
+  --bad:var(--lacre);       --bad-sh:var(--lacre-sh);       --on-bad:var(--on-lacre);       --bad-tx:var(--lacre-tx);       /* erro, dano, perigo, vida */
+  --gold:var(--mostarda);   --gold-sh:var(--mostarda-sh);   --on-gold:var(--on-mostarda);   --gold-tx:var(--mostarda-tx);   /* recompensa, moeda, nível */
+  --info:var(--petroleo);   --info-sh:var(--petroleo-sh);   --on-info:var(--on-petroleo);   --info-tx:var(--petroleo-tx);   /* informação, mana, dica */
+  --epic:var(--ametista);   --epic-sh:var(--ametista-sh);   --on-epic:var(--on-ametista);   --epic-tx:var(--ametista-tx);   /* raro, épico, missão especial */
+
+  /* tema: superfícies e texto (claro = Dia) */
+  --bg:#EADFC4;
+  --card:#FAF3E1;
+  --soft:#E4D5B2;
+  --line:#C7B084;
+  --edge:#3B2619;
+  --tx:#3B2619;
+  --mut:#715A40;
+  --palco:#2A1B13;   /* mesa escura onde os componentes de jogo aparecem */
+  --musgo-tx:#34493A;
+  --lacre-tx:#86261D;
+  --petroleo-tx:#1B4F51;
+  --mostarda-tx:#7A5410;
+  --ametista-tx:#4C3068;
+
+  /* escolas de magia (pastel via color-mix; cheia só no ponto/ícone) */
+  --esc-abjuracao:#3C6EA8;
+  --esc-adivinhacao:#2A7173;
+  --esc-conjuracao:#C8891A;
+  --esc-encantamento:#B8507A;
+  --esc-evocacao:#B83A2D;
+  --esc-ilusao:#6F4A93;
+  --esc-necromancia:#5A6B2E;
+  --esc-transmutacao:#D0702A;
+
+  /* raridade de itens */
+  --rar-comum:#8A7B66;
+  --rar-incomum:#4E6851;
+  --rar-raro:#3C6EA8;
+  --rar-muito-raro:#6F4A93;
+  --rar-lendario:#E1A730;
+
+  /* forma: cantos de papel recortado, nunca círculo perfeito exceto medalhão e lacre */
+  --r:14px;           /* painéis, palcos e pop-ups */
+  --r2:9px;           /* blocos internos, avisos, slots */
+  --rb:10px;          /* botões e opções de resposta */
+  --pill:99px;        /* etiquetas e barras */
+  --bw:2px;           /* borda de controles. Painéis usam moldura própria (--moldura) */
+  --moldura:3px;      /* moldura de madeira/ouro dos painéis */
+
+  /* espaçamento (base 4) */
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:32px; --s-7:48px; --s-8:64px; --s-9:96px;
+
+  /* profundidade: painéis assentam sobre a mesa com sombra curta; controles têm degrau sólido, sem blur */
+  --lift:0 2px 0 color-mix(in srgb,black 15%,transparent),0 6px 14px color-mix(in srgb,var(--couro) 20%,transparent);
+  --press:4px;        /* degrau de botões e opções */
+  --press-lg:8px;     /* degrau dos waypoints e medalhões */
+
+  /* movimento */
+  --t-fast:.1s;       /* apertar botão */
+  --t:.2s;            /* hover, seleção, banner de feedback */
+  --t-slow:.32s;      /* entrada de pop-ups */
+  --t-celebrate:.6s;  /* conquista, rolagem de dado */
+  --ease:cubic-bezier(.4,0,.2,1);
+  --pop:cubic-bezier(.34,1.56,.64,1); /* leve ultrapassagem: progresso, selos, conquistas */
+
+  /* tipografia */
+  --display:"Bevan","Alegreya",Georgia,serif;   /* só títulos e números grandes */
+  --body:"Alegreya",Georgia,"Times New Roman",serif; /* texto, botões, menu e rótulos (pesos 500 a 900) */
+}
+
+/* Tema Noite: segue o sistema; data-theme="light|dark" em <html> força a escolha. */
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
+    --bg:#1B120D;
+    --card:#2B1E16;
+    --soft:#372719;
+    --line:#5A4030;
+    --edge:#E9D7B0;
+    --tx:#F0E3C6;
+    --mut:#BDA886;
+    --palco:#0F0906;
+    --musgo-tx:#9FD0A8;
+    --lacre-tx:#F0958A;
+    --petroleo-tx:#86D3D3;
+    --mostarda-tx:#F2C566;
+    --ametista-tx:#C9A8EA;
+    --lift:0 2px 0 color-mix(in srgb,black 40%,transparent),0 8px 18px color-mix(in srgb,black 40%,transparent);
+}}
+:root[data-theme=dark]{color-scheme:dark;
+  --bg:#1B120D;
+  --card:#2B1E16;
+  --soft:#372719;
+  --line:#5A4030;
+  --edge:#E9D7B0;
+  --tx:#F0E3C6;
+  --mut:#BDA886;
+  --palco:#0F0906;
+  --musgo-tx:#9FD0A8;
+  --lacre-tx:#F0958A;
+  --petroleo-tx:#86D3D3;
+  --mostarda-tx:#F2C566;
+  --ametista-tx:#C9A8EA;
+  --lift:0 2px 0 color-mix(in srgb,black 40%,transparent),0 8px 18px color-mix(in srgb,black 40%,transparent);
+}

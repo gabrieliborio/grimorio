@@ -1,0 +1,187 @@
+/* Grimório do Paladino · camada do app sobre o design system (../design-system).
+   Só tokens, nunca #hex. Mapeia as classes do app para os componentes do sistema:
+   papel liso nas telas de leitura, palco de couro no combate, pergaminho nas explicações. */
+
+/* o app é denso: texto um passo abaixo da documentação */
+body{font-size:17px;line-height:1.55}
+main{max-width:880px;margin:0 auto;padding:var(--s-4) var(--s-4) 160px}
+h2{font-size:24px;margin:var(--s-6) 0 var(--s-3)}
+/* hexágono do d20: marca o início de cada seção */
+h2::before{content:"";display:inline-block;width:12px;height:11px;margin-right:var(--s-2);vertical-align:.12em;background:var(--aro);clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}
+h3{font-size:19px}
+p{max-width:none}
+.c{text-align:center}
+b,strong{font-weight:800}
+.mal{color:var(--bad-tx)}
+.linha{display:flex;gap:var(--s-2);align-items:center;flex-wrap:wrap}
+.grade{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:var(--s-2)}
+@media(min-width:700px){.duas{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3)}}
+
+/* ---------- cabeçalho: barra de couro com marca, status e abas ---------- */
+#topo{position:sticky;top:0;z-index:40}
+#topo .cabecalho-in{max-width:880px;padding:0 var(--s-4);height:56px}
+#topo .marca b{font-size:19px}
+#topo .marca span{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+#topo .acoes{gap:var(--s-2)}
+#topo .recurso{min-width:0;font-size:15px;padding:3px 10px 3px 6px}
+#topo .recurso .emb{width:20px;height:20px}
+#topo .estado{max-width:880px;margin:0 auto;padding:0 var(--s-4) var(--s-1);display:flex;gap:var(--s-2);flex-wrap:wrap;font-size:14px;color:color-mix(in srgb,var(--on-placa) 78%,transparent)}
+#topo .estado:empty{display:none}
+#topo .abas{max-width:880px;margin:0 auto;padding:var(--s-1) var(--s-3) var(--s-2)}
+#topo .aba{font-size:15px;padding:8px 13px;min-height:38px}
+@media(max-width:520px){#topo .marca span{display:none}}
+
+/* ---------- cartões e avisos (retorno: cor + ícone + texto) ---------- */
+.card{padding:var(--s-4);margin:var(--s-3) 0}
+.card h3{font-size:19px}
+.card.dest,.card.aviso,.card.info{border-color:var(--c-sh);background:color-mix(in srgb,var(--c) 12%,var(--card))}
+.card.dest{--c:var(--mostarda);--c-sh:var(--mostarda-sh);--c-tx:var(--mostarda-tx);box-shadow:inset 4px 0 0 var(--mostarda)}
+.card.aviso{--c:var(--lacre);--c-sh:var(--lacre-sh);--c-tx:var(--lacre-tx);box-shadow:inset 4px 0 0 var(--lacre)}
+.card.info{--c:var(--petroleo);--c-sh:var(--petroleo-sh);--c-tx:var(--petroleo-tx);box-shadow:inset 4px 0 0 var(--petroleo)}
+.card.dest>h3,.card.aviso>h3,.card.info>h3{color:var(--c-tx)}
+
+/* quadros de números: rótulo pequeno, número grande em Bevan */
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:var(--s-2) var(--s-2) var(--s-3);text-align:center}
+.stat .v{font:400 28px/1.15 var(--display);color:var(--tx)}
+.stat .k{font:700 14px/1.25 var(--body);color:var(--mut)}
+.stat .s{font-size:13px;line-height:1.3;color:var(--mut)}
+button.stat{width:100%;cursor:pointer;margin-bottom:3px;box-shadow:0 3px 0 var(--line);transition:transform var(--t-fast),box-shadow var(--t-fast),background var(--t)}
+button.stat:hover{background:var(--soft)}
+button.stat:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
+.pv{font:400 40px/1 var(--display);color:var(--tx)}
+.dado{font:400 20px/1 var(--display)}
+
+/* rótulo de grupo dentro de um cartão */
+.sec{display:flex;align-items:center;gap:var(--s-2);font:800 15px/1.2 var(--body);color:var(--mut);margin:var(--s-4) 0 var(--s-1)}
+
+/* ---------- controles: botões do sistema com degrau ---------- */
+.btn{min-height:42px;padding:0 var(--s-4);font-size:16px;margin:0 0 var(--press)}
+.btn.p{--c:var(--musgo);--c-sh:var(--musgo-sh);--c-on:var(--on-musgo);--ts:0 1px 0 var(--musgo-sh)}
+.btn.mal{--c:var(--lacre);--c-sh:var(--lacre-sh);--c-on:var(--on-lacre);--ts:0 1px 0 var(--lacre-sh)}
+.btn.peq{min-height:38px;padding:0 var(--s-3);font-size:15px}
+.btn.on{--c:var(--lacre);--c-sh:var(--lacre-sh);--c-on:var(--on-lacre);--ts:0 1px 0 var(--lacre-sh)}
+.motivo{font:600 14px/1.35 var(--body);color:var(--bad-tx);margin:-2px 0 var(--s-2)}
+
+/* campos */
+input[type=number],input[type=text],select,textarea{font:500 17px/1.3 var(--body);color:var(--tx);background:var(--card);border:var(--bw) solid var(--line);border-radius:var(--rb);padding:8px 12px;min-height:42px;max-width:100%;transition:border-color var(--t),box-shadow var(--t)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--info);box-shadow:0 0 0 3px color-mix(in srgb,var(--info) 28%,transparent)}
+input[type=number]{width:92px}
+textarea{width:100%}
+input[type=checkbox],input[type=radio]{accent-color:var(--musgo);width:18px;height:18px;vertical-align:-3px}
+
+/* escolhas (criação, subir de nível): placa que afunda; a escolhida fica em petróleo */
+.opcao{display:block;cursor:pointer;margin:0 0 var(--s-2);padding:var(--s-3) var(--s-4);background:var(--card);border:var(--bw) solid var(--line);border-radius:var(--rb);
+  box-shadow:0 3px 0 var(--line);transition:background var(--t),border-color var(--t)}
+.opcao:hover{background:var(--soft)}
+.opcao.on{border-color:var(--info);background:color-mix(in srgb,var(--info) 12%,var(--card));box-shadow:0 3px 0 var(--info-sh)}
+.opcao input{margin-right:var(--s-2)}
+
+.tog-g{display:flex;align-items:center;gap:var(--s-1);flex:1 1 150px}
+/* ação, ação bônus, reação: livre = musgo com degrau; usado = afundado e riscado */
+.tog{flex:1 1 110px;min-height:46px;cursor:pointer;font:800 16px/1 var(--body);border-radius:var(--rb);border:var(--bw) solid var(--musgo-sh);margin-bottom:var(--press);
+  transition:transform var(--t-fast),box-shadow var(--t-fast)}
+.tog.livre{background:var(--musgo);color:var(--on-musgo);box-shadow:0 var(--press) 0 var(--musgo-sh)}
+.tog.usado{background:var(--soft);color:var(--mut);border-color:var(--line);text-decoration:line-through;transform:translateY(var(--press))}
+
+/* marcadores de espaço/uso: hexágono cheio = disponível, vazado = gasto */
+.pips{display:inline-flex;gap:var(--s-1);flex-wrap:wrap;vertical-align:middle}
+.pip{width:40px;height:36px;padding:0;border:0;cursor:pointer;position:relative;background:var(--mostarda-sh);clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);transition:transform var(--t-fast)}
+.pip::before{content:"";position:absolute;inset:3px;background:radial-gradient(circle at 40% 30%,color-mix(in srgb,white 30%,var(--mostarda)),var(--mostarda));clip-path:inherit}
+.pip:active{transform:scale(.9)}
+.pip.usado,.pip.vazio{background:var(--line)}
+.pip.usado::before,.pip.vazio::before{background:var(--card)}
+.pip.ok{background:var(--musgo-sh)} .pip.ok::before{background:var(--musgo)}
+.pip.mal{background:var(--lacre-sh)} .pip.mal::before{background:var(--lacre)}
+
+/* etiquetas no estilo .tag do sistema */
+.chip{--c:var(--mut);display:inline-flex;align-items:center;padding:1px 10px 2px;margin:2px 4px 2px 0;border-radius:var(--pill);font:600 14px/1.4 var(--body);color:var(--tx);
+  background:color-mix(in srgb,var(--c) 16%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.chip.ouro{--c:var(--mostarda);color:var(--mostarda-tx)}
+.chip.ok{--c:var(--musgo);color:var(--musgo-tx)}
+.chip.mal{--c:var(--lacre);color:var(--lacre-tx)}
+button.chip{cursor:pointer;position:relative}
+button.chip::after{content:"";position:absolute;inset:-8px -2px} /* alvo de toque de 38px sem aumentar a etiqueta */
+
+/* barras do sistema: vida em musgo, baixa em lacre, movimento em petróleo */
+.barra{height:18px;margin:var(--s-2) 0}
+.barra>i{width:100%}
+.barra.baixo{--c:var(--lacre);--c-sh:var(--lacre-sh)}
+
+/* listas e tabelas */
+.item{display:flex;gap:var(--s-3);justify-content:space-between;align-items:flex-start;padding:var(--s-3) 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item>div:first-child{flex:1;min-width:0}
+.item.off{opacity:.55}
+.item.col{flex-direction:column}
+.item.col>div:first-child{flex:none;width:100%}
+table{width:100%;border-collapse:collapse}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+tr.clic{cursor:pointer;transition:background var(--t)}
+tr.clic:hover{background:var(--soft)}
+details{margin:var(--s-2) 0}
+summary{cursor:pointer;font-weight:800}
+
+/* ---------- ⓘ: alvo de toque de 38px sem empurrar o texto ---------- */
+.ix{display:inline-grid;place-items:center;width:38px;height:38px;margin:-10px -8px;border:0;border-radius:50%;background:none;color:var(--info-tx);cursor:pointer;font-size:17px;vertical-align:middle}
+.ix:hover{background:color-mix(in srgb,var(--info) 14%,transparent)}
+
+/* ---------- combate: a mesa de jogo (palco) ---------- */
+.mesa{padding:var(--s-4) var(--s-3);margin:0 calc(var(--s-2) * -1)}
+/* no couro, as cores de texto usam as versões claras */
+.palco{--musgo-tx:var(--on-musgo);--lacre-tx:color-mix(in srgb,white 45%,var(--lacre));--petroleo-tx:color-mix(in srgb,white 50%,var(--petroleo));--mostarda-tx:var(--mostarda);
+  --ok-tx:var(--musgo-tx);--bad-tx:var(--lacre-tx);--info-tx:var(--petroleo-tx);--gold-tx:var(--mostarda-tx);--edge:var(--on-placa)}
+.palco .card{background:var(--couro-2);box-shadow:var(--lift)}
+.palco .card.dest,.palco .card.aviso,.palco .card.info{background:color-mix(in srgb,var(--c) 18%,var(--couro-2))}
+.palco h2,.palco h3{color:var(--on-placa)}
+
+/* ---------- explicação (ⓘ): sobe de baixo no celular ---------- */
+#modal{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;padding:var(--s-3);background:color-mix(in srgb,var(--couro) 70%,transparent)}
+#modal[hidden]{display:none}
+#modal .caixa{max-width:580px;width:100%;max-height:86vh;overflow-y:auto;animation:sobe var(--t-slow) var(--pop)}
+#modal .caixa h3{font-size:22px}
+@media(min-width:700px){#modal{align-items:center}}
+table.conta td{padding:8px 4px;border-color:var(--perg-line)}
+table.conta td.v{text-align:right;font-weight:800;white-space:nowrap}
+/* listas de detalhes têm textos longos: quebram linha em vez de estourar a caixa */
+table.conta.lista td:first-child{width:38%;vertical-align:top}
+table.conta.lista td.v{text-align:left;white-space:normal;overflow-wrap:anywhere}
+table.conta tr.tot td{border-top:2px solid var(--edge);border-bottom:0;font-weight:800;font-size:19px}
+table.conta tr.tot td.v{font:400 24px/1.2 var(--display)}
+
+/* ---------- ícones do sistema: linha na interface (ico), emblema só em placas e slots (emb) ---------- */
+.chip .ic,.sec .ic,.motivo .ic,.peq .ic{width:16px;height:16px;vertical-align:-3px}
+.ix .ic{width:20px;height:20px;vertical-align:0}
+h3 .ic{vertical-align:-3px}
+.card:is(.dest,.aviso,.info)>.ic,.card:is(.dest,.aviso,.info)>h3>.ic,.card:is(.dest,.aviso,.info)>b>.ic{color:var(--c-tx)}
+.btn .ic{width:18px;height:18px}
+.indicado{color:var(--mostarda-tx)}
+.indicado .ic{fill:currentColor;width:16px;height:16px;vertical-align:-2px}
+
+/* ---------- cor = significado (README do design system) ----------
+   petróleo: seleção e posição atual · ametista: magia · oliva: recurso · mostarda: recompensa e nível · lacre: erro, dano, vida */
+.card.magia{--c:var(--ametista);--c-sh:var(--ametista-sh);--c-tx:var(--ametista-tx);border-color:var(--c-sh);background:color-mix(in srgb,var(--c) 12%,var(--card));box-shadow:inset 4px 0 0 var(--ametista)}
+.card.magia>.ic,.card.magia>h3>.ic,.card.magia .linha>span>.ic:first-child{color:var(--c-tx)}
+.chip.magia{--c:var(--ametista);color:var(--ametista-tx)}
+.chip.sel{--c:var(--petroleo);color:var(--petroleo-tx);font-weight:800}
+.btn.on{--c:var(--petroleo);--c-sh:var(--petroleo-sh);--c-on:var(--on-petroleo);--ts:0 1px 0 var(--petroleo-sh)}
+.pip{background:var(--oliva-sh)} .pip::before{background:radial-gradient(circle at 40% 30%,color-mix(in srgb,white 25%,var(--oliva)),var(--oliva))}
+.pip.magia{background:var(--ametista-sh)} .pip.magia::before{background:radial-gradient(circle at 40% 30%,color-mix(in srgb,white 25%,var(--ametista)),var(--ametista))}
+.pip.usado,.pip.vazio{background:var(--line)} .pip.usado::before,.pip.vazio::before{background:var(--card)}
+.pip{width:42px;height:38px}
+.palco .card.magia{background:color-mix(in srgb,var(--c) 22%,var(--couro-2))}
+.palco{--ametista-tx:color-mix(in srgb,white 55%,var(--ametista))}
+/* recompensa: emblema dentro do hexágono (emblemas são desenhados para fundo escuro) */
+.com-selo{display:flex;align-items:center;gap:var(--s-3)}
+
+/* ---------- retorno (barra inferior): componente .retorno com selo na cor da mensagem ---------- */
+#toast{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:var(--s-3);max-height:46vh;overflow-y:auto;background:none;border:0;box-shadow:none}
+#toast .in{max-width:880px;margin:0 auto;align-items:flex-start;background:color-mix(in srgb,var(--c) 14%,var(--card));box-shadow:0 10px 28px color-mix(in srgb,black 35%,transparent)}
+#toast .retorno-ic{margin-top:2px}
+#toast .txt{flex:1;min-width:0;color:var(--tx)}
+#toast .hist{color:var(--mut);font-size:15px;margin-top:var(--s-2)}
+#toast button[data-a=fecharToast]{flex:none;min-height:38px;padding:0 var(--s-3);border-radius:var(--rb);cursor:pointer;background:none;color:var(--tx);border:1px solid var(--line);font:700 15px/1 var(--body)}
+#toast .ic{color:inherit}
+
+/* ---------- explicação (ⓘ): pop-up liso; material só no palco ---------- */
+#modal .caixa{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:var(--r);padding:var(--s-5);box-shadow:var(--lift)}
+table.conta td{border-color:var(--line)}
