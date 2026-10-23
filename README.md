@@ -3,7 +3,26 @@
 Documentação de estudo do **Livro do Jogador de D&D 5ª edição (2014)**, a partir do PDF `~/Documents/PDF/LDJ.pdf` (tradução de fãs, 315 páginas), com um aprofundamento completo na classe **Paladino**.
 
 ## 🎮 App: ficha e guia de jogo interativo
-**[app/index.html](app/index.html)**: abra no navegador. Mostra seu inventário, o que pode usar no combate, passivas, espaços de magia, guia de subida de nível e rola ataques e dano por você. Instruções em [app/LEIA-ME.md](app/LEIA-ME.md).
+App web (Next.js + TypeScript + Tailwind + shadcn/ui + Supabase), na mesma estrutura do `acelerium-relatorio`. Mostra seu inventário, o que pode usar no combate, passivas, espaços de magia, guia de subida de nível e rola ataques e dano por você. O personagem fica no **banco (Supabase)**, nas tabelas `rpg_*`, atrás de login.
+
+```bash
+npm install
+cp .env.local.example .env.local   # preencha URL e chave publishable do Supabase
+npm run dev                        # http://localhost:3000
+npm test                           # regras (src/lib/rpg)
+npm run build
+```
+
+| Pasta | O que tem |
+|---|---|
+| `src/lib/rpg/` | Regras do paladino em TypeScript (`dados`, `magias`, `regras`) + teste |
+| `src/components/grimorio/` | Telas em React (Ficha, Combate, Magias, Habilidades, Inventário, Descanso, Subir de nível, Ajuda, Criação) |
+| `src/app/` | Rotas: `/` (app), `/login`, `/api/personagem` (+ `/versoes`) · `src/proxy.ts` protege tudo |
+| `supabase/migrations/` | SQL das tabelas `rpg_personagens` e `rpg_versoes` ([guia](supabase/LEIA-ME.md)) |
+| `design-system/` | Tokens, componentes e ícones do tema Grimório (importados pelo CSS do app) |
+| `e2e/` | Teste de ponta a ponta com Supabase simulado ([guia](e2e/LEIA-ME.md)) |
+
+Variáveis de ambiente (também na Vercel): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` e, opcional, `RPG_ALLOWED_EMAILS` (só esses e-mails entram).
 
 ## 🛡️ Paladino (foco principal)
 | # | Arquivo | Conteúdo |
