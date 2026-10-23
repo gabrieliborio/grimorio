@@ -141,14 +141,15 @@ A.lvConfirma = () => {
 
 // ---------- AJUDA ----------
 TELAS.ajuda = () => {
-  let h = '<div class="card info"><h3>Como usar este guia</h3><p>Use a aba <b>Combate</b> durante a luta: ela mostra o que você pode fazer e faz as rolagens por você. A aba <b>Ficha</b> guarda PV e números. Em <b>Magias</b> você vê seus espaços. Tudo é salvo automaticamente neste navegador.</p></div>';
+  let h = '<div class="card info"><h3>Como usar este guia</h3><p>Use a aba <b>Combate</b> durante a luta: ela mostra o que você pode fazer e faz as rolagens por você. A aba <b>Ficha</b> guarda PV e números. Em <b>Magias</b> você vê seus espaços. Tudo é salvo automaticamente' + (DB.ativo ? ' no seu banco de dados.' : ' neste navegador.') + '</p></div>';
   h += '<h2>Seu primeiro combate, passo a passo</h2><div class="card"><ol>' + D.primeiroCombate.map(x => `<li>${esc(x)}</li>`).join('') + '</ol></div>';
   const contas = [['pv', 'Pontos de vida'], ['ca', 'Classe de Armadura'], ['ini', 'Iniciativa'], ['desloc', 'Deslocamento'], ['prof', 'Proficiência'], ['cd', 'CD das magias'], ['ataques', 'Ataques por ação'], ['aura', 'Aura de Proteção'], ['prep', 'Magias preparadas'], ['espacos', 'Espaços de magia'], ['smite', 'Destruição Divina'], ['poco', 'Cura pelas Mãos'], ['sentido', 'Sentido Divino'], ['canalizar', 'Canalizar Divindade'], ['conc', 'Concentração'], ['morte', 'Testes contra a morte'], ['acao', 'Ação'], ['bonus', 'Ação bônus'], ['reacao', 'Reação'], ['mov', 'Movimento'], ['objeto', 'Interação com objeto'], ['vant', 'Vantagem e desvantagem'], ['crit', 'Crítico'], ['combate', 'Modo combate'], ['exaustao', 'Exaustão'], ['xp', 'Experiência'], ['asi', 'Aumento de atributo']].filter(([k]) => k !== 'aura' || C.nivel >= 6);
   h += '<h2>Explicações com as suas contas</h2><div class="card"><p class="peq mut">Toque para ver o que é e como o número é calculado com os <b>seus</b> valores. Em todo o app, o símbolo <i data-ico="info"></i> faz o mesmo.</p><div class="linha">' + contas.map(([k, n]) => `<button class="btn peq" data-a="x" data-p="${k}">${n} ⓘ</button>`).join('') + '</div></div>';
   h += '<h2>Glossário</h2><div class="card">' + D.glossario.map(([k, v]) => `<div class="item"><div><b>${esc(k)}</b><div class="peq">${esc(v)}</div></div></div>`).join('') + '</div>';
   h += '<h2>Condições</h2><div class="card"><p class="peq mut">Na aba Ficha você marca as condições e o app aplica as regras delas.</p>' + D.condicoes.map(([k, v]) => `<div class="item"><div><b>${k}</b><div class="peq">${esc(v)}</div></div></div>`).join('') + '</div>';
-  h += `<h2>Backup</h2><div class="card"><p class="peq mut">Seu personagem fica salvo neste navegador. Exporte um arquivo para guardar ou levar a outro aparelho.</p>
-    <div class="linha"><button class="btn" data-a="exportar">Exportar personagem</button><label class="btn">Importar<input type="file" id="imp" accept="application/json" hidden data-c="importar"></label><button class="btn mal" data-a="reiniciar">Apagar e criar outro</button></div></div>`;
+  h += `<h2>Backup</h2><div class="card"><p class="peq mut">${DB.ativo ? 'Seu personagem fica salvo no seu banco de dados (Supabase). O arquivo é uma segunda cópia.' : '⚠ Banco não configurado: o personagem fica só neste navegador. Exporte um arquivo para não perder.'}</p>
+    <div class="linha"><button class="btn" data-a="exportar">Exportar personagem</button><label class="btn">Importar<input type="file" id="imp" accept="application/json" hidden data-c="importar"></label><button class="btn mal" data-a="reiniciar">Apagar e criar outro</button>${DB.ativo ? '<button class="btn" data-a="sair">Sair</button>' : ''}</div></div>`;
+  if (DB.ativo) h += telaVersoes();
   h += '<p class="peq mut">Regras: Livro do Jogador de D&D 5ª edição (2014). Onde o PDF traduzido tem erros de regra, este guia segue o texto original (ex.: Voto de Inimizade é ação bônus).</p>';
   return h;
 };
@@ -163,4 +164,37 @@ A.importar = (v, el) => {
   r.onload = () => { try { const c = JSON.parse(r.result); if (!c.atr || !c.nivel) throw 0; C = migrar(c); fim(); toast('Personagem importado.'); } catch (e) { toast('<i data-ico="alert"></i> Arquivo inválido.'); } };
   r.readAsText(f);
 };
-A.reiniciar = () => { if (confirm('Apagar este personagem e criar um novo? Exporte antes se quiser guardar.')) { try { localStorage.removeItem(KEY); } catch (e) { /* ok */ } C = null; ui.cria = null; ui.aba = 'ficha'; render(); } };
+A.reiniciar = async () => {
+  if (!confirm('Apagar este personagem e criar um novo? Exporte antes se quiser guardar. As versões antigas continuam no histórico do banco.')) return;
+  try { if (DB.ativo) await DB.apagar(); else localStorage.removeItem(KEY); } catch (e) { return toast('⚠️ Não consegui apagar: ' + esc(e.message || e)); }
+  C = null; ui.cria = null; ui.aba = 'ficha'; ui.versoes = null; render();
+};
+
+// ---------- BANCO: login, erro de conexão e histórico de versões ----------
+function telaBanco() {
+  if (ui.erroBanco) return `<div class="card aviso"><h3>Não consegui abrir o banco de dados</h3><p>${esc(ui.erroBanco)}</p><p class="peq">Seus dados não foram tocados. Confira a internet e tente de novo.</p><div class="linha"><button class="btn p" data-a="tentar">Tentar de novo</button><button class="btn" data-a="sair">Sair</button></div></div>`;
+  return `<div class="card dest"><h2 style="margin-top:0">Entrar no Grimório</h2><p class="peq mut">Use o e-mail e a senha do seu usuário no Supabase.</p>
+    <div class="linha"><input type="text" id="lg-email" placeholder="e-mail" autocomplete="username" style="flex:1 1 220px"><input type="password" id="lg-senha" placeholder="senha" autocomplete="current-password" style="flex:1 1 180px"><button class="btn p" data-a="entrar">Entrar</button></div></div>`;
+}
+A.entrar = async () => {
+  const email = document.getElementById('lg-email').value.trim(), senha = document.getElementById('lg-senha').value;
+  if (!email || !senha) return toast('Digite o e-mail e a senha.');
+  try { await DB.entrar(email, senha); } catch (e) { return toast('⚠️ Não entrou: ' + esc(e.message || e)); }
+  iniciar();
+};
+A.tentar = () => iniciar();
+A.sair = async () => { await DB.sair(); C = null; ui.cria = null; ui.versoes = null; ui.erroBanco = ''; ui.login = true; render(); };
+
+function telaVersoes() {
+  const v = ui.versoes;
+  let h = '<h2>Histórico de versões</h2><div class="card"><p class="peq mut">O banco guarda uma cópia do personagem antes das mudanças (no máximo uma a cada 5 minutos). Se apagar algo sem querer, restaure uma versão antiga.</p>';
+  if (!v) return h + '<button class="btn" data-a="verVersoes">Ver versões</button></div>';
+  if (!v.length) return h + '<p class="peq">Ainda não há versões antigas.</p></div>';
+  return h + v.map(x => `<div class="item"><div><b>${new Date(x.criado_em).toLocaleString('pt-BR')}</b><div class="peq mut">nível ${x.nivel} · PV ${x.dados.pvAtual} · ${x.dados.inv.length} itens no inventário</div></div><button class="btn peq" data-a="restaurar" data-p="${x.id}">Restaurar</button></div>`).join('') + '</div>';
+}
+A.verVersoes = async () => { try { ui.versoes = await DB.versoes(); } catch (e) { return toast('⚠️ Não consegui ler o histórico: ' + esc(e.message || e)); } render(); };
+A.restaurar = async id => {
+  if (!confirm('Voltar o personagem para esta versão? O estado atual vira uma versão no histórico.')) return;
+  try { C = migrar(await DB.versao(id)); } catch (e) { return toast('⚠️ Não consegui restaurar: ' + esc(e.message || e)); }
+  ui.versoes = null; toast('Versão restaurada.'); fim();
+};

@@ -1,7 +1,7 @@
 // Núcleo da interface: estado, utilitários e ações compartilhadas.
 const KEY = 'grimorio-paladino-v1';
 let C = null; // personagem atual
-const ui = { aba: 'ficha', prep: false, lv: {}, smiteSlot: 0, mau: false, mag: false, alvo: { marcado: false, voto: false }, dificil: false, cast: null, cdConc: 0, ultDano: 0, hist: [], cria: null, filtro: 'todas', pos: null };
+const ui = { aba: 'ficha', prep: false, lv: {}, smiteSlot: 0, mau: false, mag: false, alvo: { marcado: false, voto: false }, dificil: false, cast: null, cdConc: 0, ultDano: 0, hist: [], cria: null, filtro: 'todas', pos: null, login: false, nuvem: '', versoes: null, erroBanco: '' };
 const A = {}; // ações chamadas pelos botões (data-a) e campos (data-c)
 const TELAS = {}; // abas: nome -> função que devolve HTML
 
@@ -18,7 +18,7 @@ function migrar(c) {
   c.v = 2;
   return c;
 }
-function salvar() { try { localStorage.setItem(KEY, JSON.stringify(C)); } catch (e) { /* sem armazenamento: segue sem salvar */ } }
+function salvar() { if (DB.ativo) return DB.agendar(); try { localStorage.setItem(KEY, JSON.stringify(C)); } catch (e) { /* sem armazenamento: segue sem salvar */ } }
 function carregar() {
   try { const s = localStorage.getItem(KEY); return s ? migrar(JSON.parse(s)) : null; } catch (e) { return null; }
 }

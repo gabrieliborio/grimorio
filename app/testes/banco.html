@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grimório do Paladino</title>
+<link rel="stylesheet" href="../../design-system/fontes/fontes.css">
+<link rel="stylesheet" href="../../design-system/tokens.css">
+<link rel="stylesheet" href="../../design-system/componentes.css">
+<link rel="stylesheet" href="../estilo.css">
+</head>
+<body>
+<header id="topo"></header>
+<main id="app"></main>
+<div id="toast" hidden></div>
+<div id="modal" hidden data-a="fundoModal"></div>
+<script>
+window.FAKE = { rows: [], versoes: [], sessao: false, erroLer: false, erroGravar: false };
+window.RPG_CONFIG = { url: 'http://fake', chave: 'k' };
+window.supabase = { createClient: () => ({
+  auth: {
+    getSession: async () => ({ data: { session: FAKE.sessao ? {} : null } }),
+    signInWithPassword: async ({ password }) => { if (password !== 'ok') return { error: { message: 'senha errada' } }; FAKE.sessao = true; return { error: null }; },
+    signOut: async () => { FAKE.sessao = false; },
+  },
+  from: t => { const q = { f: {} }; const b = {
+    select() { q.sel = true; return b; }, update(v) { q.op = 'update'; q.v = v; return b; }, insert(v) { q.op = 'insert'; q.v = v; return b; },
+    delete() { q.op = 'delete'; return b; }, eq(k, v) { q.f[k] = v; return b; }, order() { return b; }, limit() { return b; }, single() { q.single = 1; return b; },
+    then(res) {
+      let r;
+      if (t === 'rpg_versoes') r = q.single ? { data: FAKE.versoes.find(x => x.id == q.f.id) } : { data: FAKE.versoes };
+      else if (q.op === 'insert') { if (FAKE.erroGravar) r = { error: { message: 'sem rede' } }; else { const row = { id: 'id' + FAKE.rows.length, ...q.v }; FAKE.rows.push(row); r = { data: [{ id: row.id }] }; } }
+      else if (q.op === 'update') { if (FAKE.erroGravar) r = { error: { message: 'sem rede' } }; else { const row = FAKE.rows.find(x => x.id === q.f.id); if (row) Object.assign(row, q.v); r = { data: row ? [{ id: row.id }] : [] }; } }
+      else if (q.op === 'delete') { FAKE.rows = FAKE.rows.filter(x => x.id !== q.f.id); r = {}; }
+      else r = FAKE.erroLer ? { error: { message: 'sem rede' } } : { data: FAKE.rows.map(x => ({ id: x.id, dados: x.dados })) };
+      return Promise.resolve(r).then(res);
+    } }; return b; },
+}) };
+</script>
+<script src="../../design-system/icons.js"></script>
+<script src="../dados.js"></script>
+<script src="../magias.js"></script>
+<script src="../regras.js"></script>
+<script src="../banco.js"></script>
+<script src="../ui.js"></script>
+<script src="../explica.js"></script>
+<script src="../tela-ficha.js"></script>
+<script src="../tela-magias.js"></script>
+<script src="../tela-resto.js"></script>
+<script src="../tela-criacao.js"></script>
+<script src="../app.js"></script>
+<script src="banco.test.js"></script>
+</body>
+</html>

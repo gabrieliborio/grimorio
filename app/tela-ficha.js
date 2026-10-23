@@ -8,7 +8,7 @@ function topo() {
   el.innerHTML = `<div class="cabecalho-in"><span class="marca">${emb('d20')}<b>Grimório</b><span>${esc(C.nome)} · nível ${C.nivel}</span></span>
     <div class="acoes"><span class="recurso" title="Pontos de vida">${emb('coracao')}<span class="v">${C.pvAtual}/${R.maxPV(C)}</span></span>
       <span class="recurso" title="Classe de Armadura">${emb('escudo')}<span class="v">${R.ca(C).valor}</span></span>${botaoTema()}</div></div>
-    <div class="estado">${C.emCombate ? `<span><i data-ico="sword"></i> rodada ${C.rodada}</span>` : ''}${C.concentracao ? `<span><i data-ico="eye"></i> ${esc(C.concentracao)}</span>` : ''}</div>
+    <div class="estado">${C.emCombate ? `<span><i data-ico="sword"></i> rodada ${C.rodada}</span>` : ''}${C.concentracao ? `<span><i data-ico="eye"></i> ${esc(C.concentracao)}</span>` : ''}${ui.nuvem === 'salvando' ? '<span>☁ salvando…</span>' : ui.nuvem === 'erro' ? '<span>⚠ não salvou</span>' : ''}</div>
     <nav class="abas" role="tablist">${ABAS.map(([k, n]) => `<button class="aba" role="tab" aria-selected="${ui.aba === k}" data-a="aba" data-p="${k}">${n}</button>`).join('')}</nav>`;
 }
 

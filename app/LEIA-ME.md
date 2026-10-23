@@ -3,7 +3,7 @@
 Ficha e guia de jogo para um paladino iniciante, em D&D 5e (Livro do Jogador 2014).
 
 ## Como abrir
-Dê dois cliques em [index.html](index.html) (abre no navegador). Funciona offline e **salva sozinho** neste navegador. Em Ajuda você exporta o personagem para um arquivo (backup) e importa em outro aparelho.
+Dê dois cliques em [index.html](index.html) (abre no navegador). Salva sozinho no **banco de dados Supabase** (veja [../banco/LEIA-ME.md](../banco/LEIA-ME.md)); se o banco não estiver configurado, salva só neste navegador. Em Ajuda você exporta o personagem para um arquivo (backup), importa em outro aparelho e restaura versões antigas.
 
 ## O que tem
 | Aba | Para que serve |
@@ -52,7 +52,7 @@ Segue o Livro do Jogador (2014). Onde o PDF traduzido erra, usa o original: o **
 - Multiclasse não é suportado (o app é só de Paladino).
 
 ## Testes
-`node testes/regras.test.js` (lógica das regras) e abrir `testes/ui.html` e `testes/ui2.html` no navegador: a página mostra o resultado no fim (sucesso = só "FIM" e um resumo, sem "FALHA" ou "ERRO").
+`node testes/regras.test.js` (lógica das regras) e abrir `testes/ui.html`, `testes/ui2.html` e `testes/banco.html` (banco simulado) no navegador: a página mostra o resultado no fim (sucesso = só "FIM" e um resumo, sem "FALHA" ou "ERRO").
 
 ## Visual
 
