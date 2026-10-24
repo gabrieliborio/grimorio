@@ -7,7 +7,7 @@
 @import "../../design-system/componentes.css" layer(components);
 @import "./grimorio.css" layer(components);
 
-/* O design system escolhe o tema por [data-theme] (o provedor em theme-provider.tsx usa esse atributo). */
+/* Só o tema claro (data-theme="light" no layout): as classes dark: do shadcn nunca valem. */
 @custom-variant dark (&:is([data-theme=dark] *));
 
 @theme inline {

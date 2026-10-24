@@ -4,11 +4,11 @@ const B = "http://localhost:3100";
 let falhas = 0;
 const ok = (c, m) => { console.log(c ? "ok  " : "FALHA", m); if (!c) falhas++; };
 const txt = () => b.js("document.body.innerText");
-const aba = async (n) => { await b.clicarTexto(n, ".aba"); await b.esperar(300); };
+const aba = async (n) => { await b.clicarTexto(n, ".marcador"); await b.esperar(300); };
 const banco = async () => (await (await fetch("http://127.0.0.1:54321/__log")).json()).tabelas;
-const topo = () => b.js("document.querySelector('#topo .marca span')?.textContent");
-const pv = () => b.js("document.querySelector('.res.pv .t > span:last-child').textContent");
-const noCard = (h2, t) => b.js(`(()=>{const h=[...document.querySelectorAll('h2')].find(e=>e.textContent.includes(${JSON.stringify(h2)}));const l=[...h.nextElementSibling.querySelectorAll('label')].find(e=>e.textContent.trim().startsWith(${JSON.stringify(t)}));l.click();return true})()`);
+const topo = () => b.js("document.querySelector('.capa-pendao')?.title");
+const pv = () => b.js("document.querySelector('.res.vida .t > span:last-child').textContent");
+const noCard = (h2, t) => b.js(`(()=>{const h=[...document.querySelectorAll('h2')].find(e=>e.textContent.includes(${JSON.stringify(h2)}));const l=[...h.parentElement.querySelectorAll('label')].find(e=>e.textContent.trim().startsWith(${JSON.stringify(t)}));l.click();return true})()`);
 try {
   await b.ir(B + "/"); await b.esperar(3500);
   ok((await b.js("location.pathname")) === "/", "abre direto no app (sem login)");
@@ -23,7 +23,7 @@ try {
   await noCard("5. Perícias", "Medicina"); await noCard("5. Perícias", "Persuasão");
   await b.digitar("select[aria-label='Primeira arma']", "Machado de Batalha");
   await b.clicarTexto("Criar meu paladino"); await b.esperar(1500);
-  ok((await topo()).includes("Theryn · nível 1"), "personagem criado");
+  ok((await topo()) === "Grimório de Theryn", "personagem criado");
   let t = await banco(); ok(t.rpg_personagens.length === 1 && t.rpg_personagens[0].dados.atr.car === 15, "gravado no banco (CAR 15 = 13+2)");
   ok(t.rpg_personagens[0].dados.pericias.sort().join() === "atletismo,intimidacao,intuicao,medicina,percepcao,persuasao", "6 perícias da ficha");
   // erro de gravação
@@ -32,12 +32,12 @@ try {
   const pvRapido = async (tipo, n) => {
     if (desktop) { await b.digitar(".placa-heroi input[placeholder=valor]", String(n)); await b.clicarTexto(tipo === "dano" ? "Dano" : "Cura", ".placa-heroi button"); }
     else {
-      if (!(await b.js("!!document.querySelector('.pv-rapido')"))) await b.js("document.querySelector('.res.pv').click()");
+      if (!(await b.js("!!document.querySelector('.pv-rapido')"))) await b.js("document.querySelector('.res.vida').click()");
       await b.esperar(200); await b.digitar(".pv-rapido input", String(n)); await b.clicarTexto(tipo === "dano" ? "Recebi dano" : "Fui curado", ".pv-rapido button");
     }
     await b.esperar(1200);
   };
-  const subirNivel = async () => { await b.js("(document.querySelector('.placa-heroi .ph-nivel')?.offsetParent ? document.querySelector('.ph-nivel') : [...document.querySelectorAll('.res')].find(e=>e.textContent.includes('Nível'))).click()"); await b.esperar(400); };
+  const subirNivel = async () => { await b.js("(document.querySelector('.placa-heroi .ph-nivel')?.offsetParent ? document.querySelector('.ph-nivel') : [...document.querySelectorAll('.res')].find(e=>/nível \\d/.test(e.textContent))).click()"); await b.esperar(400); };
   await fetch("http://127.0.0.1:54321/__erro?on=1");
   await pvRapido("dano", 3);
   ok((await txt()).includes("Não consegui salvar"), "falha de gravação avisa na tela");
@@ -81,10 +81,14 @@ try {
   ok(await b.js("!document.querySelector('.ordem-lista')") && (await txt()).includes("Descanso longo"), "fora de combate: descanso aparece em Jogar");
   // equipamento (Preparar) e histórico
   await aba("Preparar"); await b.clicarTexto("Equipamento", ".sub-abas button");
-  await b.js("[...document.querySelectorAll('.item')].find(e=>e.textContent.includes('Água')||e.textContent.includes('Cobertor')).querySelector('button.mal').click()"); await b.esperar(900);
+  await b.js("[...document.querySelectorAll('.item-inv')].find(e=>e.textContent.includes('Água')||e.textContent.includes('Cobertor')).querySelector('button.mal').click()"); await b.esperar(900);
   await b.clicarTexto("Magias", ".sub-abas button");
-  ok((await txt()).includes("Magias preparadas: 0 de 5"), "Preparar → Magias mostra o limite");
+  ok((await txt()).includes("0 de 5 magias preparadas"), "Preparar → Magias mostra o limite");
   await aba("Ficha");
+  await b.js("[...document.querySelectorAll('.caract .opcao-uso')].find(e=>e.textContent.includes('Destruição Divina')).querySelector('.ix').click()"); await b.esperar(400);
+  ok((await b.js("document.querySelector('[role=dialog] .fonte')?.textContent||''")).includes("página 85"), "ⓘ da Destruição Divina mostra a página do livro");
+  await b.clicarTexto("Entendi", "[role=dialog] button"); await b.esperar(300);
+  ok((await txt()).includes("Percepção passiva") && (await txt()).includes("Idiomas") && (await txt()).includes("Comum, Élfico"), "Ficha mostra sentidos, proficiências e idiomas");
   ok((await txt()).includes("Características") && (await txt()).includes("Origem"), "Ficha reúne características e origem");
   await aba("Ajuda"); await b.clicarTexto("Ver versões"); await b.esperar(800);
   ok((await txt()).includes("itens no inventário"), "histórico lista versões");

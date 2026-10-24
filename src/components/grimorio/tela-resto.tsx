@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { D, R, type Attr, type Item } from "@/lib/rpg";
 import { acoes } from "./acoes";
-import { Chip, Ix, Stat } from "./bits";
+import { Chip, Ix, Painel, Stat } from "./bits";
 import { CHAVES_SIMPLES } from "./explica";
 import { Emb, Ico } from "./icons";
 import { useStore } from "./store";
@@ -11,6 +11,12 @@ import { useStore } from "./store";
 const sn = R.sinal;
 
 // ---------- INVENTÁRIO ----------
+/** emblema do quadrado de inventário pelo tipo e nome do item */
+const embItem = (i: Item) =>
+  i.tipo === "arma" ? "espada" : i.tipo === "armadura" || i.tipo === "escudo" ? "escudo"
+    : /poç|elixir|frasco|óleo/i.test(i.nome) ? "pocao" : /livro|pergaminho|mapa|carta|notas/i.test(i.nome) ? "pergaminho"
+      : /chave|pé de cabra|ferramenta/i.test(i.nome) ? "chave" : /símbolo|amuleto|insígnia|anel/i.test(i.nome) ? "estrela" : /moeda|ouro/i.test(i.nome) ? "moeda" : "bau";
+
 function ItemInv({ i }: { i: Item }) {
   const s = useStore(), A = acoes(s), c = s.C!;
   let extra: ReactNode = null;
@@ -19,8 +25,9 @@ function ItemInv({ i }: { i: Item }) {
     extra = (
       <>
         <div className="peq mut">
-          Ataque {sn(ap.total)} <Ix k={`atq:${i.id}`} /> · dano {dp.dados[0]?.dado} {sn(dp.fixos.reduce((t, f) => t + Number(f[1]), 0))} {dp.tipo} <Ix k={`dano:${i.id}`} /> · ocupa {R.maosItem(i)} mão(s){W.pes ? " · pesada" : ""}{W.alc ? " · alcance 3 m" : ""}{W.acu ? " · acuidade" : ""}{W.leve ? " · leve" : ""}
+          Acerto {sn(ap.total)} <Ix k={`atq:${i.id}`} /> Dano {dp.dados[0]?.dado} {sn(dp.fixos.reduce((t, f) => t + Number(f[1]), 0))} {dp.tipo} <Ix k={`dano:${i.id}`} />
         </div>
+        <div className="peq mut">Alcance {R.faixa(W)}. {R.propriedades(W).join(", ")}. Ocupa {R.maosItem(i)} mão(s).</div>
         {c.estilo === "duelismo" && i.eq && W.c && R.maosItem(i) === 1 && R.equipados(c, "arma").length > 1 && (
           <div className="motivo">Duelismo desligado: você empunha outra arma. Guarde-a para ganhar +2 de dano.</div>
         )}
@@ -29,20 +36,23 @@ function ItemInv({ i }: { i: Item }) {
   }
   if (i.tipo === "armadura" && R.armadura(i.ref)) {
     const a = R.armadura(i.ref)!;
-    extra = <div className="peq mut">Armadura {a.cat} · CA {a.ca}{a.des === "full" ? " + Des" : a.des === "max2" ? " + Des (máx. 2)" : ""}{a.forca ? ` · pede Força ${a.forca}` : ""}</div>;
+    extra = <div className="peq mut">Armadura {a.cat}, CA {a.ca}{a.des === "full" ? " + Des" : a.des === "max2" ? " + Des (máx. 2)" : ""}{a.forca ? `, pede Força ${a.forca}` : ""}{a.furt ? ", desvantagem em Furtividade" : ""}</div>;
   }
   if (i.tipo === "escudo") extra = <div className="peq mut">+2 na CA (ocupa uma mão)</div>;
   return (
-    <div className="item">
-      <div><b>{i.nome}</b> {i.tipo !== "item" ? <Chip>{i.tipo}</Chip> : null}{extra}</div>
-      <div className="linha" style={{ justifyContent: "flex-end" }}>
+    <div className="item-inv">
+      <span className={`slot ${i.eq ? "eq" : ""}`} title={i.eq ? "Equipado" : undefined}><Emb n={embItem(i)} />{i.qtd > 1 ? <span className="qtd">{i.qtd}</span> : null}</span>
+      <div><b>{i.nome}</b> {i.eq ? <Chip c="sel">equipado</Chip> : null}{extra}</div>
+      <div className="acoes-item">
         {["arma", "armadura", "escudo"].includes(i.tipo) && (
-          <button type="button" className={`btn peq ${i.eq ? "p" : ""}`} onClick={() => A.invEq(i.id)}>{i.eq ? <>Equipado <Ico n="check" /></> : "Equipar"}</button>
+          <button type="button" className={`btn sm ${i.eq ? "on" : ""}`} onClick={() => A.invEq(i.id)}>{i.eq ? <>Guardar</> : "Equipar"}</button>
         )}
-        <button type="button" className="btn peq" onClick={() => A.invQtd(i.id, -1)} aria-label="Diminuir quantidade">−</button>
-        <b>{i.qtd}</b>
-        <button type="button" className="btn peq" onClick={() => A.invQtd(i.id, 1)} aria-label="Aumentar quantidade">+</button>
-        <button type="button" className="btn peq mal" onClick={() => A.invDel(i.id)} aria-label={`Remover ${i.nome}`}>✕</button>
+        <span className="contador">
+          <button type="button" className="btn sm" onClick={() => A.invQtd(i.id, -1)} aria-label="Diminuir quantidade">−</button>
+          <b>{i.qtd}</b>
+          <button type="button" className="btn sm" onClick={() => A.invQtd(i.id, 1)} aria-label="Aumentar quantidade">+</button>
+        </span>
+        <button type="button" className="btn sm mal" onClick={() => A.invDel(i.id)} aria-label={`Remover ${i.nome}`}><Ico n="x" /></button>
       </div>
     </div>
   );
@@ -52,49 +62,50 @@ export function TelaInv() {
   const s = useStore(), A = acoes(s), c = s.C!;
   const ca = R.ca(c);
   const [cat, setCat] = useState("arma:Adaga"), [qtd, setQtd] = useState("1"), [livre, setLivre] = useState("");
-  const grupos: [Item["tipo"], string][] = [["arma", "Armas"], ["armadura", "Armaduras"], ["escudo", "Escudos"], ["item", "Itens e equipamento"]];
+  const grupos: [Item["tipo"], string, string][] = [["arma", "Armas", "lacre"], ["armadura", "Armaduras", "petroleo"], ["escudo", "Escudos", "petroleo"], ["item", "Mochila", "mostarda"]];
   return (
     <div className="colunas">
       <div className="col-fixa">
-      <div className="grade">
-        <Stat k="ca" v={ca.valor} rot="CA atual" s={ca.nome} />
-        <div className="stat"><div className="k">Mãos ocupadas</div><div className="v">{R.maosUsadas(c)}/2</div></div>
-        <div className="stat">
-          <div className="k">Ouro (po)</div>
-          <input key={c.po} type="number" defaultValue={c.po} onBlur={(e) => A.po(e.target.value)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} style={{ width: 90, textAlign: "center" }} aria-label="Ouro" />
-        </div>
-      </div>
-      {ca.avisos.length > 0 && <div className="card info peq">{ca.avisos.map((a, i) => <div key={i}>{a}</div>)}</div>}
-      <div className="card info peq">
-        Regras de equipar: você tem 2 mãos (escudo ocupa 1; armas de duas mãos ocupam 2). Só uma armadura por vez.{" "}
-        {c.emCombate ? <><b>Em combate:</b> sacar ou guardar uma arma usa a interação grátis do turno (a segunda custa sua ação); escudo custa 1 ação; armadura não dá para trocar.</> : "Fora de combate, trocar é livre (armadura pesada leva 10 minutos para vestir)."} <Ix k="objeto" />
-      </div>
-      <h2>Adicionar item</h2>
-      <div className="card">
-        <div className="linha">
-          <select value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Item do catálogo">
-            <optgroup label="Armas">{D.armas.map((a) => <option key={a.n} value={`arma:${a.n}`}>{a.n} ({a.dano})</option>)}</optgroup>
-            <optgroup label="Armaduras">
-              {D.armaduras.map((a) => <option key={a.n} value={`armadura:${a.n}`}>{a.n} (CA {a.ca})</option>)}
-              <option value="escudo:Escudo">Escudo (+2 CA)</option>
-            </optgroup>
-            <optgroup label="Pacotes"><option value="pacote:sacerdote">Pacote de sacerdote</option><option value="pacote:aventureiro">Pacote de aventureiro</option></optgroup>
-            <optgroup label="Itens comuns">{D.itensComuns.map((n) => <option key={n} value={`item:${n}`}>{n}</option>)}</optgroup>
-          </select>
-          <input type="number" value={qtd} min={1} onChange={(e) => setQtd(e.target.value)} aria-label="Quantidade" />
-          <button type="button" className="btn p" onClick={() => A.invAdd(cat, qtd)}>Adicionar</button>
-        </div>
-        <div className="linha" style={{ marginTop: 8 }}>
-          <input type="text" placeholder="ou digite um item (ex.: Poção de cura)" value={livre} onChange={(e) => setLivre(e.target.value)} aria-label="Item livre" />
-          <button type="button" className="btn" onClick={() => { A.invLivre(livre); setLivre(""); }}>Adicionar texto livre</button>
-        </div>
-      </div>
+        <Painel titulo="Em mãos e no corpo" cor="petroleo" x="objeto">
+          <div className="resumo-inv">
+            <Stat k="ca" v={ca.valor} rot="CA atual" s={ca.nome} />
+            <div className="stat"><div className="v">{R.maosUsadas(c)}/2</div><div className="k">Mãos ocupadas</div></div>
+            <div className="stat">
+              <input key={c.po} type="number" defaultValue={c.po} onBlur={(e) => A.po(e.target.value)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} aria-label="Ouro" />
+              <div className="k"><Emb n="moeda" /> Ouro (po)</div>
+            </div>
+          </div>
+          {ca.avisos.length > 0 && <div className="card info peq">{ca.avisos.map((a, k) => <div key={k}>{a}</div>)}</div>}
+          <p className="peq mut" style={{ margin: "12px 0 0" }}>
+            Você tem 2 mãos: escudo ocupa 1, armas de duas mãos ocupam 2. Só uma armadura por vez.{" "}
+            {c.emCombate ? <><b>Em combate:</b> sacar ou guardar uma arma usa a interação grátis do turno; escudo custa 1 ação; armadura não dá para trocar.</> : "Fora de combate, trocar é livre (armadura pesada leva 10 minutos para vestir)."}
+          </p>
+        </Painel>
+        <Painel titulo="Adicionar item" cor="musgo">
+          <div className="add-item">
+            <select value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Item do catálogo">
+              <optgroup label="Armas">{D.armas.map((a) => <option key={a.n} value={`arma:${a.n}`}>{a.n} ({a.dano})</option>)}</optgroup>
+              <optgroup label="Armaduras">
+                {D.armaduras.map((a) => <option key={a.n} value={`armadura:${a.n}`}>{a.n} (CA {a.ca})</option>)}
+                <option value="escudo:Escudo">Escudo (+2 CA)</option>
+              </optgroup>
+              <optgroup label="Pacotes"><option value="pacote:sacerdote">Pacote de sacerdote</option><option value="pacote:aventureiro">Pacote de aventureiro</option></optgroup>
+              <optgroup label="Itens comuns">{D.itensComuns.map((n) => <option key={n} value={`item:${n}`}>{n}</option>)}</optgroup>
+            </select>
+            <input type="number" value={qtd} min={1} onChange={(e) => setQtd(e.target.value)} aria-label="Quantidade" />
+            <button type="button" className="btn c-musgo" onClick={() => A.invAdd(cat, qtd)}>Adicionar</button>
+          </div>
+          <div className="add-item livre">
+            <input type="text" placeholder="ou digite um item (ex.: Poção de cura)" value={livre} onChange={(e) => setLivre(e.target.value)} aria-label="Item livre" />
+            <button type="button" className="btn" onClick={() => { A.invLivre(livre); setLivre(""); }}>Adicionar texto livre</button>
+          </div>
+        </Painel>
       </div>
       <div>
-      {grupos.map(([t, n]) => {
-        const g = c.inv.filter((i) => i.tipo === t);
-        return g.length ? <div key={t}><h2>{n}</h2><div className="card">{g.map((i) => <ItemInv key={i.id} i={i} />)}</div></div> : null;
-      })}
+        {grupos.map(([t, n, cor]) => {
+          const g = c.inv.filter((i) => i.tipo === t);
+          return g.length ? <Painel key={t} titulo={n} cor={cor}>{g.map((i) => <ItemInv key={i.id} i={i} />)}</Painel> : null;
+        })}
       </div>
     </div>
   );
@@ -139,24 +150,21 @@ export function TelaNivel() {
         Você tem {c.xp} XP; o nível {nv} pede {need}.{" "}
         {c.xp >= need ? <><Ico n="check" /> Pode subir!</> : `Ainda faltam ${need - c.xp} XP. (Se o Mestre disser que você subiu, pode continuar mesmo assim.)`}
       </div>
-      <h2>O que você ganha</h2>
-      <div className="card">
-        <ul>
+      <Painel titulo="O que você ganha" cor="mostarda">
+        <ul className="lista-simples">
           <li>Pontos de vida: +{L.hpModo === "rolar" ? (L.hpRoll || "?") : 6} + Constituição ({sn(R.m(c, "con"))}) por nível</li>
           {p.prof !== R.prof(c.nivel) && <li>Bônus de proficiência sobe para <b>{sn(p.prof)}</b></li>}
-          {p.feats.map((f) => <li key={f.nome}><b>{f.nome}</b> <span className="mut">({f.fonte})</span>: {f.desc}</li>)}
+          {p.feats.map((f) => <li key={f.nome}><b>{f.nome}</b> <span className="mut">({f.fonte})</span>: {f.desc} {f.id ? <Ix k={`feat:${f.id}`} /> : null}</li>)}
           {p.slotsDepois.join() !== p.slotsAntes.join() && <li>Espaços de magia: <b>{p.slotsDepois.map((x, i) => `${x}×${i + 1}°`).join(", ")}</b> (antes: {p.slotsAntes.length ? p.slotsAntes.map((x, i) => `${x}×${i + 1}°`).join(", ") : "nenhum"})</li>}
           {p.prepDepois !== p.prepAntes && <li>Magias preparadas: <b>{p.prepAntes} → {p.prepDepois}</b></li>}
           {p.magiasJur.length > 0 && <li>Magias do juramento (sempre preparadas): <b>{p.magiasJur.join(", ")}</b></li>}
           {p.novasListas > 0 && <li>Você poderá preparar magias de <b>{p.novasListas}° nível</b>!</li>}
         </ul>
-      </div>
-
-      <div className="card confirmar-nivel"><button type="button" className={`btn ${ui.pos ? "" : "p"}`} onClick={A.lvConfirma}>Subir para o nível {nv}</button></div>
+        <div className="confirmar-nivel"><button type="button" className={`btn ${ui.pos ? "" : "c-musgo"}`} onClick={A.lvConfirma}><Ico n="trophy" /> Subir para o nível {nv}</button></div>
+      </Painel>
       </div>
       <div>
-      <h2>1. Pontos de vida <Ix k="pvnivel" /></h2>
-      <div className="card">
+      <Painel titulo="1. Pontos de vida" cor="lacre" x="pvnivel">
         <Opcao on={L.hpModo !== "rolar"}>
           <input type="radio" name="hpm" checked={L.hpModo !== "rolar"} onChange={() => A.lvSet("hpModo", "media")} /> <b>Valor fixo (6)</b> — simples e seguro
         </Opcao>
@@ -164,42 +172,39 @@ export function TelaNivel() {
           <input type="radio" name="hpm" checked={L.hpModo === "rolar"} onChange={() => A.lvSet("hpModo", "rolar")} /> <b>Rolar 1d10</b>{" "}
           {L.hpModo === "rolar" && <><button type="button" className="btn peq" onClick={A.lvRolar}>Rolar</button> {L.hpRoll ? <>Resultado: <b>{L.hpRoll}</b></> : null}</>}
         </Opcao>
-      </div>
+      </Painel>
 
       {p.estilo && (
         <>
-          <h2>{n++}. Estilo de Luta</h2>
-          <div className="card">
+          <Painel titulo={`${n++}. Estilo de Luta`} cor="petroleo">
             <p className="peq mut">Escolha 1. Se tiver dúvida, escolha <b>Defesa</b>.</p>
             {Object.entries(D.estilos).map(([k, e]) => (
               <Opcao key={k} on={L.estilo === k}>
                 <input type="radio" name="est" checked={L.estilo === k} onChange={() => A.lvSet("estilo", k)} />
-                <b>{e.nome}</b><div className="peq">{e.desc}</div><div className="peq mut">Boa se: {e.quando}</div>
+                <b>{e.nome}</b> <Ix k={`estilo:${k}`} /><div className="peq">{e.desc}</div><div className="peq mut">Boa se: {e.quando}</div>
               </Opcao>
             ))}
-          </div>
+          </Painel>
         </>
       )}
       {p.juramento && (
         <>
-          <h2>{n++}. Juramento Sagrado</h2>
-          <div className="card">
+          <Painel titulo={`${n++}. Juramento Sagrado`} cor="lacre">
             <p className="peq mut">Define sua história e seus poderes. Para iniciantes, <b>Devoção</b> é o mais direto.</p>
             {Object.entries(D.juramentos).map(([k, j]) => (
               <Opcao key={k} on={L.juramento === k}>
                 <input type="radio" name="jur" checked={L.juramento === k} onChange={() => A.lvSet("juramento", k)} />
-                <b>{j.nome}</b><div className="peq">{j.resumo}</div>
+                <b>{j.nome}</b> <Ix k={`jur:${k}`} /><div className="peq">{j.resumo}</div>
                 <div className="peq mut">Magias sempre prontas (nv 3): {j.magias[3]!.join(", ")}</div>
-                <div className="peq mut">Dogmas: {j.dogmas.join(" · ")}</div>
+                <div className="peq mut">Dogmas: {j.dogmas.join("; ")}.</div>
               </Opcao>
             ))}
-          </div>
+          </Painel>
         </>
       )}
       {p.asi && (
         <>
-          <h2>{n++}. Aumento de atributo ou talento <Ix k="asi" /></h2>
-          <div className="card">
+          <Painel titulo={`${n++}. Atributo ou talento`} cor="mostarda" x="asi">
             <div className="linha">
               <label><input type="radio" name="asit" checked={tp === "atr"} onChange={() => A.lvSet("asiTipo", "atr")} /> Aumentar atributos</label>
               <label><input type="radio" name="asit" checked={tp === "talento"} onChange={() => A.lvSet("asiTipo", "talento")} /> Escolher um talento</label>
@@ -230,7 +235,7 @@ export function TelaNivel() {
                   return (
                     <Opcao key={t.id} on={L.tal === t.id} off={!ok}>
                       <input type="radio" name="tal" checked={L.tal === t.id} disabled={!ok} onChange={() => A.lvSet("tal", t.id)} />
-                      <b>{t.rec ? <><Indicado />{" "}</> : null}{t.nome}</b>{t.pre ? <span className="peq mut"> (pré-requisito: {R.preTexto(t)})</span> : null}
+                      <b>{t.rec ? <><Indicado />{" "}</> : null}{t.nome}</b> <Ix k={`tal:${t.id}`} />{t.pre ? <span className="peq mut"> (pré-requisito: {R.preTexto(t)})</span> : null}
                       <div className="peq">{t.desc}</div>
                       {!ok && <div className="motivo"><Ico n="lock" /> {c.talentos.includes(t.id) ? "Você já tem este talento." : t.asi && t.asi.every((a) => c.atr[a] >= 20) ? "O atributo que ele aumenta já está em 20." : "Pré-requisito não cumprido."}</div>}
                     </Opcao>
@@ -246,7 +251,7 @@ export function TelaNivel() {
                 )}
               </>
             )}
-          </div>
+          </Painel>
         </>
       )}
       </div>
@@ -267,53 +272,49 @@ export function TelaAjuda() {
   const contas = CHAVES_SIMPLES.filter((k) => k !== "aura" || c.nivel >= 6);
   return (
     <>
-      <div className="colunas">
-      <div>
-      <div className="card info"><h3>Como usar este guia</h3><p>Durante a partida, fique em <b>Jogar</b>: turno, ordem de iniciativa, ataques e tudo o que dá para usar agora. Entre as sessões, use <b>Preparar</b> (magias, equipamento, contadores) e suba de nível tocando no hexágono do nível. Tudo é salvo automaticamente.</p></div>
-      <h2>Seu primeiro combate, passo a passo</h2>
-      <div className="card"><ol>{D.primeiroCombate.map((x) => <li key={x}>{x}</li>)}</ol></div>
-      <h2>Explicações com as suas contas</h2>
-      <div className="card">
-        <p className="peq mut">Toque para ver o que é e como o número é calculado com os <b>seus</b> valores. Em todo o app, o símbolo <Ico n="info" /> faz o mesmo.</p>
-        <div className="linha">{contas.map((k) => <button key={k} type="button" className="btn peq" onClick={() => s.abrirModal(k)}>{NOMES_CONTAS[k]} ⓘ</button>)}</div>
-      </div>
-      <h2>Backup</h2>
-      <div className="card">
-        <p className="peq mut">Seu personagem fica salvo no seu banco de dados (Supabase). O arquivo é uma segunda cópia.</p>
-        <div className="linha">
-          <button type="button" className="btn" onClick={A.exportar}>Exportar personagem</button>
-          <label className="btn">Importar<input type="file" accept="application/json" hidden onChange={(e) => { void A.importar(e.target.files?.[0]); e.target.value = ""; }} /></label>
-          <button type="button" className="btn mal" onClick={() => void A.reiniciar()}>Apagar e criar outro</button>
+      <div className="dica-balao"><span className="hex"><Emb n="chave" /></span><p className="balao">Durante a partida, fique em <b>Jogar</b>: turno, ordem de iniciativa, ataques e tudo o que dá para usar agora. Entre as sessões, use <b>Preparar</b>. Todo <Ico n="info" /> explica a regra com os seus números e diz a página do Livro do Jogador.</p></div>
+      <div className="colunas iguais">
+        <div>
+          <Painel titulo="Seu primeiro combate" cor="lacre" x="combate">
+            <ol className="passos-ajuda">{D.primeiroCombate.map((x) => <li key={x}>{x}</li>)}</ol>
+          </Painel>
+          <Painel titulo="Guardar uma cópia" cor="musgo">
+            <p className="peq mut">Seu personagem fica salvo no seu banco de dados (Supabase). O arquivo é uma segunda cópia.</p>
+            <div className="botoes">
+              <button type="button" className="btn" onClick={A.exportar}>Exportar personagem</button>
+              <label className="btn">Importar<input type="file" accept="application/json" hidden onChange={(e) => { void A.importar(e.target.files?.[0]); e.target.value = ""; }} /></label>
+              <button type="button" className="btn mal" onClick={() => void A.reiniciar()}>Apagar e criar outro</button>
+            </div>
+          </Painel>
+          <Painel titulo="Histórico de versões" cor="petroleo">
+            <p className="peq mut">O banco guarda uma cópia do personagem antes das mudanças (no máximo uma a cada 5 minutos). Se apagar algo sem querer, restaure uma versão antiga.</p>
+            {!ui.versoes ? (
+              <button type="button" className="btn" onClick={() => void A.verVersoes()}>Ver versões</button>
+            ) : !ui.versoes.length ? (
+              <p className="peq">Ainda não há versões antigas.</p>
+            ) : (
+              ui.versoes.map((x) => (
+                <div key={x.id} className="item">
+                  <div><b>{new Date(x.criado_em).toLocaleString("pt-BR")}</b><div className="peq mut">nível {x.nivel}, PV {x.pv}, {x.itens} itens no inventário</div></div>
+                  <button type="button" className="btn sm" onClick={() => void A.restaurar(x.id)}>Restaurar</button>
+                </div>
+              ))
+            )}
+          </Painel>
+        </div>
+        <div>
+          <Painel titulo="Regras com as suas contas" cor="petroleo">
+            <p className="peq mut">Toque para ver o que é, como o número é calculado com os <b>seus</b> valores e onde está no livro.</p>
+            <div className="contas-ajuda">{contas.map((k) => <button key={k} type="button" className="btn sm" onClick={() => s.abrirModal(k)}>{NOMES_CONTAS[k]} <Ico n="info" /></button>)}</div>
+          </Painel>
+          <Painel titulo="Glossário" cor="mostarda">{D.glossario.map(([k, v]) => <div key={k} className="item"><div><b>{k}</b><div className="peq">{v}</div></div></div>)}</Painel>
+          <Painel titulo="Condições" cor="lacre" x="condicoes">
+            <p className="peq mut">Na página Ficha você marca as condições e o app aplica as regras delas.</p>
+            {D.condicoes.map(([k, v]) => <div key={k} className="item"><div><b>{k}</b><div className="peq">{v}</div></div><Ix k={`cond:${k}`} /></div>)}
+          </Painel>
         </div>
       </div>
-      <h2>Histórico de versões</h2>
-      <div className="card">
-        <p className="peq mut">O banco guarda uma cópia do personagem antes das mudanças (no máximo uma a cada 5 minutos). Se apagar algo sem querer, restaure uma versão antiga.</p>
-        {!ui.versoes ? (
-          <button type="button" className="btn" onClick={() => void A.verVersoes()}>Ver versões</button>
-        ) : !ui.versoes.length ? (
-          <p className="peq">Ainda não há versões antigas.</p>
-        ) : (
-          ui.versoes.map((x) => (
-            <div key={x.id} className="item">
-              <div><b>{new Date(x.criado_em).toLocaleString("pt-BR")}</b><div className="peq mut">nível {x.nivel} · PV {x.pv} · {x.itens} itens no inventário</div></div>
-              <button type="button" className="btn peq" onClick={() => void A.restaurar(x.id)}>Restaurar</button>
-            </div>
-          ))
-        )}
-      </div>
-      </div>
-      <div>
-      <h2>Glossário</h2>
-      <div className="card">{D.glossario.map(([k, v]) => <div key={k} className="item"><div><b>{k}</b><div className="peq">{v}</div></div></div>)}</div>
-      <h2>Condições</h2>
-      <div className="card">
-        <p className="peq mut">Na aba Ficha você marca as condições e o app aplica as regras delas.</p>
-        {D.condicoes.map(([k, v]) => <div key={k} className="item"><div><b>{k}</b><div className="peq">{v}</div></div></div>)}
-      </div>
-      </div>
-      </div>
-      <p className="peq mut">Regras: Livro do Jogador de D&amp;D 5ª edição (2014). Onde o PDF traduzido tem erros de regra, este guia segue o texto original (ex.: Voto de Inimizade é ação bônus).</p>
+      <p className="peq mut">Regras: Livro do Jogador de D&amp;D 5ª edição (2014). As páginas citadas são as do original em inglês (Player&apos;s Handbook); o nome em inglês ajuda a achar o verbete em qualquer edição. Onde o PDF traduzido tem erros de regra, este guia segue o texto original (ex.: Voto de Inimizade é ação bônus).</p>
     </>
   );
 }

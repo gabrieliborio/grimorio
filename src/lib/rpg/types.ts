@@ -116,6 +116,10 @@ export interface Personagem {
   trocaLiberada: boolean;
   idSeq: number;
   iniciativa?: OrdemIniciativa | null;
+  /** Inspiração heroica dada pelo Mestre (LDJ p. 125) */
+  inspiracao?: boolean;
+  /** anotações livres do jogador */
+  notas?: string;
 }
 
 /** Conta detalhada devolvida pelas funções "...Partes". */

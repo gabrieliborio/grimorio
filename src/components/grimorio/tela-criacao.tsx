@@ -2,6 +2,8 @@
 
 import { D, R, type Attr } from "@/lib/rpg";
 import { acoes } from "./acoes";
+import { Painel } from "./bits";
+import { Emb, Ico } from "./icons";
 import { useStore, type CriaState } from "./store";
 
 export { criaDef } from "./store";
@@ -41,15 +43,13 @@ export function TelaCriacao() {
 
   return (
     <>
-      <div className="card"><h2 style={{ marginTop: 0 }}>Crie seu Paladino</h2><p>Vamos montar sua ficha em poucos passos. Não se preocupe: as sugestões já são boas para quem está começando. Tudo pode ser ajustado depois.</p></div>
+      <div className="dica-balao"><span className="hex"><Emb n="escudo" /></span><div className="balao"><h2 className="titulo-cria">Crie seu Paladino</h2><p>Vamos montar sua ficha em poucos passos. Não se preocupe: as sugestões já são boas para quem está começando. Tudo pode ser ajustado depois.</p></div></div>
 
       <div className="colunas iguais">
       <div>
-      <h2>1. Nome</h2>
-      <div className="card"><input type="text" value={X.nome} onChange={(e) => set("nome", e.target.value)} placeholder="Nome do personagem" style={{ width: "100%" }} aria-label="Nome do personagem" /></div>
+      <Painel titulo="1. Nome" cor="mostarda"><input type="text" value={X.nome} onChange={(e) => set("nome", e.target.value)} placeholder="Nome do personagem" style={{ width: "100%" }} aria-label="Nome do personagem" /></Painel>
 
-      <h2>2. Raça</h2>
-      <div className="card">
+      <Painel titulo="2. Raça" cor="musgo">
         <select value={X.racaId} onChange={(e) => s.editarCria((x) => Object.assign(x, { racaId: e.target.value, livres: [], pe: [], tal: "", talAttr: "" }))} style={{ width: "100%" }} aria-label="Raça">
           {D.racas.map((r) => <option key={r.id} value={r.id}>{r.nome}</option>)}
         </select>
@@ -93,10 +93,9 @@ export function TelaCriacao() {
             )}
           </>
         ) : null}
-      </div>
+      </Painel>
 
-      <h2>3. Antecedente</h2>
-      <div className="card">
+      <Painel titulo="3. Antecedente" cor="oliva">
         <select value={X.antId} onChange={(e) => set("antId", e.target.value)} style={{ width: "100%" }} aria-label="Antecedente">
           {D.antecedentes.map((a) => <option key={a.id} value={a.id}>{a.nome}</option>)}
         </select>
@@ -105,12 +104,11 @@ export function TelaCriacao() {
           <b>{ant.car}:</b> {ant.cd}<br />
           <b>Equipamento:</b> {ant.itens.join(", ")} e {ant.po} po.
         </p>
-      </div>
+      </Painel>
 
       </div>
       <div>
-      <h2>4. Atributos</h2>
-      <div className="card">
+      <Painel titulo="4. Atributos" cor="petroleo">
         <p className="peq mut">Distribua os valores 15, 14, 13, 12, 10 e 8 (cada um só pode ser usado uma vez: escolher um valor já usado troca os dois de lugar). A sugestão foca em Força e Carisma (o ideal do paladino). O bônus da raça é somado depois. O número grande é o valor final; &quot;mod&quot; é o <b>modificador</b> = (valor − 10) ÷ 2, arredondado para baixo: é ele que você soma nas rolagens. O personagem nasce no nível 1: se sua ficha é de nível maior, os aumentos de atributo (nível 4, 8…) entram depois, na aba <b>Subir de nível</b>.</p>
         <div className="grade">
           {D.attrs.map(([k, n]) => (
@@ -128,10 +126,9 @@ export function TelaCriacao() {
             </div>
           ))}
         </div>
-      </div>
+      </Painel>
 
-      <h2>5. Perícias do Paladino</h2>
-      <div className="card">
+      <Painel titulo="5. Perícias do Paladino" cor="petroleo">
         <p className="peq mut">Escolha 2 ({X.pc.length}/2 escolhidas). Atletismo (Força) é ótima para combate; Persuasão e Intuição ajudam a conversar. Perícias que o antecedente ou a raça já dão ficam bloqueadas (ter duas vezes não soma nada).</p>
         <div className="linha">
           {D.periciasClasse.map((id) => {
@@ -144,10 +141,9 @@ export function TelaCriacao() {
           })}
         </div>
         <ul className="peq">{disp.map((id) => <li key={id}><b>{D.pericias.find((p) => p[0] === id)![1]}:</b> {D.periciaDesc[id as keyof typeof D.periciaDesc]}</li>)}</ul>
-      </div>
+      </Painel>
 
-      <h2>6. Equipamento inicial</h2>
-      <div className="card">
+      <Painel titulo="6. Equipamento inicial" cor="lacre">
         <p className="peq mut">Você sempre começa com cota de malha (CA 16) e um símbolo sagrado.</p>
         <div className="sec">Armas</div>
         <label className={`opcao ${X.e1 === "A" ? "on" : ""}`}><input type="radio" name="e1" checked={X.e1 === "A"} onChange={() => set("e1", "A")} /><b>Uma arma marcial + escudo</b> (recomendado: mais defesa)</label>
@@ -164,8 +160,8 @@ export function TelaCriacao() {
         <div className="sec">Pacote</div>
         <label className={`opcao ${X.e3 === "sacerdote" ? "on" : ""}`}><input type="radio" name="e3" checked={X.e3 === "sacerdote"} onChange={() => set("e3", "sacerdote")} /><b>Pacote de sacerdote</b> (velas, incenso, cobertor…)</label>
         <label className={`opcao ${X.e3 === "aventureiro" ? "on" : ""}`}><input type="radio" name="e3" checked={X.e3 === "aventureiro"} onChange={() => set("e3", "aventureiro")} /><b>Pacote de aventureiro</b> (corda, tochas, pé de cabra…)</label>
-      </div>
-      <div className="card"><button type="button" className="btn p" onClick={A.criaOk}>Criar meu paladino</button></div>
+      </Painel>
+      <div className="confirmar-nivel"><button type="button" className="btn c-musgo" onClick={A.criaOk}><Ico n="check" /> Criar meu paladino</button></div>
       </div>
       </div>
     </>

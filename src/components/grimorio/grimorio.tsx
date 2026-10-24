@@ -5,6 +5,7 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 import { Dialog, DialogOverlay, DialogPortal } from "@/components/ui/dialog";
 import type { Personagem } from "@/lib/rpg";
 import { acoes } from "./acoes";
+import { Ico } from "./icons";
 import { ModalExplicacao } from "./modal-explicacao";
 import { PlacaHeroi } from "./placa-heroi";
 import { Store, StoreContext, useStore } from "./store";
@@ -14,7 +15,7 @@ import { TelaJogar } from "./tela-jogar";
 import { TelaPreparar } from "./tela-preparar";
 import { TelaAjuda, TelaNivel } from "./tela-resto";
 import { ToastBar } from "./toast-bar";
-import { BarraHeroi, Topo } from "./topo";
+import { BarraHeroi, Marcadores, TituloCapa } from "./topo";
 
 function Tela() {
   const s = useStore();
@@ -23,7 +24,7 @@ function Tela() {
     case "ficha": return <TelaFicha />;
     case "preparar": return <TelaPreparar />;
     case "ajuda": return <TelaAjuda />;
-    default: return <div className="palco mesa"><TelaJogar /></div>; // jogar acontece na mesa
+    default: return <TelaJogar />;
   }
 }
 
@@ -38,7 +39,7 @@ function JanelaNivel() {
         <DialogPrimitive.Content className="janela-nivel fixed top-1/2 left-1/2 z-50 -translate-x-1/2 -translate-y-1/2 outline-none" aria-describedby={undefined}>
           <div className="janela-cab">
             <DialogPrimitive.Title asChild><h2>Subir para o nível {Math.min(20, s.C.nivel + (s.ui.pos ? 0 : 1))}</h2></DialogPrimitive.Title>
-            <DialogPrimitive.Close className="icone-btn" aria-label="Fechar">×</DialogPrimitive.Close>
+            <DialogPrimitive.Close className="medalhao sm" aria-label="Fechar"><Ico n="x" /></DialogPrimitive.Close>
           </div>
           <TelaNivel />
         </DialogPrimitive.Content>
@@ -52,11 +53,18 @@ export function Grimorio({ inicial }: { inicial: Personagem | null }) {
   const [store] = useState(() => new Store(inicial));
   return (
     <StoreContext.Provider value={store}>
-      <Topo />
-      <BarraHeroi />
       <div className="mesa-app">
         <PlacaHeroi />
-        <main id="app"><Tela /></main>
+        <div className="livro">
+          <div className="livro-cab">
+            <BarraHeroi />
+            <Marcadores />
+          </div>
+          <div className="capa">
+            <TituloCapa />
+            <main id="app" className="pagina"><Tela /></main>
+          </div>
+        </div>
       </div>
       <ToastBar />
       <ModalExplicacao />

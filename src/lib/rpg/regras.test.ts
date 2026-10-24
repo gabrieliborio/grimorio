@@ -131,4 +131,15 @@ assert.strictEqual(R.espacosMax(c).join(), '4,3,3,3,2'); assert.strictEqual(R.au
 assert(!R.subirNivel(c, { hp: 6 }).ok, 'nível máximo');
 const c2 = mk(); ate(c2, 3); const r4 = R.subirNivel(c2, { hp: 6, asi: { tipo: 'talento', id: 'duelista-def' } }); assert(!r4.ok, 'pré-requisito Des 13');
 assert(!R.subirNivel(c2, { hp: 6, asi: { tipo: 'atr', a: 'car', b: 'car' } }).ok, 'dois atributos diferentes');
+// --- ficha: alcance, proficiências, defesas, desvantagem em perícia ---
+assert.strictEqual(R.faixa(R.arma('Machado de Batalha')), '1,5 m');
+assert.strictEqual(R.faixa(R.arma('Azagaia')), '1,5 m ou arremesso 9/36 m');
+assert.strictEqual(R.faixa(R.arma('Glaive')), '3 m');
+assert.strictEqual(R.faixa(R.arma('Arco Longo')), '45/180 m');
+assert.deepStrictEqual(R.propriedades(R.arma('Machado de Batalha')), ['Marcial', 'Versátil (1d10)']);
+const cf = mk();
+assert.deepStrictEqual(R.proficiencias(cf).idiomas.slice(0, 2), ['Comum', 'Élfico'], 'meio-elfo fala Comum e Élfico');
+assert(R.defesas(cf).some((d) => d.startsWith('Ancestral Feérico')), 'defesa racial');
+cf.inv.push({ id: 999, nome: 'Cota de Malha', tipo: 'armadura', ref: 'Cota de Malha', qtd: 1, eq: true });
+assert(R.periciaDesv(cf, 'furtividade') && !R.periciaDesv(cf, 'atletismo'), 'cota de malha: desvantagem só em Furtividade');
 console.log('OK: regras passaram');

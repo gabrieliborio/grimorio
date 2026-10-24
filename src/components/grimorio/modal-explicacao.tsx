@@ -4,6 +4,7 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 import { Dialog, DialogDescription, DialogOverlay, DialogPortal } from "@/components/ui/dialog";
 import { R } from "@/lib/rpg";
 import { explicar, fmt } from "./explica";
+import { Emb } from "./icons";
 import { useStore } from "./store";
 
 /** Janela de explicação (botões ⓘ): o que é, como o número é calculado com os valores do personagem e como usar. */
@@ -39,6 +40,12 @@ export function ModalExplicacao() {
               )}
               {c && c.notas.length > 0 && <ul className="peq">{c.notas.map((n, i) => <li key={i}>{n}</li>)}</ul>}
               {e.uso && <div className="card info peq"><b>Na prática:</b> {e.uso}</div>}
+              {e.fonte && (
+                <p className="fonte">
+                  <span className="hex sm"><Emb n="tomo" /></span>
+                  <span><b>No livro:</b> Livro do Jogador, {e.fonte.cap}. No original em inglês: “{e.fonte.en}”, página {e.fonte.p}.</span>
+                </p>
+              )}
               <div className="linha" style={{ justifyContent: "flex-end", marginTop: 12 }}>
                 <button type="button" className="btn p" onClick={fechar} autoFocus>Entendi</button>
               </div>

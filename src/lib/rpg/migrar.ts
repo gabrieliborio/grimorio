@@ -17,6 +17,8 @@ export function migrar(entrada: Personagem): Personagem {
   c.concFim = c.concFim || null;
   c.smitePend = c.smitePend || null;
   c.armaSagFim = c.armaSagFim || null;
+  c.inspiracao = !!c.inspiracao;
+  c.notas = typeof c.notas === "string" ? c.notas : "";
   c.iniciativa = c.emCombate ? c.iniciativa ?? null : null;
   c.v = 2;
   return c;

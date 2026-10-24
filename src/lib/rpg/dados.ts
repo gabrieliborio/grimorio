@@ -285,6 +285,27 @@ const glossario: [string, string][] = [
   ['Corruptor', 'Demônios e diabos. Junto de mortos-vivos, são os alvos favoritos do paladino.'],
   ['Proficiência', 'Bônus que sobe com o nível (+2 a +6), somado em tudo em que você é treinado.'],
 ];
+// ---------- Idiomas e ferramentas (LDJ cap. 2 e 4) ----------
+const idiomasRaca: Record<string, string[]> = {
+  'anao-colina': ['Comum', 'Anão'], 'anao-montanha': ['Comum', 'Anão'], 'alto-elfo': ['Comum', 'Élfico', '1 à escolha'], 'elfo-floresta': ['Comum', 'Élfico'],
+  drow: ['Comum', 'Élfico'], 'halfling-pes-leves': ['Comum', 'Halfling'], 'halfling-robusto': ['Comum', 'Halfling'], humano: ['Comum', '1 à escolha'],
+  'humano-var': ['Comum', '1 à escolha'], draconato: ['Comum', 'Dracônico'], 'gnomo-floresta': ['Comum', 'Gnômico'], 'gnomo-rochas': ['Comum', 'Gnômico'],
+  'meio-elfo': ['Comum', 'Élfico', '1 à escolha'], 'meio-orc': ['Comum', 'Orc'], tiefling: ['Comum', 'Infernal'],
+};
+/** o que cada antecedente dá além das perícias: ferramentas e idiomas extras */
+const antExtras: Record<string, { ferr: string[]; idiomas: number }> = {
+  acolito: { ferr: [], idiomas: 2 }, artesao: { ferr: ['Ferramentas de artesão (uma)'], idiomas: 1 }, artista: { ferr: ['Kit de disfarce', 'Instrumento musical (um)'], idiomas: 0 },
+  charlatao: { ferr: ['Kit de disfarce', 'Kit de falsificação'], idiomas: 0 }, criminoso: { ferr: ['Jogo (um tipo)', 'Ferramentas de ladrão'], idiomas: 0 },
+  eremita: { ferr: ['Kit de herbalismo'], idiomas: 1 }, forasteiro: { ferr: ['Instrumento musical (um)'], idiomas: 1 }, heroi: { ferr: ['Ferramentas de artesão (uma)', 'Veículos terrestres'], idiomas: 0 },
+  marinheiro: { ferr: ['Ferramentas de navegador', 'Veículos aquáticos'], idiomas: 0 }, nobre: { ferr: ['Jogo (um tipo)'], idiomas: 1 },
+  orfao: { ferr: ['Kit de disfarce', 'Ferramentas de ladrão'], idiomas: 0 }, sabio: { ferr: [], idiomas: 2 }, soldado: { ferr: ['Jogo (um tipo)', 'Veículos terrestres'], idiomas: 0 },
+};
+/** alcance das armas de distância e de arremesso (normal/longo) */
+const distancias: Record<string, string> = {
+  Adaga: '6/18 m', Azagaia: '9/36 m', 'Lança': '6/18 m', Machadinha: '6/18 m', 'Martelo Leve': '6/18 m', Tridente: '6/18 m', Dardo: '6/18 m',
+  'Arco Curto': '24/96 m', 'Besta Leve': '24/96 m', Funda: '9/36 m', 'Arco Longo': '45/180 m', 'Besta de Mão': '9/36 m', 'Besta Pesada': '30/120 m',
+};
+
 const primeiroCombate = [
   'Role a iniciativa (d20 + Destreza). Quem tirar mais age primeiro. O Mestre avisa a ordem.',
   'No seu turno, você pode: se mover, fazer 1 ação, e (se tiver) 1 ação bônus. A reação fica guardada.',
@@ -295,4 +316,4 @@ const primeiroCombate = [
   'Terminou a luta? Descanso curto (1 h) recupera Canalizar Divindade. Descanso longo recupera tudo.',
 ];
 
-export const D = { attrs, attrDesc, pericias, periciasClasse, periciaDesc, xp, espacos, nivelASI, racas, antecedentes, estilos, classe, canalizar, juramentos, talentos, armas, armaduras, pacotes, itensComuns, condicoes, glossario, primeiroCombate };
+export const D = { attrs, attrDesc, pericias, periciasClasse, periciaDesc, xp, espacos, nivelASI, racas, antecedentes, estilos, classe, canalizar, juramentos, talentos, armas, armaduras, pacotes, itensComuns, condicoes, glossario, primeiroCombate, idiomasRaca, antExtras, distancias };

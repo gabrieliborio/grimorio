@@ -43,6 +43,17 @@ export function BtnRegra({ label, onClick, check = { ok: true }, cls = "" }: { l
   );
 }
 
+/** Painel de pergaminho com fita no título (design system: .perg.com-fita). A cor da fita segue o significado das cores. */
+export function Painel({ titulo, cor = "musgo", x, cls = "", canto, children }: { titulo: ReactNode; cor?: string; x?: string; cls?: string; canto?: ReactNode; children: ReactNode }) {
+  return (
+    <section className={`perg com-fita painel ${cls}`}>
+      <h2 className={`fita c-${cor}`}>{titulo}</h2>
+      {(x || canto) && <div className="painel-canto">{canto}{x ? <Ix k={x} /> : null}</div>}
+      {children}
+    </section>
+  );
+}
+
 /** Quadro de número que abre a explicação da conta ao tocar. */
 export function Stat({ k, v, rot, s }: { k: string; v: ReactNode; rot: ReactNode; s?: ReactNode }) {
   const st = useStore();

@@ -175,6 +175,18 @@ function criar(s: Store) {
       c.nome = v.trim() || c.nome;
       fim();
     },
+    inspiracao() {
+      const c = C();
+      c.inspiracao = !c.inspiracao;
+      toast(c.inspiracao ? "Inspiração recebida: gaste para ter vantagem numa rolagem." : "Inspiração gasta.", "mostarda", "star");
+      fim();
+    },
+    notas(v: string) {
+      const c = C();
+      if ((c.notas ?? "") === v) return;
+      c.notas = v;
+      fim();
+    },
     rolar() {
       const ex = ui.rolEx.trim();
       if (!/\d/.test(ex)) return toast("Escreva uma rolagem, por exemplo 2d6+3");

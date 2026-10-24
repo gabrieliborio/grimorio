@@ -1,7 +1,39 @@
 // Explicações dos termos técnicos e contas (botões ⓘ).
 // Cada entrada devolve { t: título, o: o que é, conta?: {total, partes, notas}, uso?: como usar no jogo }
-import { D, M, R, type Attr, type Personagem } from "@/lib/rpg";
+import { D, Fontes, M, R, type Attr, type Fonte, type Personagem } from "@/lib/rpg";
 import type { Ui } from "./store";
+
+/** Ações que qualquer um pode fazer no turno (texto completo do ⓘ). */
+export const ACOES_COMUNS: Record<string, [string, string]> = {
+  esquivar: ["Esquivar", "Até o início do seu próximo turno, ataques contra você (de quem você vê) têm desvantagem e você faz testes de resistência de Destreza com vantagem. O efeito acaba se você ficar incapacitado ou com deslocamento 0."],
+  ajudar: ["Ajudar", "Um aliado ganha vantagem no próximo teste da tarefa em que você ajuda, ou no próximo ataque contra uma criatura a até 1,5 m de você, até o início do seu próximo turno."],
+  disparada: ["Disparada", "Você ganha movimento extra igual ao seu deslocamento neste turno."],
+  desengajar: ["Desengajar", "Pelo resto do turno, seu movimento não provoca ataques de oportunidade."],
+  esconder: ["Esconder", "Teste de Destreza (Furtividade) para se esconder. Você precisa estar fora da vista de quem procura você."],
+  procurar: ["Procurar", "Você procura algo: teste de Sabedoria (Percepção) ou de Inteligência (Investigação), como o Mestre pedir."],
+  objeto: ["Usar um objeto", "Usar um objeto que pede ação (beber uma poção, acender uma tocha) ou fazer uma segunda interação com objeto no mesmo turno."],
+  preparar: ["Preparar", "Escolha um gatilho e uma ação. Se o gatilho acontecer antes do seu próximo turno, você age usando a reação. Preparar uma magia exige concentração e já gasta o espaço."],
+  manobra: ["Agarrar ou Empurrar", "No lugar de um dos ataques da ação Atacar: seu Atletismo contra o Atletismo ou a Acrobacia do alvo (no máximo um tamanho maior que você). Agarrar: o deslocamento dele vira 0. Empurrar: ele cai no chão ou é afastado 1,5 m."],
+  oportunidade: ["Ataque de oportunidade", "Quando uma criatura hostil que você vê sai do seu alcance, você pode usar a reação para fazer um ataque corpo a corpo contra ela. Quem usa Desengajar não provoca."],
+};
+
+const todasFeats = () => [...D.classe, ...Object.values(D.juramentos).flatMap((j) => j.feats)];
+
+function fonteDe(k: string, a: string): Fonte | undefined {
+  switch (k) {
+    case "magia": return Fontes.FONTE_MAGIA[M[+a]?.n ?? ""];
+    case "estilo": return Fontes.FONTE_ESTILO[a];
+    case "cond": return Fontes.FONTE_CONDICAO[a];
+    case "per": { const p = D.pericias.find((x) => x[0] === a); return p && Fontes.fontePericia(a, p[2]); }
+    case "feat": return Fontes.FONTE_FEAT[a];
+    case "tal": return Fontes.FONTE_TALENTO[a];
+    case "raca": return Fontes.FONTE_RACA[a];
+    case "ant": return Fontes.FONTE_ANTECEDENTE[a];
+    case "jur": return Fontes.FONTE_JURAMENTO[a];
+    case "acaoc": return Fontes.FONTE_REGRA[a === "objeto" ? "usarObjeto" : a];
+    default: return Fontes.FONTE_REGRA[k];
+  }
+}
 
 export interface Conta {
   total: number | string;
@@ -15,6 +47,8 @@ export interface Explic {
   conta?: Conta | null;
   unid?: string;
   uso?: string;
+  /** onde a regra está no Livro do Jogador */
+  fonte?: Fonte;
 }
 
 export const fmt = (v: number | string) => (typeof v === "number" ? R.sinal(v) : v);
@@ -94,10 +128,41 @@ export function explicar(chave: string, C: Personagem, ui: Ui): Explic | null {
     estilo: (e) => ({ t: D.estilos[e]!.nome, o: D.estilos[e]!.desc, uso: "Boa escolha se: " + D.estilos[e]!.quando }),
     armaSag: () => ({ t: "Arma Sagrada", o: "Canalizar Divindade da Devoção (ação): por 1 minuto (10 rodadas), soma seu Carisma nas jogadas de ataque com a arma (mínimo +1); a arma brilha e vira mágica.", conta: { total: Math.max(1, R.m(C, "car")), partes: [["Modificador de Carisma (mínimo +1)", Math.max(1, R.m(C, "car"))]], notas: [] } }),
     voto: () => ({ t: "Voto de Inimizade", o: "Canalizar Divindade da Vingança (ação bônus): escolha uma criatura a até 3 m. Por 1 minuto, você tem VANTAGEM nas jogadas de ataque contra ela.", uso: 'Marque "Alvo do Voto" quando atacar essa criatura.' }),
+    feat: (id) => {
+      const f = todasFeats().find((x) => x.id === id);
+      return { t: f ? f.nome.replace("Canalizar: ", "Canalizar Divindade: ") : id, o: f?.desc ?? "", uso: f ? `Você ganha no nível ${f.nv}.` : "" };
+    },
+    tal: (id) => {
+      const t = D.talentos.find((x) => x.id === id);
+      return { t: "Talento: " + (t?.nome ?? id), o: t?.desc ?? "", uso: t?.pre ? "Pré-requisito: " + R.preTexto(t) + "." : "" };
+    },
+    raca: (id) => {
+      const r = D.racas.find((x) => x.id === id);
+      return { t: r?.nome ?? id, o: r ? r.tracos.join(". ") + "." : "", uso: r ? `Deslocamento ${r.vel} m.` : "" };
+    },
+    ant: (id) => {
+      const a = D.antecedentes.find((x) => x.id === id);
+      return { t: "Antecedente: " + (a?.nome.replace(" (recomendado)", "") ?? id), o: a ? `${a.car}: ${a.cd}` : "", uso: a ? "Perícias: " + a.per.map((p) => D.pericias.find((x) => x[0] === p)?.[1] ?? p).join(" e ") + "." : "" };
+    },
+    jur: (id) => {
+      const j = D.juramentos[id];
+      return { t: j?.nome ?? id, o: j?.resumo ?? "", uso: j ? "Dogmas: " + j.dogmas.join("; ") + "." : "" };
+    },
+    insp: () => ({ t: "Inspiração", o: "O Mestre dá Inspiração quando você interpreta bem o seu personagem (seus ideais, vínculos e defeitos). Você tem ou não tem: não acumula.", uso: "Gaste para ter vantagem num ataque, teste de resistência ou teste de habilidade. Também pode dar a sua a outro jogador." }),
+    profs: () => ({ t: "Proficiências", o: "O que você sabe usar sem penalidade. O paladino usa todas as armaduras, escudos e todas as armas (simples e marciais), por isso soma a proficiência nos ataques com qualquer arma." }),
+    idiomas: () => ({ t: "Idiomas", o: "Línguas que você fala, lê e escreve. Vêm da raça e do antecedente. Os marcados \"à escolha\" você combina com o Mestre (Anão, Élfico, Gigante, Gnômico, Goblin, Halfling, Orc; ou exóticos como Dracônico, Celestial e Infernal)." }),
+    condicoes: () => ({ t: "Condições", o: "Estados que mudam o que você pode fazer: caído, amedrontado, agarrado, envenenado… Duram até o efeito acabar ou o Mestre dizer. Toque numa condição marcada para ver a regra dela." }),
+    defesas: () => ({ t: "Defesas", o: "Resistência: você sofre metade do dano daquele tipo. Imunidade: não sofre o efeito. Vantagem contra um efeito: rola 2d20 no teste de resistência e fica com o maior." }),
+    visao: () => ({ t: "Visão no escuro", o: "Até 18 m, você enxerga na penumbra como se fosse luz plena, e no escuro como se fosse penumbra (só em tons de cinza, sem cores)." }),
+    acaoc: (id) => {
+      const [t, o] = ACOES_COMUNS[id] ?? [id, ""];
+      return { t, o };
+    },
   };
 
   const f = X[k];
-  return f ? f(arg) : null;
+  if (!f) return null;
+  return { fonte: fonteDe(k, arg), ...f(arg) };
 }
 
 /** Chaves de explicação que não precisam de argumento (usadas na aba Ajuda). */

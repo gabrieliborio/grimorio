@@ -99,8 +99,37 @@ export const periciaPartes = (c: Personagem, id: string): Partes => {
 export const periciaBonus = (c: Personagem, id: string) => periciaPartes(c, id).total;
 export const passiva = (c: Personagem, id: string) => 10 + periciaBonus(c, id);
 
+// ---------- sentidos, proficiências, idiomas e defesas ----------
+export const visaoEscuro = (c: Personagem) => raca(c).tracos.find(t => /^Visão no escuro/.test(t)) ?? null;
+export const proficiencias = (c: Personagem) => {
+  const ex = D.antExtras[c.antId] ?? { ferr: [], idiomas: 0 };
+  const idiomas = [...(D.idiomasRaca[c.racaId] ?? ['Comum'])];
+  if (ex.idiomas) idiomas.push(`${ex.idiomas} à escolha (antecedente)`);
+  return { armaduras: ['Todas as armaduras', 'escudos'], armas: ['Armas simples', 'armas marciais'], ferramentas: ex.ferr, idiomas };
+};
+/** resistências, imunidades e vantagens contra efeitos (raça e características) */
+export const defesas = (c: Personagem) => {
+  const out = raca(c).tracos.filter(t => /vantagem (em TR |e resist|contra)|resistência|imune|não o põe para dormir/i.test(t) && !/^Visão/.test(t));
+  const fs: Record<string, string> = { saude: 'Saúde Divina: imune a doenças', coragem: 'Aura de Coragem: não pode ser amedrontado', 'aura-dev': 'Aura de Devoção: não pode ser enfeitiçado', 'aura-vig': 'Aura de Vigilância: resistência a dano de magias', pureza: 'Pureza de Espírito: Proteção contra o Bem e Mal' };
+  caracteristicas(c).forEach(f => { if (f.id && fs[f.id]) out.push(fs[f.id]!); });
+  return out;
+};
+
 // ---------- equipamento ----------
 export const arma = (ref: string | null | undefined) => D.armas.find(a => a.n === ref);
+/** alcance do ataque: corpo a corpo (1,5 m ou 3 m com a propriedade alcance), distância ou arremesso */
+export const faixa = (W: Arma | undefined) => {
+  if (!W) return '1,5 m';
+  if (!W.c) return D.distancias[W.n] ?? '—';
+  const corpo = W.alc ? '3 m' : '1,5 m';
+  return W.arr && D.distancias[W.n] ? `${corpo} ou arremesso ${D.distancias[W.n]}` : corpo;
+};
+export const propriedades = (W: Arma | undefined) => !W ? [] : [
+  W.cat === 'marcial' ? 'Marcial' : 'Simples', W.acu ? 'Acuidade' : '', W.leve ? 'Leve' : '', W.pes ? 'Pesada' : '', W.duas ? 'Duas mãos' : '',
+  W.vers ? `Versátil (${W.vers})` : '', W.alc ? 'Alcance' : '', W.arr ? 'Arremesso' : '', !W.c ? 'Munição' : '',
+].filter(Boolean);
+/** a perícia tem desvantagem agora (armadura, condição, exaustão)? */
+export const periciaDesv = (c: Personagem, id: string) => periciaPartes(c, id).notas.some(n => n.includes('desvantagem'));
 export const armadura = (ref: string | null | undefined) => D.armaduras.find(a => a.n === ref);
 export const equipados = (c: Personagem, tipo: string) => c.inv.filter(i => i.eq && i.tipo === tipo);
 export const maosItem = (i: Item) => { if (i.tipo === 'escudo') return 1; const W = arma(i.ref); return W ? (W.duas || i.duasMaos ? 2 : 1) : 0; };

@@ -3,8 +3,8 @@
 import type { ReactNode } from "react";
 import { D, R } from "@/lib/rpg";
 import { acoes } from "./acoes";
-import { BtnRegra, Ix, Stat } from "./bits";
-import { Ico } from "./icons";
+import { BtnRegra, Ix, Painel, Stat } from "./bits";
+import { Emb, Ico } from "./icons";
 import { useStore } from "./store";
 import { Caracteristicas } from "./tela-preparar";
 
@@ -47,94 +47,121 @@ export function CardMorte() {
 export function TelaFicha() {
   const s = useStore(), A = acoes(s), c = s.C!;
   const [dc, dt] = dica(c);
-  const ca = R.ca(c), aura = R.aura(c), prox = D.xp[c.nivel];
+  const ca = R.ca(c), aura = R.aura(c), prox = D.xp[c.nivel], pf = R.proficiencias(c), def = R.defesas(c), escuro = R.visaoEscuro(c);
   return (
     <>
-      <div className={`card ${dc}`}>{dt}</div>
-      <div className="colunas">
-      <div>
-      <div className="so-movel">
-      <h2>Números de combate</h2>
-      <div className="grade">
-        <Stat k="ca" v={ca.valor} rot="Classe de Armadura" s={ca.nome} />
-        <Stat k="ini" v={sn(R.iniciativa(c))} rot="Iniciativa" />
-        <Stat k="desloc" v={`${R.desloc(c)} m`} rot="Deslocamento" />
-        <Stat k="prof" v={sn(R.prof(c.nivel))} rot="Proficiência" />
-        {c.nivel >= 2 && <Stat k="cd" v={R.cd(c)} rot="CD das magias" />}
-        <Stat k="ataques" v={R.ataques(c)} rot="Ataques por ação" />
-        {aura && <Stat k="aura" v={sn(aura.bonus)} rot={`Aura (${aura.alcance} m)`} s="em todos os TR" />}
-      </div>
-      </div>
+      {dc === "info"
+        ? <div className="dica-balao"><span className="hex"><Emb n="escudo" /></span><p className="balao">{dt}</p></div>
+        : <div className={`card ${dc}`}>{dt}</div>}
 
       <div className="so-movel">
-      <h2>Atributos e resistências</h2>
-      <p className="sub">O número grande é o <b>modificador</b> (o que você soma no d20). Embaixo, o teste de resistência; <b>●</b> = treinado.</p>
-      <div className="grade">
-        {D.attrs.map(([k, n]) => {
-          const sp = R.salvaPartes(c, k), prof = R.salvaProf(c, k);
-          return (
-            <div key={k} className="attr">
-              <button type="button" onClick={() => s.abrirModal(`attr:${k}`)} aria-label={`${n}: modificador ${sn(R.m(c, k))}, valor ${c.atr[k]}`}>
-                <div className="k">{n}</div><div className="v">{sn(R.m(c, k))}</div><div className="s">valor {c.atr[k]}</div>
-              </button>
-              <button type="button" className={`tr ${prof ? "prof" : ""}`} style={{ width: "100%", border: 0, cursor: "pointer", background: undefined }} onClick={() => s.abrirModal(`salva:${k}`)}>
-                {prof ? "● " : ""}Resistência <b>{sn(sp.total)}</b>{sp.notas.length ? <> <Ico n="alert" /></> : null}
-              </button>
-            </div>
-          );
-        })}
+        <Painel titulo="Números de combate" cor="petroleo">
+          <div className="grade">
+            <Stat k="ca" v={ca.valor} rot="Classe de Armadura" s={ca.nome} />
+            <Stat k="ini" v={sn(R.iniciativa(c))} rot="Iniciativa" />
+            <Stat k="desloc" v={`${R.desloc(c)} m`} rot="Deslocamento" />
+            <Stat k="prof" v={sn(R.prof(c.nivel))} rot="Proficiência" />
+            {c.nivel >= 2 && <Stat k="cd" v={R.cd(c)} rot="CD das magias" />}
+            <Stat k="ataques" v={R.ataques(c)} rot="Ataques por ação" />
+            {aura && <Stat k="aura" v={sn(aura.bonus)} rot={`Aura (${aura.alcance} m)`} s="em todos os TR" />}
+          </div>
+        </Painel>
+        <Painel titulo="Atributos e resistências" cor="petroleo">
+          <p className="sub peq mut">O número grande é o <b>modificador</b> (o que você soma no d20). Embaixo, o teste de resistência; <b>●</b> = treinado.</p>
+          <div className="grade">
+            {D.attrs.map(([k, n]) => {
+              const sp = R.salvaPartes(c, k), prof = R.salvaProf(c, k);
+              return (
+                <div key={k} className="attr">
+                  <button type="button" onClick={() => s.abrirModal(`attr:${k}`)} aria-label={`${n}: modificador ${sn(R.m(c, k))}, valor ${c.atr[k]}`}>
+                    <div className="k">{n}</div><div className="v">{sn(R.m(c, k))}</div><div className="s">valor {c.atr[k]}</div>
+                  </button>
+                  <button type="button" className={`tr ${prof ? "prof" : ""}`} style={{ width: "100%", border: 0, cursor: "pointer" }} onClick={() => s.abrirModal(`salva:${k}`)}>
+                    {prof ? "● " : ""}Resistência <b>{sn(sp.total)}</b>{sp.notas.length ? <> <Ico n="alert" /></> : null}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </Painel>
       </div>
 
-      </div>
-      <h2>Perícias</h2>
-      <div className="card">
-        <div className="pericias">
-          {D.pericias.map(([id, n, a]) => (
-            <button key={id} type="button" className={`pericia ${c.pericias.includes(id) ? "treinada" : ""}`} onClick={() => s.abrirModal(`per:${id}`)}>
-              <span className="ponto-tr" aria-label={c.pericias.includes(id) ? "treinada" : "não treinada"} />
-              <span className="n">{n} <span className="mut peq">({R.nomeAttr(a).slice(0, 3)})</span></span>
-              <span className="b">{sn(R.periciaBonus(c, id))}</span>
-            </button>
-          ))}
-        </div>
-        <div className="peq mut" style={{ marginTop: 8 }}>Ponto cheio = treinada (soma a proficiência). Percepção passiva: <b>{R.passiva(c, "percepcao")}</b> <Ix k="passiva" /></div>
-      </div>
-
-      </div>
-      <div>
-      <h2>Condições</h2>
-      <div className="card">
+      <div className="colunas iguais">
         <div>
-          {D.condicoes.map(([n]) => (
-            <button key={n} type="button" className={`btn peq ${c.condicoes.includes(n) ? "on" : ""}`} aria-pressed={c.condicoes.includes(n)} onClick={() => A.cond(n)}>{n}</button>
-          ))}
+            <Painel titulo="Perícias" cor="petroleo">
+              <div className="pericias">
+                {D.pericias.map(([id, n, a]) => {
+                  const tr = c.pericias.includes(id), desv = R.periciaDesv(c, id);
+                  return (
+                    <button key={id} type="button" className={`pericia ${tr ? "treinada" : ""}`} onClick={() => s.abrirModal(`per:${id}`)}>
+                      <span className="ponto-tr" aria-label={tr ? "treinada" : "não treinada"} />
+                      <span className="at">{R.nomeAttr(a).slice(0, 3)}</span>
+                      <span className="n">{n}</span>
+                      {desv ? <span className="desv" title="Desvantagem agora (toque para ver o motivo)">D</span> : <span className="vazia" />}
+                      <span className="b">{sn(R.periciaBonus(c, id))}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="peq mut" style={{ margin: "12px 0 0" }}>Ponto cheio = treinada (soma a proficiência). <span className="desv">D</span> = desvantagem agora.</p>
+            </Painel>
+            <Painel titulo="Sentidos" cor="petroleo" x="passiva">
+              <div className="linhas">
+                <div className="linha-dado"><span className="v">{R.passiva(c, "percepcao")}</span><span className="n">Percepção passiva</span></div>
+                <div className="linha-dado"><span className="v">{R.passiva(c, "investigacao")}</span><span className="n">Investigação passiva</span></div>
+                <div className="linha-dado"><span className="v">{R.passiva(c, "intuicao")}</span><span className="n">Intuição passiva</span></div>
+                {escuro && <div className="linha-dado"><span className="v"><Ico n="eye" /></span><span className="n">{escuro}</span><Ix k="visao" /></div>}
+              </div>
+            </Painel>
+            <Painel titulo="Anotações" cor="oliva">
+              <textarea key={c.notas ?? ""} defaultValue={c.notas ?? ""} onBlur={(e) => A.notas(e.target.value)} placeholder="Nomes de NPCs, pistas, dívidas, o que o Mestre prometeu…" aria-label="Anotações" />
+              <p className="peq mut" style={{ margin: "6px 0 0" }}>Salva quando você sai do campo.</p>
+            </Painel>
         </div>
-        {c.condicoes.length ? (
-          <div style={{ marginTop: 8 }}>{c.condicoes.map((n) => <div key={n}><b>{n}:</b> {D.condicoes.find((x) => x[0] === n)?.[1]}</div>)}</div>
-        ) : (
-          <div className="peq mut" style={{ marginTop: 6 }}>Marque uma condição quando o Mestre disser que você está sob esse efeito. O app aplica as regras dela (desvantagens, deslocamento 0, não poder agir).</div>
-        )}
-        <div className="linha" style={{ marginTop: 8 }}>
-          Exaustão <Ix k="exaustao" />: <button type="button" className="btn peq" onClick={() => A.exaustao(-1)} disabled={!c.exaustao}>−</button>
-          <b>{c.exaustao}</b>
-          <button type="button" className="btn peq" onClick={() => A.exaustao(1)} disabled={c.exaustao >= 6}>+</button>
+        <div>
+            <Painel titulo="Condições" cor="lacre" x="condicoes">
+              <div className="condicoes">
+                {D.condicoes.map(([n]) => (
+                  <button key={n} type="button" className="btn sm" aria-pressed={c.condicoes.includes(n)} onClick={() => A.cond(n)}>{n}</button>
+                ))}
+              </div>
+              {c.condicoes.length ? (
+                <div className="cond-ativas">{c.condicoes.map((n) => <div key={n} className="peq"><b>{n}:</b> {D.condicoes.find((x) => x[0] === n)?.[1]} <Ix k={`cond:${n}`} /></div>)}</div>
+              ) : (
+                <p className="peq mut" style={{ margin: "10px 0 0" }}>Marque quando o Mestre disser que você está sob o efeito. O app aplica as regras (desvantagens, deslocamento 0, não poder agir).</p>
+              )}
+              <div className="linha-dado" style={{ marginTop: 8 }}>
+                <span className="n">Exaustão <Ix k="exaustao" /></span>
+                <span className="contador">
+                  <button type="button" className="btn sm" onClick={() => A.exaustao(-1)} disabled={!c.exaustao} aria-label="Menos exaustão">−</button>
+                  <b>{c.exaustao}</b>
+                  <button type="button" className="btn sm" onClick={() => A.exaustao(1)} disabled={c.exaustao >= 6} aria-label="Mais exaustão">+</button>
+                </span>
+              </div>
+            </Painel>
+            <Painel titulo="Personagem" cor="mostarda">
+              <div className="linhas">
+                <label className="linha-dado"><span className="n">Nome</span><input key={c.nome} type="text" defaultValue={c.nome} onBlur={(e) => A.nome(e.target.value)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} aria-label="Nome do personagem" /></label>
+                <label className="linha-dado"><span className="n">Experiência <Ix k="xp" /></span><input key={c.xp} type="number" min={0} defaultValue={c.xp} onBlur={(e) => A.xp(e.target.value)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} aria-label="Pontos de experiência" /></label>
+              </div>
+              <p className="peq mut" style={{ margin: "6px 0 12px" }}>{prox ? `Próximo nível com ${prox.toLocaleString("pt-BR")} XP.` : "Nível máximo."}</p>
+              <button type="button" className="btn c-musgo" onClick={() => A.abrirNivel(true)}><Ico n="trophy" /> Subir de nível</button>
+            </Painel>
+            <Painel titulo="Proficiências e idiomas" cor="oliva" x="profs">
+              <dl className="lista-def">
+                <div><dt>Armaduras</dt><dd>{pf.armaduras.join(", ")}</dd></div>
+                <div><dt>Armas</dt><dd>{pf.armas.join(", ")}</dd></div>
+                <div><dt>Ferramentas</dt><dd>{pf.ferramentas.length ? pf.ferramentas.join(", ") : "Nenhuma"}</dd></div>
+                <div><dt>Idiomas <Ix k="idiomas" /></dt><dd>{pf.idiomas.join(", ")}</dd></div>
+              </dl>
+            </Painel>
+            <Painel titulo="Defesas" cor="musgo" x="defesas">
+              {def.length ? <ul className="lista-simples">{def.map((d) => <li key={d}>{d}</li>)}</ul> : <p className="peq mut">Nenhuma resistência especial ainda.</p>}
+            </Painel>
         </div>
       </div>
 
-      <h2>Personagem</h2>
-      <div className="card">
-        <div className="linha">
-          XP <Ix k="xp" />: <input key={c.xp} type="number" min={0} defaultValue={c.xp} onBlur={(e) => A.xp(e.target.value)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} aria-label="Pontos de experiência" />
-          <span className="mut peq">{prox ? `Próximo nível: ${prox} XP` : "Nível máximo"}</span>
-        </div>
-        <div className="linha" style={{ marginTop: 8 }}>
-          Nome: <input key={c.nome} type="text" defaultValue={c.nome} onBlur={(e) => A.nome(e.target.value)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} aria-label="Nome do personagem" />
-        </div>
-        <button type="button" className="btn c-musgo" style={{ marginTop: 12 }} onClick={() => A.abrirNivel(true)}><Ico n="trophy" /> Subir de nível</button>
-      </div>
       <Caracteristicas />
-      </div>
-      </div>
     </>
   );
 }

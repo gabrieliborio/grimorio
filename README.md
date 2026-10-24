@@ -16,7 +16,8 @@ npm run build
 | Pasta | O que tem |
 |---|---|
 | `src/lib/rpg/` | Regras do paladino em TypeScript (`dados`, `magias`, `regras`) + teste |
-| `src/components/grimorio/` | Telas em React: **Jogar** (turno, ordem de iniciativa, ataques, o que usar agora, descanso), **Ficha** (perícias, condições, características), **Preparar** (magias, equipamento, contadores), **Ajuda**; subir de nível em janela; placa do herói no desktop |
+| `src/components/grimorio/` | Telas em React. O app é um livro: as páginas **Jogar** (turno, ordem de iniciativa, ataques, o que usar agora, descanso), **Ficha** (perícias, sentidos, proficiências e idiomas, defesas, condições, anotações, características), **Preparar** (magias, equipamento, contadores) e **Ajuda** abrem pelos marcadores; subir de nível em janela; placa do herói no desktop. Só tema claro |
+| `src/lib/rpg/fontes.ts` | Página do Livro do Jogador de cada magia, habilidade, talento, raça, antecedente, condição e regra (aparece no ⓘ) |
 | `src/app/` | Rotas: `/` (app) e `/api/personagem` (+ `/versoes`) · `src/lib/supabase/admin.ts` é o único acesso ao banco |
 | `supabase/migrations/` | SQL das tabelas `rpg_personagens` e `rpg_versoes` ([guia](supabase/LEIA-ME.md)) |
 | `design-system/` | Tokens, componentes e ícones do tema Grimório (importados pelo CSS do app) |
