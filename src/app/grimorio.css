@@ -704,7 +704,8 @@ details.vem>summary{font-size:17px}
 .usar-pilha{display:grid;gap:var(--s-4);align-content:start}
 /* Atacar: armas à esquerda; "quando acertar" e a rolagem à direita (a leitura segue o golpe); estreito, empilha */
 .atacar-corpo{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-4)}
-.atacar-lado{display:grid;gap:var(--s-2);align-content:start;min-width:0}
+.atacar-lado{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-2);align-content:start;min-width:0}
+.usar-acerto>h3{flex-wrap:wrap;row-gap:2px}
 @container (min-width:560px) and (max-width:759px){.armas-grade{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
 /* largo: armas | (quando acertar + rolagem); as duas colunas ficam com altura parecida e começam na mesma linha */
 @container (min-width:760px){.atacar-corpo{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:var(--s-6)}.atacar-lado{margin-top:var(--s-4)}.atacar-lado .rolar{margin-top:0;padding-top:var(--s-3)}}
