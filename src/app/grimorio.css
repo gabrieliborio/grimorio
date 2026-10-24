@@ -142,11 +142,21 @@ button.stat:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .marcar{display:inline-flex;align-items:center;gap:var(--s-2);min-height:38px;padding:0 12px;border:var(--bw) solid var(--line);border-radius:var(--rb);
   background:var(--card);font:600 15px/1.2 var(--body);cursor:pointer;color:var(--tx)}
 .marcar:has(input:checked){border-color:var(--petroleo);background:color-mix(in srgb,var(--petroleo) 12%,var(--card))}
-.marcar select{min-height:30px;padding:2px 8px;font-size:15px}
+/* seletor dentro de um rótulo: sem segunda caixa; o rótulo é a caixa */
+.marcar:has(select){padding:0 4px 0 14px;gap:var(--s-1)}
+.marcar select{min-height:36px;border:0;background-color:transparent;box-shadow:none;padding-left:4px;font-weight:800;color:var(--info-tx)}
+.marcar:has(select:focus-visible){border-color:var(--info);box-shadow:0 0 0 3px color-mix(in srgb,var(--info) 28%,transparent)}
+.marcar select:focus,.marcar select:focus-visible{box-shadow:none}
 .marcar .ix{margin:-10px -10px -10px -4px}
 
 /* campos */
 input[type=number],input[type=text],select,textarea{font:500 17px/1.3 var(--body);color:var(--tx);background:var(--card);border:var(--bw) solid var(--line);border-radius:var(--rb);padding:8px 12px;min-height:42px;max-width:100%;transition:border-color var(--t),box-shadow var(--t)}
+/* seta própria (só tokens): dois triângulos formam o chevron */
+select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:36px;
+  background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);
+  background-position:calc(100% - 19px) 50%,calc(100% - 13px) 50%;background-size:6px 6px,6px 6px;background-repeat:no-repeat}
+select:hover{border-color:var(--aro)}
+select:disabled{cursor:not-allowed;opacity:.6}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--info);box-shadow:0 0 0 3px color-mix(in srgb,var(--info) 28%,transparent)}
 input[type=number]{width:92px}
 textarea{width:100%;min-height:140px;resize:vertical;line-height:1.5}
