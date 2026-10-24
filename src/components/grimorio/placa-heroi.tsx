@@ -21,7 +21,6 @@ export function PlacaHeroi() {
   const max = R.maxPV(c), pct = Math.max(0, Math.min(100, Math.round((c.pvAtual / max) * 100)));
   const raca = R.raca(c), ant = R.ant(c), jur = c.juramento ? D.juramentos[c.juramento]!.nome.replace("Juramento ", "") : null;
   const ca = R.ca(c), pend = c.juramento ? PENDAO[c.juramento] : null;
-  const xpAntes = D.xp[c.nivel - 1] ?? 0, xpProx = D.xp[c.nivel], xpPct = xpProx ? Math.max(0, Math.min(100, Math.round(((c.xp - xpAntes) / (xpProx - xpAntes)) * 100))) : 100;
   return (
     <aside className="placa placa-heroi" aria-label="Resumo do personagem">
       <header className="ph-cab">
@@ -45,9 +44,9 @@ export function PlacaHeroi() {
         </button>
         <PvControle />
       </section>
-      <section className="ph-xp" aria-label="Experiência">
-        <button type="button" className="barra c-mostarda" style={{ ["--p" as string]: `${xpPct}%` }} onClick={() => s.abrirModal("xp")}>
-          <i /><b>{xpProx ? `XP ${c.xp.toLocaleString("pt-BR")} de ${xpProx.toLocaleString("pt-BR")}` : `XP ${c.xp.toLocaleString("pt-BR")} (nível máximo)`}</b>
+      <section className="ph-linha-insp">
+        <button type="button" className="ph-insp" aria-pressed={!!c.inspiracao} onClick={A.inspiracao} title={c.inspiracao ? "Gastar a Inspiração" : "O Mestre deu Inspiração"}>
+          <Ico n="star" /> Inspiração <span className="dica">{c.inspiracao ? "tenho (tocar gasta)" : "não tenho"}</span>
         </button>
       </section>
 
@@ -69,11 +68,6 @@ export function PlacaHeroi() {
         ))}
       </section>
 
-      <section>
-        <button type="button" className="ph-insp" aria-pressed={!!c.inspiracao} onClick={A.inspiracao} title={c.inspiracao ? "Gastar a Inspiração" : "O Mestre deu Inspiração"}>
-          <Ico n="star" /> Inspiração <span className="dica">{c.inspiracao ? "tenho (tocar gasta)" : "não tenho"}</span>
-        </button>
-      </section>
       <section className="ph-recursos">
         <Recursos />
       </section>
