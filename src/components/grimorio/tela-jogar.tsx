@@ -159,7 +159,7 @@ function PassosAtaque() {
       </li>
       {u.acertou && (
         <li className={dano.ok ? "atual" : "feito"}>
-          {dano.ok ? <><button type="button" className="btn sm c-musgo" onClick={A.dmg}>{u.crit ? "Rolar dano (dados em dobro)" : "Rolar dano"}</button> <Ix k={`dano:${u.id}`} /></> : <>Dano rolado.</>}
+          {dano.ok ? <><button type="button" className="btn sm c-musgo" onClick={A.dmg}>{u.crit ? "Rolar dano (dados em dobro)" : "Rolar dano"}</button> <Ix k={`dano:${u.id}`} />{R.tem(c, "atacante-bestial") && <div className="lembrete peq"><Ico n="star" /> <b>Atacante Bestial:</b> rolando na mesa, role os dados da arma duas vezes e fique com o maior (uma vez por turno). <Ix k="tal:atacante-bestial" /></div>}</> : <>Dano rolado.</>}
         </li>
       )}
       {u.acertou && c.nivel >= 2 && (
@@ -217,19 +217,19 @@ function CardArma({ id }: { id: string }) {
         <div className="botoes">
           {origens.map((o) => <BtnRegra key={o} label={rot[o]} onClick={() => A.atq(id, o)} check={chk(o)} cls={o !== "acao" ? "sm" : id === principal && !passoPendente(c) ? "c-musgo" : ""} />)}
         </div>
-        <details className="mesa-d20">
+        {!passoPendente(c) && origens.some((o) => chk(o).ok) && <details className="mesa-d20">
           <summary>Rolei o d20 na mesa</summary>
           <div className="mesa-grade">
-            {origens.map((o) => (
+            {origens.filter((o) => chk(o).ok).map((o) => (
               <div key={o} className="mesa-linha">
                 <span className="mut">{{ acao: "Ação", reacao: "Reação", bonus: "Bônus" }[o]}</span>
-                <button type="button" className="btn sm" disabled={!chk(o).ok} title={chk(o).msg} onClick={() => A.atqMesa(id, o, "hit")}>Acertei</button>
-                <button type="button" className="btn sm" disabled={!chk(o).ok} title={chk(o).msg} onClick={() => A.atqMesa(id, o, "crit")}>Crítico</button>
-                <button type="button" className="btn sm" disabled={!chk(o).ok} title={chk(o).msg} onClick={() => A.atqMesa(id, o, "miss")}>Errei</button>
+                <button type="button" className="btn sm" onClick={() => A.atqMesa(id, o, "hit")}>Acertei</button>
+                <button type="button" className="btn sm" onClick={() => A.atqMesa(id, o, "crit")}>Crítico</button>
+                <button type="button" className="btn sm" onClick={() => A.atqMesa(id, o, "miss")}>Errei</button>
               </div>
             ))}
           </div>
-        </details>
+        </details>}
         {ativo && <PassosAtaque />}
       </div>
     </div>
@@ -238,7 +238,7 @@ function CardArma({ id }: { id: string }) {
 
 
 // ---------- o que usar agora, por momento do turno ----------
-type Eco = "acao" | "bonus" | "reacao";
+type Eco = "acao" | "bonus" | "reacao" | "acerto";
 interface Opcao {
   id: string;
   n: string;
@@ -310,6 +310,9 @@ function opcoes(s: ReturnType<typeof useStore>): Opcao[] {
     investida: () => (c.turno.disparada ? bonus : { ok: false, msg: "Só depois da Disparada." }), "esp-briga": () => bonus, "esp-besta": () => bonus,
   };
   c.talentos.filter((id) => talB[id]).forEach((id) => { const t = D.talentos.find((x) => x.id === id)!, ck = talB[id]!(); add({ id: "tal-" + id, n: t.nome, cat: "ataque", eco: "bonus", curto: curto(t.desc), x: `tal:${id}`, ok: ck, b: <BtnRegra label="Usar" onClick={() => A.talentoUso(id + ":bonus")} check={ck} cls="sm" /> }); });
+  // ao acertar: não gastam ação, aparecem no passo do ataque
+  if (c.nivel >= 2) add({ id: "smite", n: "Destruição Divina", cat: "ataque", eco: "acerto", custo: <>1 espaço · {livres} livre{livres === 1 ? "" : "s"}</>, curto: "Acertou corpo a corpo: +2d8 radiante com espaço de 1° (+1d8 por nível acima, +1d8 contra morto-vivo ou corruptor; dobra no crítico). O botão aparece depois do Acertou.", x: "smite", ok: livres ? { ok: true } : { ok: false, msg: "Sem espaços de magia: voltam no descanso longo." }, rec: true });
+  if (R.tem(c, "atacante-bestial")) add({ id: "bestial", n: "Atacante Bestial", cat: "ataque", eco: "acerto", custo: <>1×/turno</>, curto: "Ao rolar o dano da arma, role os dados dela duas vezes e fique com o maior. Só os dados da arma: a Destruição Divina não entra.", x: "tal:atacante-bestial", ok: { ok: true } });
   // reações
   add({ id: "oportunidade", n: "Ataque de oportunidade", cat: "ataque", eco: "reacao", curto: 'Inimigo sai do seu alcance: use "Com a reação" no cartão da arma.', x: "acaoc:oportunidade", ok: reacao });
   if (c.estilo === "protecao") { const ck = R.equipados(c, "escudo").length ? reacao : { ok: false, msg: "Precisa estar com escudo." }; add({ id: "protecao", n: "Proteção (estilo)", cat: "defesa", eco: "reacao", curto: "O ataque contra um aliado a 1,5 m tem desvantagem.", x: "estilo:protecao", ok: ck, b: <BtnRegra label="Usar" onClick={() => A.reacaoUso()} check={ck} cls="sm" /> }); }
@@ -347,7 +350,7 @@ function UsarAgora() {
   const todas = opcoes(s), vis = todas.filter((o) => filtro === "todas" || o.cat === filtro);
   const conta = (k: Cat) => todas.filter((o) => o.cat === k).length;
   const passivas = R.caracteristicas(c).filter((f) => f.tipo === "passiva").map((f) => (f.id === "estilo" && c.estilo ? D.estilos[c.estilo]!.nome : f.nome));
-  const COLS: [Eco, string, string][] = [["acao", "Com a ação", "sword"], ["bonus", "Com a ação bônus", "spark"], ["reacao", "Com a reação", "loop"]];
+  const COLS: [Exclude<Eco, "acerto">, string, string][] = [["acao", "Com a ação", "sword"], ["bonus", "Com a ação bônus", "spark"], ["reacao", "Com a reação", "loop"]];
   return (
     <Painel titulo="O que usar agora" cor="musgo" cls="usar">
       <div className="filtros" role="group" aria-label="Mostrar só uma finalidade">
@@ -381,6 +384,12 @@ function UsarAgora() {
           );
         })}
       </div>
+      {vis.some((o) => o.eco === "acerto") && (
+        <div className="usar-acerto">
+          <h3><span className="hex sm c-lacre"><Ico n="flame" /></span> Quando acertar <span className="peq mut">não gasta ação</span></h3>
+          {vis.filter((o) => o.eco === "acerto").map((o) => <LinhaOpcao key={o.id} o={o} />)}
+        </div>
+      )}
       {passivas.length > 0 && <p className="sempre peq"><Ico n="shield" /> <b>Sempre ativo:</b> {passivas.join(", ")}. O app já soma nos números; detalhes na Ficha.</p>}
     </Painel>
   );
