@@ -513,26 +513,28 @@ details.vem>summary{font-size:17px}
 .ph-xp .barra{height:22px}
 .ph-xp .barra>b{line-height:20px;font-size:13px}
 .ph-pv .barra:hover,.ph-xp .barra:hover{filter:brightness(1.08)}
-/* controle de PV: campo grande, atalhos, botões lado a lado, prévia do resultado */
-.pv-controle{display:grid;gap:var(--s-2);margin-top:var(--s-3);color:var(--on-placa);--tx:var(--on-placa);--mut:color-mix(in srgb,var(--on-placa) 68%,transparent)}
-.pv-campo{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--s-3)}
-.pv-rot{font:700 15px/1 var(--body);color:var(--mut)}
-.pv-campo input{width:100%;min-height:50px;text-align:center;font:400 28px/1 var(--display);padding:4px 8px;background:var(--couro);color:var(--on-placa);border-color:color-mix(in srgb,var(--aro) 55%,transparent)}
-.pv-campo input::placeholder{color:color-mix(in srgb,var(--on-placa) 30%,transparent)}
-.pv-atalhos{display:flex;gap:6px}
-.pv-atalho{flex:1;text-align:center;min-height:34px;border-radius:var(--pill);border:1px solid color-mix(in srgb,var(--aro) 45%,transparent);background:color-mix(in srgb,white 6%,transparent);color:var(--on-placa);font:800 15px/1 var(--body);cursor:pointer}
-.pv-atalho:hover{border-color:var(--aro);background:color-mix(in srgb,white 12%,transparent)}
-.pv-atalho.limpar{flex:none;width:40px;display:grid;place-items:center}
-.pv-atalho .ic{width:15px;height:15px}
-.pv-botoes{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)}
-.pv-botoes .btn{width:100%;min-height:46px;margin-bottom:var(--press);font-size:17px}
-.pv-previa{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px var(--s-3);min-height:22px;margin:0;font-size:14px;line-height:1.4;color:var(--mut)}
-.pv-previa b{font:400 17px/1 var(--display);color:var(--on-placa)}
+/* controle de PV: [Dano] [valor] [Cura] numa linha; atalhos e PV temp. numa linha menor; prévia só com valor */
+.pv-controle{display:grid;gap:6px;margin-top:var(--s-2);color:var(--on-placa);--tx:var(--on-placa);--mut:color-mix(in srgb,var(--on-placa) 68%,transparent)}
+.pv-botoes{display:grid;grid-template-columns:1fr 64px 1fr;gap:6px;align-items:center}
+.pv-botoes .btn{width:100%;min-height:38px;padding:0 6px;margin-bottom:var(--press);font-size:15px}
+.pv-botoes .btn .ic{width:16px;height:16px}
+.pv-botoes input{width:100%;min-height:38px;margin-bottom:var(--press);padding:2px 4px;text-align:center;font:400 20px/1 var(--display);background:var(--couro);color:var(--on-placa);border-color:color-mix(in srgb,var(--aro) 55%,transparent)}
+.pv-botoes input::placeholder{font:600 14px/1 var(--body);color:color-mix(in srgb,var(--on-placa) 35%,transparent)}
+/* apagado na própria cor (o padrão do sistema é bege claro, que brilha demais no couro) */
+.pv-controle .btn.c-lacre:disabled{--c:var(--lacre);--c-sh:var(--lacre-sh);--c-on:var(--on-lacre)}
+.pv-controle .btn.c-musgo:disabled{--c:var(--musgo);--c-sh:var(--musgo-sh);--c-on:var(--on-musgo)}
+.pv-controle .btn:disabled{opacity:.4;transform:none;box-shadow:0 var(--press) 0 var(--c-sh);background:linear-gradient(color-mix(in srgb,white 14%,var(--c)),var(--c) 60%)}
+.pv-extra{display:flex;align-items:center;gap:4px}
+.pv-atalho{min-height:28px;padding:0 10px;border-radius:var(--pill);border:1px solid color-mix(in srgb,var(--aro) 40%,transparent);background:color-mix(in srgb,white 5%,transparent);color:var(--on-placa);font:800 13px/1 var(--body);cursor:pointer;text-align:center;display:inline-flex;align-items:center;gap:4px}
+.pv-atalho:hover:not(:disabled){border-color:var(--aro);background:color-mix(in srgb,white 12%,transparent)}
+.pv-atalho:disabled{opacity:.4;cursor:not-allowed}
+.pv-atalho .ic{width:13px;height:13px}
+.pv-atalho.temp{margin-left:auto}
+.pv-extra .ix{margin:-10px -10px -10px -4px}
+.pv-previa{display:flex;justify-content:space-between;gap:var(--s-3);margin:0;font-size:13px;line-height:1.3}
+.pv-previa b{font:400 15px/1 var(--display);color:var(--on-placa)}
 .pv-previa .mal{color:var(--lacre-tx)}
 .pv-previa .bem{color:var(--musgo-tx)}
-.pv-temp{display:flex;align-items:center;gap:var(--s-2)}
-.pv-temp .btn{margin-bottom:var(--press)}
-.pv-temp .ix{margin-left:auto}
 .ph-numeros{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .ph-numeros button{display:grid;justify-items:center;gap:1px;padding:7px 2px;border-radius:var(--r2);background:var(--couro);border:1px solid var(--line)}
 .ph-numeros button:hover{border-color:var(--aro)}
