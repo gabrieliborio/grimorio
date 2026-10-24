@@ -23,6 +23,13 @@ try {
   await noCard("5. Perícias", "Medicina"); await noCard("5. Perícias", "Persuasão");
   await b.digitar("select[aria-label='Primeira arma']", "Machado de Batalha");
   await b.clicarTexto("Criar meu paladino"); await b.esperar(1500);
+  // clique de verdade (não .click()) na aba "Ficha": no computador 8 px acima dela (área de toque que passa da aba visível); no celular a faixa fixa do herói cobre essa folga
+  await aba("Jogar"); await b.js("window.scrollTo(0,0)"); await b.esperar(300);
+  const ponto = await b.js(`(()=>{const r=[...document.querySelectorAll('.aba-livro')].find(e=>e.textContent.includes('Ficha')).getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+(window.innerWidth>=1200?-8:4)}})()`);
+  for (const type of ["mouseMoved", "mousePressed", "mouseReleased"]) await b.cmd("Input.dispatchMouseEvent", { type, x: ponto.x, y: ponto.y, button: "left", clickCount: 1 });
+  await b.esperar(500);
+  ok(await b.js(`document.querySelector('.aba-livro[aria-selected=true]').textContent.includes('Ficha')`), "clique de verdade perto da aba troca de página");
+  await aba("Jogar");
   ok((await topo()) === "Theryn", "personagem criado");
   let t = await banco(); ok(t.rpg_personagens.length === 1 && t.rpg_personagens[0].dados.atr.car === 15, "gravado no banco (CAR 15 = 13+2)");
   ok(t.rpg_personagens[0].dados.pericias.sort().join() === "atletismo,intimidacao,intuicao,medicina,percepcao,persuasao", "6 perícias da ficha");

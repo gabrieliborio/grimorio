@@ -52,14 +52,18 @@ b,strong{font-weight:800}
 /* abas de página: divisórias de papel.
    As inativas são folhas de trás: descem pela faixa de couro e entram atrás da página (z-index negativo dentro da capa).
    A ativa é a própria folha: mesma cor, sobe da página sem emenda e abre em curva (filetes) nos dois lados. */
-.abas-livro{position:absolute;bottom:100%;left:10px;right:10px;display:flex;gap:4px;align-items:flex-end}
-.aba-livro{position:relative;z-index:-1;flex:1 1 0;max-width:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;padding:7px 4px 20px;margin:0 0 calc(var(--borda) * -1 - 8px);cursor:pointer;
+/* o contêiner não captura o toque: as abas ficam atrás da página (z-index negativo) e ele estaria por cima delas */
+.abas-livro{pointer-events:none;position:absolute;bottom:100%;left:8px;right:10px;display:flex;gap:4px;align-items:flex-end}
+.aba-livro{pointer-events:auto;position:relative;z-index:-1;flex:1 1 0;max-width:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;padding:10px 4px 20px;margin:0 0 calc(var(--borda) * -1 - 8px);cursor:pointer;
   color:var(--perg-mut);font:800 13px/1.1 var(--body);
   background:linear-gradient(var(--perg),var(--perg-2));border:1px solid var(--perg-line);border-bottom:0;border-radius:9px 9px 0 0;
   box-shadow:inset 0 3px 0 var(--c);
-  transition:transform var(--t) var(--ease),color var(--t)}
+  transition:background var(--t),box-shadow var(--t),color var(--t)}
 .aba-livro .ic{width:17px;height:17px;color:var(--c-tx)}
-.aba-livro:hover{transform:translateY(-3px);color:var(--perg-ink)}
+/* sem pulo: no mouse a aba só clareia e engrossa o friso colorido */
+.aba-livro:not([aria-selected=true]):hover{color:var(--perg-ink);background:linear-gradient(var(--card),var(--perg));box-shadow:inset 0 5px 0 var(--c)}
+/* área de toque maior que a aba visível: sobe 12 px e passa 3 px para os lados (o toque não depende de acertar o papel) */
+.aba-livro:not([aria-selected=true])::before{content:"";position:absolute;inset:-12px -3px 0}
 .aba-livro:focus-visible{outline:3px solid var(--info);outline-offset:-3px}
 .aba-livro[aria-selected=true]{z-index:1;transform:none;margin-bottom:calc(var(--borda) * -1 - 1px);padding-bottom:14px;min-height:54px;color:var(--perg-ink);background:var(--card);
   box-shadow:inset 0 4px 0 var(--c)}
@@ -603,10 +607,10 @@ details.vem>summary{font-size:17px}
 @media(min-width:1200px){
   .barra-heroi{display:none}
   .capa{--borda:16px;max-width:none;width:100%;margin:74px 0 var(--s-6)}
-  .abas-livro{left:28px;right:auto;gap:6px}
-  .aba-livro{flex:none;width:auto;max-width:none;flex-direction:row;gap:8px;min-height:46px;padding:0 20px 14px;font-size:16px}
+  .abas-livro{left:8px;right:auto;gap:6px}
+  .aba-livro{flex:none;width:auto;max-width:none;flex-direction:row;gap:8px;min-height:54px;padding:0 22px 14px;font-size:16px}
   .aba-livro .ic{width:19px;height:19px}
-  .aba-livro[aria-selected=true]{padding-bottom:14px;min-height:60px}
+  .aba-livro[aria-selected=true]{padding-bottom:14px;min-height:62px}
   .pagina{padding:var(--s-4) var(--s-6) 160px}
   .mesa-app{display:grid;grid-template-columns:340px minmax(0,1fr);gap:var(--s-6);max-width:1600px;margin:0 auto;padding:0 var(--s-6);align-items:start}
   .mesa-app>main{max-width:none;margin:0;padding:0 0 160px;min-width:0}
