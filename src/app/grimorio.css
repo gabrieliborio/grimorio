@@ -350,7 +350,12 @@ li.vez .ordem-lado{color:var(--petroleo-tx);font-weight:800}
 .mesa-linha>.mut{width:4.2em;font-weight:700}
 .mesa-grade .btn{margin-bottom:var(--press)}
 .passos{list-style:none;margin:var(--s-3) 0 0;padding:0;counter-reset:passo;display:grid;gap:6px}
-.passos li{counter-increment:passo;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-left:34px;position:relative;min-height:38px}
+.passos li{counter-increment:passo;display:grid;gap:6px;align-content:start;padding-left:34px;position:relative;min-height:38px}
+.passos li>.passo-txt{display:flex;align-items:center;gap:4px;min-height:24px;font-weight:600}
+.passos .passo-botoes{display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center}
+.passos .passo-botoes>.btn{flex:1 1 120px}
+.passos .passo-espacos{display:inline-flex;gap:6px}
+.passos li.feito>.passo-txt{font-weight:400}
 .passos li::before{content:counter(passo);position:absolute;left:0;top:8px;width:24px;height:22px;display:grid;place-items:center;font:800 13px/1 var(--body);
   background:var(--perg-line);color:var(--perg-ink);clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}
 .passos li.atual::before{background:var(--petroleo);color:var(--on-petroleo)}

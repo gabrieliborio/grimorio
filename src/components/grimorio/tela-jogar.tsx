@@ -154,23 +154,25 @@ function PassosAtaque() {
     <ol className="passos">
       <li className={u.acertou === null ? "atual" : "feito"}>
         {u.acertou === null ? (
-          <>Alcançou a CA do alvo? <Ix k="ca" /> <button type="button" className="btn sm c-musgo" onClick={() => A.resultado(true)}>Acertou</button> <button type="button" className="btn sm" onClick={() => A.resultado(false)}>Errou</button></>
+          <><span className="passo-txt">Alcançou a CA do alvo? <Ix k="ca" /></span><div className="passo-botoes"><button type="button" className="btn sm c-musgo" onClick={() => A.resultado(true)}>Acertou</button><button type="button" className="btn sm" onClick={() => A.resultado(false)}>Errou</button></div></>
         ) : u.acertou ? <>Acertou{u.crit ? " com crítico" : ""}.</> : <>Errou.</>}
       </li>
       {u.acertou && (
         <li className={dano.ok ? "atual" : "feito"}>
-          {dano.ok ? <><button type="button" className="btn sm c-musgo" onClick={A.dmg}>{u.crit ? "Rolar dano (dados em dobro)" : "Rolar dano"}</button> <Ix k={`dano:${u.id}`} />{R.tem(c, "atacante-bestial") && <div className="lembrete peq"><Ico n="star" /> <b>Atacante Bestial:</b> rolando na mesa, role os dados da arma duas vezes e fique com o maior (uma vez por turno). <Ix k="tal:atacante-bestial" /></div>}</> : <>Dano rolado.</>}
+          {dano.ok ? <><span className="passo-txt">Dano da arma <Ix k={`dano:${u.id}`} /></span><div className="passo-botoes"><button type="button" className="btn sm c-musgo" onClick={A.dmg}>{u.crit ? "Rolar dano (dados em dobro)" : "Rolar dano"}</button></div>{R.tem(c, "atacante-bestial") && <div className="lembrete peq"><Ico n="star" /> <b>Atacante Bestial:</b> rolando na mesa, role os dados da arma duas vezes e fique com o maior (uma vez por turno). <Ix k="tal:atacante-bestial" /></div>}</> : <>Dano rolado.</>}
         </li>
       )}
       {u.acertou && c.nivel >= 2 && (
         <li className={ps.ok ? "atual" : "feito"}>
           {ps.ok ? (
             <>
-              Destruição Divina? <Ix k="smite" />{" "}
-              {max.length > 1 && max.map((_, i) => (
-                <button key={i} type="button" className="btn sm" aria-pressed={slot === i + 1} disabled={!livres[i]} onClick={() => s.atualizarUi({ smiteSlot: i + 1 })}>{i + 1}°</button>
-              ))}
-              <button type="button" className="btn sm c-ametista" onClick={A.smite}><Ico n="flame" /> Usar ({n}d8 radiante, 1 espaço)</button>
+              <span className="passo-txt">Destruição Divina? <Ix k="smite" /></span>
+              <div className="passo-botoes">
+                {max.length > 1 && <span className="passo-espacos" role="group" aria-label="Círculo do espaço">{max.map((_, i) => (
+                  <button key={i} type="button" className="btn sm" aria-pressed={slot === i + 1} disabled={!livres[i]} onClick={() => s.atualizarUi({ smiteSlot: i + 1 })}>{i + 1}°</button>
+                ))}</span>}
+                <button type="button" className="btn sm c-ametista" onClick={A.smite}><Ico n="flame" /> Usar ({n}d8 radiante, 1 espaço)</button>
+              </div>
             </>
           ) : <span className="mut">{ps.msg}</span>}
         </li>
