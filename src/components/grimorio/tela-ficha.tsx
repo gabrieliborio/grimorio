@@ -3,9 +3,10 @@
 import type { ReactNode } from "react";
 import { D, R } from "@/lib/rpg";
 import { acoes } from "./acoes";
-import { BtnRegra, Chip, Ix, Stat } from "./bits";
+import { BtnRegra, Ix, Stat } from "./bits";
 import { Ico } from "./icons";
 import { useStore } from "./store";
+import { Caracteristicas } from "./tela-preparar";
 
 const sn = R.sinal;
 
@@ -13,7 +14,7 @@ function dica(c: NonNullable<ReturnType<typeof useStore>["C"]>): [string, ReactN
   const max = R.maxPV(c);
   if (R.morto(c)) return ["aviso", <><Ico n="skull" /> Seu personagem morreu. Converse com o Mestre: Revivificar (até 1 minuto) ou Reviver os Mortos (até 10 dias) podem trazê-lo de volta.</>];
   if (c.pvAtual === 0) return ["aviso", <>Você está a 0 PV: inconsciente. No início de cada turno seu, faça um teste contra a morte. <Ix k="morte" /></>];
-  if (c.xp >= (D.xp[c.nivel] ?? Infinity) && c.nivel < 20) return ["dest", <><Ico n="trophy" /> Você tem XP para subir de nível! Abra a aba <b>Subir de nível</b>.</>];
+  if (c.xp >= (D.xp[c.nivel] ?? Infinity) && c.nivel < 20) return ["dest", <><Ico n="trophy" /> Você tem XP para subir de nível! Toque no hexágono do nível ou em <b>Subir de nível</b>, logo abaixo.</>];
   if (c.pvAtual < max / 2) return ["aviso", <>PV abaixo da metade. Use <b>Cura pelas Mãos</b> em si mesmo (ação) ou beba uma poção.</>];
   if (c.nivel < 2) return ["info", <>No nível 1 você ainda não tem magias nem Destruição Divina. Ataque com sua arma e use Cura pelas Mãos para levantar aliados.</>];
   const d: ReactNode[] = [
@@ -44,44 +45,14 @@ export function CardMorte() {
 }
 
 export function TelaFicha() {
-  const s = useStore(), A = acoes(s), c = s.C!, ui = s.ui;
-  const max = R.maxPV(c), pct = Math.max(0, Math.min(100, Math.round((c.pvAtual / max) * 100)));
+  const s = useStore(), A = acoes(s), c = s.C!;
   const [dc, dt] = dica(c);
   const ca = R.ca(c), aura = R.aura(c), prox = D.xp[c.nivel];
-  const raca = R.raca(c), ant = R.ant(c);
   return (
     <>
       <div className={`card ${dc}`}>{dt}</div>
       <div className="colunas">
       <div>
-      <div className="card so-movel">
-        <div className="linha" style={{ justifyContent: "space-between" }}>
-          <div>
-            <span className="pv">{c.pvAtual}</span>
-            <span className="mut"> / {max} PV</span> <Ix k="pv" /> {c.pvTemp ? <><Chip c="ok">+{c.pvTemp} temporários</Chip><Ix k="temp" /></> : null}
-          </div>
-          <div className="peq mut">Dados de Vida: {c.nivel - c.dvGastos}/{c.nivel} d10 <Ix k="dv" /></div>
-        </div>
-        <div className={`barra ${pct < 35 ? "baixo" : ""}`}><i style={{ width: `${pct}%` }} /></div>
-        <div className="linha">
-          <input type="number" min={0} placeholder="valor" inputMode="numeric" value={ui.pvN} onChange={(e) => s.atualizarUi({ pvN: e.target.value })} aria-label="Valor de dano, cura ou PV temporários" />
-          <button type="button" className="btn mal" onClick={A.dano}>Recebi dano</button>
-          <button type="button" className="btn" onClick={A.cura} disabled={R.morto(c)}>Fui curado</button>
-          <button type="button" className="btn peq" onClick={A.temp}>PV temp.</button>
-        </div>
-      </div>
-      {c.concentracao && (
-        <div className="card magia">
-          <div className="linha" style={{ justifyContent: "space-between" }}>
-            <span><Ico n="eye" /> Concentrado em <b>{c.concentracao}</b> <Ix k="conc" />{c.concFim ? <span className="peq mut"> (até a rodada {c.concFim})</span> : null}</span>
-            <span className="linha">
-              {ui.cdConc ? <button type="button" className="btn p peq" onClick={A.trConc}>Rolar teste de Con (CD {ui.cdConc})</button> : null}
-              <button type="button" className="btn peq" onClick={A.pararConc}>Parar</button>
-            </span>
-          </div>
-        </div>
-      )}
-      {c.pvAtual === 0 && !R.morto(c) && <CardMorte />}
       <div className="so-movel">
       <h2>Números de combate</h2>
       <div className="grade">
@@ -94,7 +65,6 @@ export function TelaFicha() {
         {aura && <Stat k="aura" v={sn(aura.bonus)} rot={`Aura (${aura.alcance} m)`} s="em todos os TR" />}
       </div>
       </div>
-      {ca.avisos.length > 0 && <div className="card info peq">{ca.avisos.map((a, i) => <div key={i}>{a}</div>)}</div>}
 
       <div className="so-movel">
       <h2>Atributos e resistências</h2>
@@ -160,10 +130,9 @@ export function TelaFicha() {
         <div className="linha" style={{ marginTop: 8 }}>
           Nome: <input key={c.nome} type="text" defaultValue={c.nome} onBlur={(e) => A.nome(e.target.value)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} aria-label="Nome do personagem" />
         </div>
-        <p className="peq mut">
-          {raca.nome} · {ant.nome} · {c.juramento ? D.juramentos[c.juramento]!.nome : "sem juramento ainda (nível 3)"} · estilo: {c.estilo ? <>{D.estilos[c.estilo]!.nome} <Ix k={`estilo:${c.estilo}`} /></> : "—"}
-        </p>
+        <button type="button" className="btn c-musgo" style={{ marginTop: 12 }} onClick={() => A.abrirNivel(true)}><Ico n="trophy" /> Subir de nível</button>
       </div>
+      <Caracteristicas />
       </div>
       </div>
     </>

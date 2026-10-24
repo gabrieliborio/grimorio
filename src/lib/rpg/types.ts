@@ -56,6 +56,28 @@ export interface Turno {
   ultimo: UltimoAtaque | null;
 }
 
+/** Alguém na ordem de iniciativa: você, aliados e monstros. */
+export interface Combatente {
+  id: number;
+  nome: string;
+  ini: number;
+  tipo: "eu" | "aliado" | "inimigo";
+  /** derrotado ou fora da luta: a vez pula essa linha */
+  fora: boolean;
+}
+
+/** Ordem de iniciativa do combate atual. `vez` é o id de quem está agindo. */
+export interface OrdemIniciativa {
+  lista: Combatente[];
+  vez: number;
+  rodada: number;
+  seq: number;
+  /** seu primeiro turno ainda não chegou (o turno já foi preparado ao iniciar o combate) */
+  primeiraVez: boolean;
+  /** alguém já passou a vez (a ordem da rodada 1 deixou de ser montagem) */
+  passou: boolean;
+}
+
 export interface Personagem {
   v: number;
   nome: string;
@@ -93,6 +115,7 @@ export interface Personagem {
   voto: boolean;
   trocaLiberada: boolean;
   idSeq: number;
+  iniciativa?: OrdemIniciativa | null;
 }
 
 /** Conta detalhada devolvida pelas funções "...Partes". */

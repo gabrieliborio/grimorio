@@ -2,7 +2,8 @@ import { createContext, useContext, useSyncExternalStore, type ReactNode } from 
 import type { Personagem } from "@/lib/rpg/types";
 import { migrar } from "@/lib/rpg";
 
-export type Aba = "ficha" | "combate" | "magias" | "habil" | "inv" | "desc" | "nivel" | "ajuda";
+export type Aba = "jogar" | "ficha" | "preparar" | "ajuda";
+export type SubPreparar = "magias" | "equip" | "contadores";
 
 export interface CriaState {
   nome: string;
@@ -57,6 +58,12 @@ export interface Ui {
   pvRapido: boolean;
   /** filtro do arsenal de combate por categoria */
   filtroCat: string;
+  /** seção aberta em Preparar */
+  sub: SubPreparar;
+  /** janela de subir de nível aberta */
+  nivelAberto: boolean;
+  /** painel de recursos (celular) aberto na barra */
+  painelRec: boolean;
 }
 
 export interface ToastItem {
@@ -71,8 +78,8 @@ export const criaDef = (): CriaState => ({
 });
 
 export const uiInicial = (): Ui => ({
-  aba: "ficha", prep: false, lv: {}, smiteSlot: 0, mau: false, mag: false, alvo: { marcado: false, voto: false }, dificil: false,
-  cast: null, cdConc: 0, ultDano: 0, cria: null, filtro: "todas", pos: null, manual: 0, nuvem: "", versoes: null, pvN: "", rolEx: "1d20", curaPts: "", pvRapido: false, filtroCat: "todas",
+  aba: "jogar", prep: false, lv: {}, smiteSlot: 0, mau: false, mag: false, alvo: { marcado: false, voto: false }, dificil: false,
+  cast: null, cdConc: 0, ultDano: 0, cria: null, filtro: "todas", pos: null, manual: 0, nuvem: "", versoes: null, pvN: "", rolEx: "1d20", curaPts: "", pvRapido: false, filtroCat: "todas", sub: "magias", nivelAberto: false, painelRec: false,
 });
 
 /**

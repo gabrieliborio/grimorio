@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { D, R, type Attr, type Item } from "@/lib/rpg";
 import { acoes } from "./acoes";
-import { BtnRegra, Chip, Ix, Stat } from "./bits";
+import { Chip, Ix, Stat } from "./bits";
 import { CHAVES_SIMPLES } from "./explica";
 import { Emb, Ico } from "./icons";
 import { useStore } from "./store";
@@ -100,38 +100,6 @@ export function TelaInv() {
   );
 }
 
-// ---------- DESCANSO ----------
-export function TelaDesc() {
-  const s = useStore(), A = acoes(s), c = s.C!;
-  const max = R.maxPV(c);
-  return (
-    <div className="colunas iguais">
-      <div className="card">
-        <h3>Descanso curto (1 hora)</h3>
-        <ul className="peq">
-          <li>Recupera <b>Canalizar Divindade</b>{c.contadores.some((x) => x.rec === "curto") ? " e seus contadores de descanso curto" : ""}.</li>
-          <li>Você pode gastar <b>Dados de Vida</b> para curar: d10 + Constituição ({sn(R.m(c, "con"))}) cada.</li>
-        </ul>
-        <p>Dados de Vida disponíveis: <b>{c.nivel - c.dvGastos}</b> de {c.nivel} <Ix k="dv" /> · PV: {c.pvAtual}/{max}</p>
-        <div className="linha">
-          <BtnRegra label="Gastar 1 Dado de Vida" onClick={A.gastarDV} check={c.emCombate ? { ok: false, msg: "Só durante um descanso curto (fora do combate)." } : c.dvGastos >= c.nivel ? { ok: false, msg: "Sem Dados de Vida sobrando." } : c.pvAtual >= max ? { ok: false, msg: "Seus PV já estão no máximo." } : R.morto(c) ? { ok: false, msg: "Personagem morto." } : { ok: true }} />
-          <BtnRegra label="Terminar descanso curto" onClick={A.descCurto} check={c.emCombate ? { ok: false, msg: "Não dá para descansar no meio do combate." } : { ok: true }} />
-        </div>
-      </div>
-      <div className="card">
-        <h3>Descanso longo (8 horas)</h3>
-        <ul className="peq">
-          <li>Recupera <b>todos os PV</b>, <b>todos os espaços de magia</b>, Cura pelas Mãos, Sentido Divino, Canalizar Divindade e outros usos.</li>
-          <li>Recupera metade dos seus Dados de Vida; reduz 1 nível de exaustão.</li>
-          <li>É o momento de <b>trocar as magias preparadas</b> (aba Magias).</li>
-          <li>Só 1 descanso longo por 24 horas.</li>
-        </ul>
-        <BtnRegra label="Terminar descanso longo" onClick={A.descLongo} cls="p" check={c.emCombate ? { ok: false, msg: "Não dá para descansar no meio do combate." } : R.morto(c) ? { ok: false, msg: "Personagem morto não descansa." } : c.pvAtual === 0 ? { ok: false, msg: "Regra: é preciso ter pelo menos 1 PV no início do descanso longo." } : { ok: true }} />
-      </div>
-    </div>
-  );
-}
-
 // ---------- SUBIR DE NÍVEL ----------
 const Indicado = () => <span className="indicado" title="Indicado para paladinos"><Ico n="star" /><span className="sr">indicado</span></span>;
 
@@ -146,8 +114,8 @@ export function TelaNivel() {
       <h3 className="com-selo"><span className="hex sm"><Emb n="trofeu" /></span> {ui.pos.msg}</h3>
       <ul>{ui.pos.passos.map((x, i) => <li key={i}>{x}</li>)}</ul>
       <div className="linha">
-        <button type="button" className="btn p" onClick={() => A.aba("magias")}>Ir para Magias</button>
-        <button type="button" className="btn" onClick={A.fechaPos}>Entendi</button>
+        <button type="button" className="btn c-musgo" onClick={() => { A.abrirNivel(false); s.atualizarUi({ sub: "magias" }); A.aba("preparar"); }}>Preparar magias</button>
+        <button type="button" className="btn" onClick={() => A.abrirNivel(false)}>Fechar</button>
       </div>
     </div>
   );
@@ -168,7 +136,7 @@ export function TelaNivel() {
       <div className="col-fixa">
       {pos}
       <div className={`card ${c.xp >= need ? "dest" : "info"}`}>
-        <b>Próximo: nível {nv}.</b> Você tem {c.xp} XP; precisa de {need}.{" "}
+        Você tem {c.xp} XP; o nível {nv} pede {need}.{" "}
         {c.xp >= need ? <><Ico n="check" /> Pode subir!</> : `Ainda faltam ${need - c.xp} XP. (Se o Mestre disser que você subiu, pode continuar mesmo assim.)`}
       </div>
       <h2>O que você ganha</h2>
@@ -181,7 +149,6 @@ export function TelaNivel() {
           {p.prepDepois !== p.prepAntes && <li>Magias preparadas: <b>{p.prepAntes} → {p.prepDepois}</b></li>}
           {p.magiasJur.length > 0 && <li>Magias do juramento (sempre preparadas): <b>{p.magiasJur.join(", ")}</b></li>}
           {p.novasListas > 0 && <li>Você poderá preparar magias de <b>{p.novasListas}° nível</b>!</li>}
-          {nv === 5 && <li>Você passa a atacar <b>2 vezes</b> por ação.</li>}
         </ul>
       </div>
 
@@ -302,7 +269,7 @@ export function TelaAjuda() {
     <>
       <div className="colunas">
       <div>
-      <div className="card info"><h3>Como usar este guia</h3><p>Use a aba <b>Combate</b> durante a luta: ela mostra o que você pode fazer e faz as rolagens por você. A aba <b>Ficha</b> guarda PV e números. Em <b>Magias</b> você vê seus espaços. Tudo é salvo automaticamente no seu banco de dados.</p></div>
+      <div className="card info"><h3>Como usar este guia</h3><p>Durante a partida, fique em <b>Jogar</b>: turno, ordem de iniciativa, ataques e tudo o que dá para usar agora. Entre as sessões, use <b>Preparar</b> (magias, equipamento, contadores) e suba de nível tocando no hexágono do nível. Tudo é salvo automaticamente.</p></div>
       <h2>Seu primeiro combate, passo a passo</h2>
       <div className="card"><ol>{D.primeiroCombate.map((x) => <li key={x}>{x}</li>)}</ol></div>
       <h2>Explicações com as suas contas</h2>

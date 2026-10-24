@@ -5,9 +5,9 @@ import { R } from "@/lib/rpg";
 import { acoes } from "./acoes";
 import { Emb, Ico } from "./icons";
 import { useStore, type Aba } from "./store";
-import { usoRestante } from "./tela-combate";
+import { Recursos, usoRestante } from "./recursos";
 
-const ABAS: [Aba, string][] = [["ficha", "Ficha"], ["combate", "Combate"], ["magias", "Magias"], ["habil", "Habilidades"], ["inv", "Inventário"], ["desc", "Descanso"], ["nivel", "Subir de nível"], ["ajuda", "Ajuda"]];
+const ABAS: [Aba, string][] = [["jogar", "Jogar"], ["ficha", "Ficha"], ["preparar", "Preparar"], ["ajuda", "Ajuda"]];
 
 export function BotaoTema() {
   const { tema, setTema } = useTema();
@@ -49,27 +49,20 @@ export function BarraHeroi() {
           <span className="mini"><i style={{ width: `${pct}%` }} /></span>
         </button>
         <button type="button" className="res" onClick={() => s.abrirModal("ca")}><span className="rot"><Ico n="shield" /> CA</span>{R.ca(c).valor}</button>
-        {espacos.length > 0 && (
-          <button type="button" className="res" onClick={() => A.aba("magias")} title="Espaços de magia (cheio = livre)">
-            <span className="rot"><Ico n="spark" /> Espaços</span>
-            {espacos.map((m, i) => (
-              <span key={i} className="mini-pips" aria-label={`${m - (c.espacosUsados[i] ?? 0)} de ${m} espaços de ${i + 1}° nível livres`}>
-                {espacos.length > 1 ? <span className="rot">{i + 1}°</span> : null}
-                {Array.from({ length: m }, (_, j) => <i key={j} className={j < m - (c.espacosUsados[i] ?? 0) ? "" : "gasto"} />)}
-              </span>
-            ))}
-          </button>
-        )}
-        <button type="button" className="res" onClick={() => s.abrirModal("poco")}><span className="rot"><Ico n="heart" /> Mãos</span>{usoRestante(c, "cura")}/{R.poco(c)}</button>
-        {c.nivel >= 3 && <button type="button" className="res" onClick={() => s.abrirModal("canalizar")}><span className="rot"><Ico n="flame" /> Canalizar</span>{usoRestante(c, "canalizar")}/{R.usosMax(c, "canalizar")}</button>}
-        <button type="button" className="res" onClick={() => s.abrirModal("sentido")}><span className="rot"><Ico n="eye" /> Sentido</span>{usoRestante(c, "sentido")}/{R.usosMax(c, "sentido")}</button>
-        {c.emCombate && <button type="button" className="res turno" onClick={() => A.aba("combate")}><Ico n="sword" /> Rodada {c.rodada}</button>}
+        <button type="button" className="res" onClick={() => s.atualizarUi({ painelRec: !ui.painelRec })} aria-expanded={ui.painelRec} title="Recursos: toque para ver e corrigir">
+          {espacos.length > 0 && <span className="mini-pips" aria-label="Espaços de magia livres">{espacos.flatMap((m, i) => Array.from({ length: m }, (_, j) => <i key={`${i}-${j}`} className={j < m - (c.espacosUsados[i] ?? 0) ? "" : "gasto"} />))}</span>}
+          <span className="rot"><Ico n="heart" /></span>{usoRestante(c, "cura")}
+          {c.nivel >= 3 && <><span className="rot"><Ico n="flame" /></span>{usoRestante(c, "canalizar")}</>}
+        </button>
+        <button type="button" className="res" onClick={() => A.abrirNivel(true)} title="Subir de nível"><span className="rot">Nível</span>{c.nivel}</button>
+        {c.emCombate && <button type="button" className="res turno" onClick={() => A.aba("jogar")}><Ico n="sword" /> Rodada {c.rodada}</button>}
         {c.concentracao && <button type="button" className="res conc" onClick={() => s.abrirModal("conc")}><Ico n="eye" /> {c.concentracao}</button>}
         {c.condicoes.length > 0 && <button type="button" className="res alerta" onClick={() => A.aba("ficha")}><Ico n="alert" /> {c.condicoes.join(", ")}</button>}
         {c.exaustao > 0 && <button type="button" className="res alerta" onClick={() => s.abrirModal("exaustao")}>Exaustão {c.exaustao}</button>}
         {ui.nuvem === "salvando" && <span className="res">☁ salvando…</span>}
         {ui.nuvem === "erro" && <span className="res alerta"><Ico n="alert" /> não salvou</span>}
       </div>
+      {ui.painelRec && <div className="painel-rec"><Recursos /></div>}
       {ui.pvRapido && (
         <div className="pv-rapido">
           <input type="number" min={0} placeholder="valor" inputMode="numeric" value={ui.pvN} onChange={(e) => s.atualizarUi({ pvN: e.target.value })} aria-label="Valor de dano, cura ou PV temporários" autoFocus />

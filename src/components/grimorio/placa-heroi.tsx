@@ -4,18 +4,9 @@ import { D, R } from "@/lib/rpg";
 import { acoes } from "./acoes";
 import { Ico } from "./icons";
 import { useStore } from "./store";
-import { usoRestante } from "./tela-combate";
+import { Recursos } from "./recursos";
 
 const sn = R.sinal;
-
-/** Contador de usos em hexágonos pequenos (cheio = disponível). */
-function Usos({ livres, max, cor }: { livres: number; max: number; cor: "magia" | "uso" }) {
-  return (
-    <span className={`usos usos-${cor}`} aria-label={`${livres} de ${max} disponíveis`}>
-      {Array.from({ length: max }, (_, i) => <i key={i} className={i < livres ? "" : "gasto"} />)}
-    </span>
-  );
-}
 
 /**
  * Placa do herói: a ficha resumida pregada ao lado da mesa (desktop).
@@ -26,11 +17,11 @@ export function PlacaHeroi() {
   if (!c) return null;
   const ui = s.ui, max = R.maxPV(c), pct = Math.max(0, Math.min(100, Math.round((c.pvAtual / max) * 100)));
   const raca = R.raca(c), ant = R.ant(c), jur = c.juramento ? D.juramentos[c.juramento]!.nome.replace("Juramento ", "") : null;
-  const espacos = R.espacosMax(c), ca = R.ca(c);
+  const ca = R.ca(c);
   return (
     <aside className="placa placa-heroi" aria-label="Resumo do personagem">
       <header className="ph-cab">
-        <button type="button" className="hex lg ph-nivel" onClick={() => A.aba("nivel")} title="Subir de nível">
+        <button type="button" className="hex lg ph-nivel" onClick={() => A.abrirNivel(true)} title="Subir de nível">
           <span className="n">{c.nivel}</span>
         </button>
         <div>
@@ -70,34 +61,13 @@ export function PlacaHeroi() {
         ))}
       </section>
 
-      <section className="ph-recursos" aria-label="Recursos">
-        {espacos.length > 0 && (
-          <button type="button" className="ph-rec" onClick={() => A.aba("magias")}>
-            <span className="ph-rec-nome"><Ico n="spark" /> Espaços de magia</span>
-            <span className="ph-rec-val">
-              {espacos.map((m, i) => <span key={i} className="ph-nivel-esp">{espacos.length > 1 ? <small>{i + 1}°</small> : null}<Usos livres={m - (c.espacosUsados[i] ?? 0)} max={m} cor="magia" /></span>)}
-            </span>
-          </button>
-        )}
-        <button type="button" className="ph-rec" onClick={() => s.abrirModal("poco")}>
-          <span className="ph-rec-nome"><Ico n="heart" /> Cura pelas Mãos</span>
-          <span className="barra c-oliva ph-poco" style={{ ["--p" as string]: `${Math.round((usoRestante(c, "cura") / R.poco(c)) * 100)}%` }}><i /><b>{usoRestante(c, "cura")} / {R.poco(c)}</b></span>
-        </button>
-        {c.nivel >= 3 && (
-          <button type="button" className="ph-rec" onClick={() => s.abrirModal("canalizar")}>
-            <span className="ph-rec-nome"><Ico n="flame" /> Canalizar Divindade</span>
-            <Usos livres={usoRestante(c, "canalizar")} max={R.usosMax(c, "canalizar")} cor="uso" />
-          </button>
-        )}
-        <button type="button" className="ph-rec" onClick={() => s.abrirModal("sentido")}>
-          <span className="ph-rec-nome"><Ico n="eye" /> Sentido Divino</span>
-          <Usos livres={usoRestante(c, "sentido")} max={R.usosMax(c, "sentido")} cor="uso" />
-        </button>
+      <section className="ph-recursos">
+        <Recursos />
       </section>
 
       {(c.emCombate || c.concentracao || c.condicoes.length > 0 || c.exaustao > 0) && (
         <section className="ph-estado" aria-label="Estado agora">
-          {c.emCombate && <button type="button" className="ph-tag turno" onClick={() => A.aba("combate")}><Ico n="sword" /> Rodada {c.rodada}</button>}
+          {c.emCombate && <button type="button" className="ph-tag turno" onClick={() => A.aba("jogar")}><Ico n="sword" /> Rodada {c.rodada}</button>}
           {c.concentracao && <button type="button" className="ph-tag conc" onClick={() => s.abrirModal("conc")}><Ico n="eye" /> {c.concentracao}</button>}
           {c.condicoes.map((n) => <button key={n} type="button" className="ph-tag alerta" onClick={() => s.abrirModal(`cond:${n}`)}><Ico n="alert" /> {n}</button>)}
           {c.exaustao > 0 && <button type="button" className="ph-tag alerta" onClick={() => s.abrirModal("exaustao")}>Exaustão {c.exaustao}</button>}

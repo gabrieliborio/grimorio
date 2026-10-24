@@ -3,4 +3,5 @@ export { M, type Magia } from "./magias.ts";
 export * as R from "./regras.ts";
 export type { EscolhasNivel, NovoPersonagem } from "./regras.ts";
 export { migrar } from "./migrar.ts";
-export type { Personagem, Item, Attr } from "./types.ts";
+export * as Ini from "./iniciativa.ts";
+export type { Personagem, Item, Attr, Combatente, OrdemIniciativa } from "./types.ts";

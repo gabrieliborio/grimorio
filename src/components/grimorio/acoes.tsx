@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, type ReactNode } from "react";
-import { D, M, R, migrar, type Attr, type EscolhasNivel, type Item, type NovoPersonagem, type Personagem } from "@/lib/rpg";
+import { D, Ini, M, R, migrar, type Attr, type EscolhasNivel, type Item, type NovoPersonagem, type Personagem } from "@/lib/rpg";
 import { Ico } from "./icons";
 import { Ix } from "./bits";
 import { criaDef, type Aba, type Store } from "./store";
@@ -187,20 +187,57 @@ function criar(s: Store) {
       const c = C();
       R.iniciarCombate(c);
       const ip = R.iniPartes(c), d = R.d20(ip.total);
+      Ini.comecar(c, d.total);
       ui.smiteSlot = 0;
-      toast(<><Ico n="sword" /> Combate iniciado! Iniciativa: d20 [{d.nat}] {sn(ip.total)} = <b className="dado">{d.total}</b>. Diga ao Mestre. <Ix k="ini" /></>);
+      toast(<><Ico n="sword" /> Combate iniciado! Iniciativa: d20 [{d.nat}] {sn(ip.total)} = <b className="dado">{d.total}</b>. Diga ao Mestre e adicione os outros na ordem de iniciativa. <Ix k="ini" /></>);
       fim();
     },
     encerrarCombate() {
       R.encerrarCombate(C());
+      C().iniciativa = null;
       toast("Combate encerrado. Concentração e efeitos ativos continuam até acabarem.");
       fim();
     },
+    /** Terminar o seu turno (ou passar a vez de outro combatente) e seguir a ordem de iniciativa. */
     novoTurno() {
-      const c = C(), msgs = R.novoTurno(c);
-      ui.cdConc = 0;
-      toast(<><Ico n="loop" /> Rodada {c.rodada}: sua ação, ação bônus, movimento e reação estão disponíveis de novo.{msgs.length ? <><br />{linhas(msgs)}</> : null}</>);
+      const c = C();
+      const anunciar = () => {
+        const msgs = R.novoTurno(c);
+        ui.cdConc = 0;
+        toast(<><Ico n="loop" /> Sua vez{c.iniciativa ? ` (rodada ${c.iniciativa.rodada})` : ""}: ação, ação bônus, movimento e reação estão disponíveis de novo.{msgs.length ? <><br />{linhas(msgs)}</> : null}</>);
+      };
+      if (!c.iniciativa || c.iniciativa.lista.filter((x) => !x.fora).length <= 1) {
+        if (c.iniciativa) c.iniciativa.rodada++;
+        anunciar();
+        return fim();
+      }
+      const r = Ini.passarVez(c);
+      if (r.minha && !r.primeira) anunciar();
+      else if (r.minha) toast(<><Ico n="sword" /> Sua vez! Seu turno já está pronto: ação, ação bônus, movimento e reação livres.</>);
       fim();
+    },
+    iniAdd(nome: string, ini: string, tipo: "aliado" | "inimigo") {
+      const r = Ini.adicionar(C(), nome, parseInt(ini, 10), tipo);
+      if (!r.ok) return bloq(r);
+      fim();
+      return true;
+    },
+    iniMudar(id: number, v: string) {
+      Ini.mudarIni(C(), id, parseInt(v, 10));
+      fim();
+    },
+    iniRemover(id: number) {
+      Ini.remover(C(), id);
+      fim();
+    },
+    iniFora(id: number) {
+      Ini.alternarFora(C(), id);
+      fim();
+    },
+    abrirNivel(aberto: boolean) {
+      ui.nivelAberto = aberto;
+      if (!aberto) ui.pos = null;
+      s.render();
     },
     tt(k: "acao" | "bonus" | "reacao") {
       const c = C();
@@ -533,9 +570,9 @@ function criar(s: Store) {
         periciasClasse: X.pc, periciasExtras: X.pe, talentoId: X.tal || null, talentoAttr: t && t.asi ? ((X.talAttr as Attr) || t.asi[0]!) : null, equip,
       });
       ui.cria = null;
-      ui.aba = "ficha";
+      ui.aba = "jogar";
       fim();
-      toast(<>Seu paladino foi criado! Comece pela aba <b>Ficha</b>. Na aba <b>Combate</b> está tudo o que você pode fazer. Ao subir de nível, use <b>Subir de nível</b>.</>);
+      toast(<>Seu paladino foi criado! Em <b>Jogar</b> está tudo o que você usa na partida. Para escolher magias e equipamento, use <b>Preparar</b>.</>);
     },
 
     // ---------- subir de nível ----------
@@ -610,7 +647,7 @@ function criar(s: Store) {
       if (!resp.ok) return toast("Não consegui apagar no banco.", "lacre", "alert");
       s.C = null;
       ui.cria = criaDef();
-      ui.aba = "ficha";
+      ui.aba = "jogar";
       ui.versoes = null;
       s.render();
     },

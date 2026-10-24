@@ -27,40 +27,71 @@ try {
   let t = await banco(); ok(t.rpg_personagens.length === 1 && t.rpg_personagens[0].dados.atr.car === 15, "gravado no banco (CAR 15 = 13+2)");
   ok(t.rpg_personagens[0].dados.pericias.sort().join() === "atletismo,intimidacao,intuicao,medicina,percepcao,persuasao", "6 perícias da ficha");
   // erro de gravação
+  // dano e cura: na placa (desktop) ou no painel rápido da barra (celular)
+  const desktop = await b.js("getComputedStyle(document.querySelector('.placa-heroi')).display !== 'none'");
+  const pvRapido = async (tipo, n) => {
+    if (desktop) { await b.digitar(".placa-heroi input[placeholder=valor]", String(n)); await b.clicarTexto(tipo === "dano" ? "Dano" : "Cura", ".placa-heroi button"); }
+    else {
+      if (!(await b.js("!!document.querySelector('.pv-rapido')"))) await b.js("document.querySelector('.res.pv').click()");
+      await b.esperar(200); await b.digitar(".pv-rapido input", String(n)); await b.clicarTexto(tipo === "dano" ? "Recebi dano" : "Fui curado", ".pv-rapido button");
+    }
+    await b.esperar(1200);
+  };
+  const subirNivel = async () => { await b.js("(document.querySelector('.placa-heroi .ph-nivel')?.offsetParent ? document.querySelector('.ph-nivel') : [...document.querySelectorAll('.res')].find(e=>e.textContent.includes('Nível'))).click()"); await b.esperar(400); };
   await fetch("http://127.0.0.1:54321/__erro?on=1");
-  await b.digitar("input[placeholder=valor]", "3"); await b.clicarTexto("Recebi dano"); await b.esperar(1200);
+  await pvRapido("dano", 3);
   ok((await txt()).includes("Não consegui salvar"), "falha de gravação avisa na tela");
-  ok((await b.js("document.querySelector('.barra-heroi .status').textContent")).includes("não salvou"), "indicador 'não salvou' no topo");
   await fetch("http://127.0.0.1:54321/__erro?on=0");
-  await b.digitar("input[placeholder=valor]", "1"); await b.clicarTexto("Fui curado"); await b.esperar(1200);
+  await pvRapido("cura", 1);
   t = await banco(); ok(t.rpg_personagens[0].dados.pvAtual === 10, "volta a gravar depois do erro (PV 10 no banco)");
-  // sobe até 4 e confere os números da ficha PDF
+  // sobe até 4 pela janela de subir de nível
   for (const [nv, passo] of [[2, async () => { await b.clicarTexto("Duelismo", "label"); }], [3, async () => { await b.clicarTexto("Juramento de Vingança", "label"); }], [4, async () => { await b.clicarTexto("+1 em dois atributos", "label"); await b.digitar("select[aria-label='Primeiro atributo']", "car"); await b.digitar("select[aria-label='Segundo atributo']", "con"); }]]) {
-    await aba("Subir de nível"); await passo(); await b.clicarTexto("Subir para o nível " + nv); await b.esperar(500);
+    await subirNivel(); await passo(); await b.clicarTexto("Subir para o nível " + nv); await b.esperar(500);
+    ok((await txt()).includes(`Você agora é nível ${nv}`), `janela confirma o nível ${nv}`);
+    await b.clicarTexto("Fechar", "[role=dialog] button"); await b.esperar(300);
   }
   ok((await pv()).endsWith("/40"), "PV máximo 40 como na ficha do PDF");
   ok((await b.js("[...document.querySelectorAll('.res')].find(e=>e.textContent.includes('CA')).textContent.replace(/\\D/g,'')")) === "18", "CA 18");
-  await aba("Ficha"); const f = await txt();
-  ok(/CD (das )?magias?/.test(f) && /\b13\b/.test(f), "CD das magias 13");
-  await aba("Combate"); await b.clicarTexto("Iniciar combate"); await b.esperar(500);
-  await b.clicarTexto("Atacar", ".btn"); await b.esperar(600); await b.clicarTexto("Acertou"); await b.clicarTexto("Rolar dano"); await b.esperar(300);
-  ok((await txt()).includes("Destruição Divina"), "Destruição Divina oferecida após acerto");
-  await b.clicarTexto("Usar Destruição Divina"); await b.esperar(300);
+  ok(/13\s*CD (magia|das magias)/.test(await b.js("document.body.textContent")), "CD das magias 13");
+  // combate com ordem de iniciativa
+  await aba("Jogar"); await b.clicarTexto("Iniciar combate"); await b.esperar(500);
+  ok(await b.js("!!document.querySelector('.ordem-lista')"), "ordem de iniciativa aparece ao iniciar o combate");
+  await b.digitar(".ordem-lista .ordem-eu .ordem-ini", "12");
+  await b.digitar(".ordem-add input[type=text]", "Goblin"); await b.digitar(".ordem-add input[type=number]", "15"); await b.clicarTexto("Adicionar", ".ordem-add button"); await b.esperar(400);
+  ok((await b.js("[...document.querySelectorAll('.ordem-lista li .ordem-nome')].map(e=>e.textContent).join('|')")).startsWith("Goblin"), "Goblin (15) vem antes de você (12)");
+  ok((await txt()).includes("vez de Goblin"), "começa a vez do Goblin");
+  await b.clicarTexto("Goblin terminou"); await b.esperar(500);
+  ok((await txt()).includes("sua vez"), "depois do Goblin, é a sua vez");
+  // d20 rolado pela mesa (acerto garantido): o d20 do app pode dar 1 ou 20, que pulam o passo "Acertou?"
+  await b.clicarTexto("Acertei", ".arma .btn"); await b.esperar(600);
+  ok(await b.js("!!document.querySelector('.arma.ativa .passos')"), "passos do ataque dentro do cartão da arma");
+  await b.clicarTexto("Rolar dano", ".passos button"); await b.esperar(300);
+  ok((await txt()).includes("Destruição Divina?"), "Destruição Divina oferecida após acerto");
+  await b.clicarTexto("Usar (", ".passos button"); await b.esperar(300);
   ok((await txt()).includes("radiante"), "Destruição Divina rolada");
-  ok((await txt()).includes("Sem custo") && (await txt()).includes("Habilidades com usos") && (await txt()).includes("Gasta espaço de magia") && (await txt()).includes("Sempre ativo"), "arsenal agrupado por custo + passivas");
+  const tx = await txt();
+  ok(tx.includes("Com a ação") && tx.includes("Com a ação bônus") && tx.includes("Com a reação") && tx.includes("Sempre ativo"), "o que usar agora separado por momento do turno");
+  ok(!tx.includes("Último ataque"), "sem cartão separado de último ataque");
   await b.clicarTexto("Cura", ".filtros button"); await b.esperar(200);
-  ok((await b.js("[...document.querySelectorAll('.acao-item')].every(e=>e.className.includes('cat-cura'))")), "filtro Cura mostra só itens de cura");
+  ok((await b.js("[...document.querySelectorAll('.usar .opcao-uso')].every(e=>e.className.includes('cat-cura'))")), "filtro Cura mostra só itens de cura");
   await b.clicarTexto("Tudo", ".filtros button");
+  await b.clicarTexto("Terminar meu turno"); await b.esperar(400);
+  ok((await txt()).includes("vez de Goblin") && (await txt()).includes("Rodada 2"), "volta ao Goblin na rodada 2");
   await b.clicarTexto("Encerrar combate");
-  // histórico e restaurar
-  await aba("Inventário"); await b.js("[...document.querySelectorAll('.item')].find(e=>e.textContent.includes('Água')||e.textContent.includes('Cobertor')).querySelector('button.mal').click()"); await b.esperar(900);
+  ok(await b.js("!document.querySelector('.ordem-lista')") && (await txt()).includes("Descanso longo"), "fora de combate: descanso aparece em Jogar");
+  // equipamento (Preparar) e histórico
+  await aba("Preparar"); await b.clicarTexto("Equipamento", ".sub-abas button");
+  await b.js("[...document.querySelectorAll('.item')].find(e=>e.textContent.includes('Água')||e.textContent.includes('Cobertor')).querySelector('button.mal').click()"); await b.esperar(900);
+  await b.clicarTexto("Magias", ".sub-abas button");
+  ok((await txt()).includes("Magias preparadas: 0 de 5"), "Preparar → Magias mostra o limite");
+  await aba("Ficha");
+  ok((await txt()).includes("Características") && (await txt()).includes("Origem"), "Ficha reúne características e origem");
   await aba("Ajuda"); await b.clicarTexto("Ver versões"); await b.esperar(800);
   ok((await txt()).includes("itens no inventário"), "histórico lista versões");
   const antes = (await banco()).rpg_personagens[0].dados.inv.length;
   b.js("window.confirm=()=>true"); await b.clicarTexto("Restaurar"); await b.esperar(1500);
   const depois = (await banco()).rpg_personagens[0].dados.inv.length;
   ok(depois >= antes, `restaurar devolve itens (${antes} → ${depois})`);
-  // apagar e criar outro
   await b.clicarTexto("Apagar e criar outro"); await b.esperar(1200);
   ok((await txt()).includes("Crie seu Paladino") && (await banco()).rpg_personagens.length === 0 && (await banco()).rpg_versoes.length > 0, "apagar volta à criação e mantém o histórico");
 } catch (e) { console.log("ERRO", e.message); falhas++; }
