@@ -30,10 +30,10 @@ try {
   // dano e cura: na placa (desktop) ou no painel rápido da barra (celular)
   const desktop = await b.js("getComputedStyle(document.querySelector('.placa-heroi')).display !== 'none'");
   const pvRapido = async (tipo, n) => {
-    if (desktop) { await b.digitar(".placa-heroi input[placeholder=valor]", String(n)); await b.clicarTexto(tipo === "dano" ? "Dano" : "Cura", ".placa-heroi button"); }
+    if (desktop) { await b.digitar(".placa-heroi .pv-controle input", String(n)); await b.clicarTexto(tipo === "dano" ? "Dano" : "Cura", ".placa-heroi .pv-botoes button"); }
     else {
       if (!(await b.js("!!document.querySelector('.pv-rapido')"))) await b.js("document.querySelector('.res.vida').click()");
-      await b.esperar(200); await b.digitar(".pv-rapido input", String(n)); await b.clicarTexto(tipo === "dano" ? "Recebi dano" : "Fui curado", ".pv-rapido button");
+      await b.esperar(200); await b.digitar(".pv-rapido input", String(n)); await b.clicarTexto(tipo === "dano" ? "Dano" : "Cura", ".pv-rapido .pv-botoes button");
     }
     await b.esperar(1200);
   };
@@ -44,6 +44,10 @@ try {
   await fetch("http://127.0.0.1:54321/__erro?on=0");
   await pvRapido("cura", 1);
   t = await banco(); ok(t.rpg_personagens[0].dados.pvAtual === 10, "volta a gravar depois do erro (PV 10 no banco)");
+  // desfazer a cura pelo aviso de baixo
+  await b.clicarTexto("Desfazer", "#toast button"); await b.esperar(1200);
+  t = await banco(); ok(t.rpg_personagens[0].dados.pvAtual === 9, "Desfazer devolve os PV (9 no banco)");
+  await pvRapido("cura", 1);
   // sobe até 4 pela janela de subir de nível
   for (const [nv, passo] of [[2, async () => { await b.clicarTexto("Duelismo", "label"); }], [3, async () => { await b.clicarTexto("Juramento de Vingança", "label"); }], [4, async () => { await b.clicarTexto("+1 em dois atributos", "label"); await b.digitar("select[aria-label='Primeiro atributo']", "car"); await b.digitar("select[aria-label='Segundo atributo']", "con"); }]]) {
     await subirNivel(); await passo(); await b.clicarTexto("Subir para o nível " + nv); await b.esperar(500);

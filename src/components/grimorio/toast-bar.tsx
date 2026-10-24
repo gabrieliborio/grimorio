@@ -22,6 +22,7 @@ export function ToastBar() {
             </details>
           )}
         </div>
+        {atual!.desfazer && <button type="button" className="desfazer" onClick={() => { atual!.desfazer!(); }}><Ico n="loop" /> Desfazer</button>}
         <button type="button" onClick={A.fecharToast}>Fechar</button>
       </div>
     </div>

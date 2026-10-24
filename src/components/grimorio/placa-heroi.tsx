@@ -4,6 +4,7 @@ import { D, R } from "@/lib/rpg";
 import { acoes } from "./acoes";
 import { Emb, Ico } from "./icons";
 import { useStore } from "./store";
+import { PvControle } from "./pv-controle";
 import { Recursos } from "./recursos";
 
 const sn = R.sinal;
@@ -42,12 +43,7 @@ export function PlacaHeroi() {
         <button type="button" className={`barra ${pct < 35 ? "c-lacre" : ""}`} style={{ ["--p" as string]: `${pct}%` }} onClick={() => s.abrirModal("pv")}>
           <i /><b>{c.pvAtual} / {max} PV{c.pvTemp ? ` (+${c.pvTemp} temp.)` : ""}</b>
         </button>
-        <div className="ph-pv-acoes">
-          <input type="number" min={0} placeholder="valor" inputMode="numeric" value={ui.pvN} onChange={(e) => s.atualizarUi({ pvN: e.target.value })} aria-label="Valor de dano, cura ou PV temporários" />
-          <button type="button" className="btn sm c-lacre" onClick={A.dano}>Dano</button>
-          <button type="button" className="btn sm" onClick={A.cura} disabled={R.morto(c)}>Cura</button>
-          <button type="button" className="btn sm fantasma" onClick={A.temp} title="PV temporários">Temp.</button>
-        </div>
+        <PvControle />
       </section>
       <section className="ph-xp" aria-label="Experiência">
         <button type="button" className="barra c-mostarda" style={{ ["--p" as string]: `${xpPct}%` }} onClick={() => s.abrirModal("xp")}>

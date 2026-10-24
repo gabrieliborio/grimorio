@@ -56,7 +56,20 @@ function criar(s: Store) {
   const C = () => s.C!;
   const bloq = (r: { msg?: string }) => s.bloq(r);
   const fim = () => s.fim();
-  const toast = (n: ReactNode, cor?: string, ic?: string) => s.toast(n, cor, ic);
+  const toast = (n: ReactNode, cor?: string, ic?: string, desfazer?: () => void) => s.toast(n, cor, ic, desfazer);
+
+  /** guarda os PV (e o que o dano mexe) para o Desfazer; devolve o botão do aviso */
+  function guardarPv() {
+    const c = C();
+    ui.pvAntes = { pvAtual: c.pvAtual, pvTemp: c.pvTemp, morte: { ...c.morte }, concentracao: c.concentracao, concFim: c.concFim, cdConc: ui.cdConc };
+    const antes = ui.pvAntes;
+    return () => {
+      const c2 = C();
+      c2.pvAtual = antes.pvAtual; c2.pvTemp = antes.pvTemp; c2.morte = { ...antes.morte }; c2.concentracao = antes.concentracao; c2.concFim = antes.concFim; ui.cdConc = antes.cdConc;
+      toast(<>Desfeito. PV: <b>{c2.pvAtual}</b>/{R.maxPV(c2)}{c2.pvTemp ? ` (+${c2.pvTemp} temp.)` : ""}.</>, "petroleo", "loop");
+      fim();
+    };
+  }
 
   /** seu turno começa: ação, ação bônus, movimento e reação voltam (e as durações andam) */
   function comecarMeuTurno() {
@@ -105,6 +118,7 @@ function criar(s: Store) {
     dano() {
       const c = C(), n = parseInt(ui.pvN, 10);
       if (!(n > 0)) return toast("Digite quanto dano você recebeu.", "lacre", "x");
+      const desfazer = guardarPv();
       const antes = c.pvAtual, r = R.dano(c, n);
       const m: ReactNode[] = [<>Você recebeu <b>{n}</b> de dano. PV: {antes} → <b>{c.pvAtual}</b>.</>];
       if (r.cdConc) {
@@ -117,23 +131,27 @@ function criar(s: Store) {
       else if (r.caiu) m.push(<><Ico n="alert" /> Você caiu a 0 PV! Fica inconsciente e faz testes contra a morte. <Ix k="morte" /></>);
       if (r.falhaMorte) m.push(<><Ico n="alert" /> Sofrer dano a 0 PV conta como uma falha no teste contra a morte (duas, se foi crítico).</>);
       if (r.mortoInstantaneo) c.morte.f = 3;
-      toast(linhas(m), "lacre", "heart");
+      toast(linhas(m), "lacre", "heart", desfazer);
+      ui.pvN = "";
       fim();
     },
     cura() {
       const c = C(), n = parseInt(ui.pvN, 10);
       if (!(n > 0)) return toast("Digite quantos PV foram curados.", "lacre", "x");
       if (R.morto(c)) return bloq({ msg: "Personagem morto não pode ser curado. Só magias como Revivificar." });
+      const desfazer = guardarPv(), antes = c.pvAtual;
       R.cura(c, n);
-      toast(<>Você recuperou PV. Agora: <b>{c.pvAtual}</b>/{R.maxPV(c)} (não passa do máximo).</>, "musgo", "heart");
+      toast(<>Você recuperou {c.pvAtual - antes} PV. Agora: <b>{c.pvAtual}</b>/{R.maxPV(c)}{c.pvAtual - antes < n ? " (não passa do máximo)" : ""}.</>, "musgo", "heart", desfazer);
+      ui.pvN = "";
       fim();
     },
     temp() {
       const c = C(), n = parseInt(ui.pvN, 10);
-      if (!(n >= 0)) return;
-      const antes = c.pvTemp;
+      if (!(n > 0)) return toast("Digite quantos PV temporários você ganhou.", "lacre", "x");
+      const desfazer = guardarPv(), antes = c.pvTemp;
       c.pvTemp = Math.max(c.pvTemp, n);
-      toast(<>PV temporários: {c.pvTemp}. {n < antes ? "Você já tinha mais, então ficou com o maior (eles não se somam)." : ""} <Ix k="temp" /></>);
+      toast(<>PV temporários: {c.pvTemp}. {n < antes ? "Você já tinha mais, então ficou com o maior (eles não se somam)." : ""} <Ix k="temp" /></>, "petroleo", "shield", desfazer);
+      ui.pvN = "";
       fim();
     },
     pararConc() {

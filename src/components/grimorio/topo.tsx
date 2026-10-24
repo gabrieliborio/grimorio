@@ -4,6 +4,7 @@ import { R } from "@/lib/rpg";
 import { acoes } from "./acoes";
 import { Emb, Ico } from "./icons";
 import { useStore, type Aba } from "./store";
+import { PvControle } from "./pv-controle";
 import { Recursos, usoRestante } from "./recursos";
 
 /** página, nome, ícone e cor do friso da aba */
@@ -58,14 +59,7 @@ export function BarraHeroi() {
         {c.exaustao > 0 && <button type="button" className="res alerta" onClick={() => s.abrirModal("exaustao")}>Exaustão {c.exaustao}</button>}
       </div>
       {ui.painelRec && <div className="painel-rec"><Recursos /></div>}
-      {ui.pvRapido && (
-        <div className="pv-rapido">
-          <input type="number" min={0} placeholder="valor" inputMode="numeric" value={ui.pvN} onChange={(e) => s.atualizarUi({ pvN: e.target.value })} aria-label="Valor de dano, cura ou PV temporários" autoFocus />
-          <button type="button" className="btn c-lacre sm" onClick={A.dano}>Recebi dano</button>
-          <button type="button" className="btn sm" onClick={A.cura} disabled={R.morto(c)}>Fui curado</button>
-          <button type="button" className="btn sm" onClick={A.temp}>PV temp.</button>
-        </div>
-      )}
+      {ui.pvRapido && <div className="pv-rapido"><PvControle /></div>}
     </div>
   );
 }

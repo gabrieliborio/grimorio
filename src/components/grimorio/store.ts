@@ -52,6 +52,8 @@ export interface Ui {
   versoes: Versao[] | null;
   /** valor digitado nos campos de dano/cura, rolagem e Cura pelas Mãos */
   pvN: string;
+  /** estado dos PV antes da última mudança, para o Desfazer do aviso */
+  pvAntes: { pvAtual: number; pvTemp: number; morte: { s: number; f: number }; concentracao: string | null; concFim: number | null; cdConc: number } | null;
   rolEx: string;
   curaPts: string;
   /** painel de dano/cura rápido aberto na barra do herói */
@@ -68,6 +70,8 @@ export interface Ui {
 
 export interface ToastItem {
   node: ReactNode;
+  /** botão de desfazer no aviso */
+  desfazer?: () => void;
   cor: string;
   icone: string;
 }
@@ -79,7 +83,7 @@ export const criaDef = (): CriaState => ({
 
 export const uiInicial = (): Ui => ({
   aba: "jogar", prep: false, lv: {}, smiteSlot: 0, mau: false, mag: false, alvo: { marcado: false, voto: false }, dificil: false,
-  cast: null, cdConc: 0, ultDano: 0, cria: null, filtro: "todas", pos: null, manual: 0, nuvem: "", versoes: null, pvN: "", rolEx: "1d20", curaPts: "", pvRapido: false, filtroCat: "todas", sub: "magias", nivelAberto: false, painelRec: false,
+  cast: null, cdConc: 0, ultDano: 0, cria: null, filtro: "todas", pos: null, manual: 0, nuvem: "", versoes: null, pvN: "", pvAntes: null, rolEx: "1d20", curaPts: "", pvRapido: false, filtroCat: "todas", sub: "magias", nivelAberto: false, painelRec: false,
 });
 
 /**
@@ -140,8 +144,8 @@ export class Store {
     this.render();
   }
 
-  toast(node: ReactNode, cor = "petroleo", icone = "info") {
-    this.toasts = [{ node, cor, icone }, ...this.toasts].slice(0, 8);
+  toast(node: ReactNode, cor = "petroleo", icone = "info", desfazer?: () => void) {
+    this.toasts = [{ node, cor, icone, desfazer }, ...this.toasts].slice(0, 8);
     this.toastAberto = true;
     this.render();
   }
