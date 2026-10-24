@@ -69,7 +69,6 @@ export function PlacaHeroi() {
           <button key={k} type="button" className={R.salvaProf(c, k) ? "tr-prof" : ""} onClick={() => s.abrirModal(`attr:${k}`)} title={`${n} ${c.atr[k]} · resistência ${sn(R.salva(c, k))}`}>
             <span className="ph-mod">{sn(R.m(c, k))}</span>
             <span className="ph-attr-nome">{n.slice(0, 3)} <small>{c.atr[k]}</small></span>
-            <span className="ph-tr">TR {sn(R.salva(c, k))}</span>
           </button>
         ))}
       </section>

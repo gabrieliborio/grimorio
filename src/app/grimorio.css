@@ -515,8 +515,6 @@ details.vem>summary{font-size:17px}
 .ph-mod{font:400 23px/1 var(--display);color:var(--on-placa)}
 .ph-attr-nome{font:800 13px/1 var(--body);color:var(--mostarda)}
 .ph-attr-nome small{font-weight:600;color:var(--mut)}
-.ph-tr{font:600 12px/1 var(--body);color:var(--mut)}
-.ph-attrs button.tr-prof .ph-tr{color:var(--musgo-tx);font-weight:800}
 .ph-insp{display:flex;align-items:center;gap:var(--s-2);width:100%;min-height:40px;padding:4px 10px;border-radius:var(--pill);border:1px dashed var(--line)}
 .ph-insp .ic{width:18px;height:18px;color:var(--mut)}
 .ph-insp[aria-pressed=true]{border:1px solid var(--mostarda);background:color-mix(in srgb,var(--mostarda) 22%,transparent);color:var(--mostarda)}
