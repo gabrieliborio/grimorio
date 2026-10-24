@@ -352,8 +352,8 @@ function UsarAgora() {
   const todas = opcoes(s), vis = todas.filter((o) => filtro === "todas" || o.cat === filtro);
   const conta = (k: Cat) => todas.filter((o) => o.cat === k).length;
   const passivas = R.caracteristicas(c).filter((f) => f.tipo === "passiva").map((f) => (f.id === "estilo" && c.estilo ? D.estilos[c.estilo]!.nome : f.nome));
-  const COLS: [Exclude<Eco, "acerto">, string, string][] = [["bonus", "Com a ação bônus", "spark"], ["acao", "Com a ação", "sword"], ["reacao", "Com a reação", "loop"]];
-  // na ordem em que você usa: prepara (bônus), ataca (ação), aproveita o acerto, e a reação fica de sobreaviso
+  const COLS: [Exclude<Eco, "acerto">, string, string][] = [["acao", "Com a ação", "sword"], ["bonus", "Com a ação bônus", "spark"], ["reacao", "Com a reação", "loop"]];
+  // duas colunas de altura parecida: a ação (a lista mais longa) | ação bônus, quando acertar e reação empilhadas
   const DICA: Record<string, string> = { bonus: "antes de atacar", acao: "o ataque", reacao: "fora do seu turno" };
   const acerto = vis.filter((o) => o.eco === "acerto");
   const blocoAcerto = acerto.length > 0 && (
@@ -371,7 +371,7 @@ function UsarAgora() {
         ))}
       </div>
       <div className="usar-cols">
-        {COLS.map(([eco, tit, ic]) => {
+        {(() => { const blocos = COLS.map(([eco, tit, ic]) => {
           const doTipo = vis.filter((o) => o.eco === eco), ja = c.emCombate && t[eco];
           const disp = doTipo.filter((o) => o.ok.ok && !o.basica), basicas = doTipo.filter((o) => o.ok.ok && o.basica), indisp = doTipo.filter((o) => !o.ok.ok);
           return (
@@ -393,7 +393,7 @@ function UsarAgora() {
               )}
             </div>
           );
-        }).flatMap((el, i) => (i === 1 ? [el, blocoAcerto] : [el]))}
+        }); return <>{blocos[0]}<div className="usar-pilha">{blocos[1]}{blocoAcerto}{blocos[2]}</div></>; })()}
       </div>
       {passivas.length > 0 && <p className="sempre peq"><Ico n="shield" /> <b>Sempre ativo:</b> {passivas.join(", ")}. O app já soma nos números; detalhes na Ficha.</p>}
     </Painel>
@@ -419,32 +419,28 @@ export function TelaJogar() {
           {c.smitePend && smMag && <span className="efeito"><Ico n="flame" /> <b>{c.smitePend.n}</b> pronta para o próximo acerto <Ix k={`magia:${M.indexOf(smMag)}`} /></span>}
         </div>
       )}
-      <div className="colunas iguais jogar">
-        <div className="col-fixa">
-          <Painel titulo="Atacar" cor="lacre" cls="atacar" x="crit">
-            <div className="opcoes-alvo">
-              {c.nivel >= 2 && <label className="marcar"><input type="checkbox" checked={ui.mau} onChange={(e) => s.atualizarUi({ mau: e.target.checked })} /> Alvo é corruptor ou morto-vivo</label>}
-              {conc && conc.porAcerto && conc.porAcerto.soAlvo && <label className="marcar"><input type="checkbox" checked={ui.alvo.marcado} onChange={(e) => s.atualizarUi({ alvo: { ...ui.alvo, marcado: e.target.checked } })} /> Alvo marcado</label>}
-              {c.voto && <label className="marcar"><input type="checkbox" checked={ui.alvo.voto} onChange={(e) => s.atualizarUi({ alvo: { ...ui.alvo, voto: e.target.checked } })} /> Alvo do Voto</label>}
-              {temMag && <label className="marcar"><input type="checkbox" checked={ui.mag} onChange={(e) => s.atualizarUi({ mag: e.target.checked })} /> −5 no ataque / +10 no dano</label>}
-              <label className="marcar">O Mestre deu
-                <select value={ui.manual} onChange={(e) => s.atualizarUi({ manual: +e.target.value })}><option value={0}>nada especial</option><option value={1}>vantagem</option><option value={-1}>desvantagem</option></select>
-                <Ix k="vant" />
-              </label>
-            </div>
-            {armas.length ? armas.map((i) => <CardArma key={i.id} id={String(i.id)} />) : <p className="mut peq">Nenhuma arma em mãos. Equipe uma em Preparar, na parte de Equipamento.</p>}
-            <CardArma id="des" />
-            <div className="rolar">
-              <span className="hex sm"><Emb n="d20" /></span>
-              <input type="text" placeholder="ex.: 2d6+3" value={ui.rolEx} onChange={(e) => s.atualizarUi({ rolEx: e.target.value })} onKeyDown={(e) => e.key === "Enter" && A.rolar()} aria-label="Rolagem de dados (ex.: 1d20+5)" />
-              <button type="button" className="btn sm" onClick={A.rolar}>Rolar dados</button>
-            </div>
-          </Painel>
+      <Painel titulo="Atacar" cor="lacre" cls="atacar" x="crit">
+        <div className="opcoes-alvo">
+          {c.nivel >= 2 && <label className="marcar"><input type="checkbox" checked={ui.mau} onChange={(e) => s.atualizarUi({ mau: e.target.checked })} /> Alvo é corruptor ou morto-vivo</label>}
+          {conc && conc.porAcerto && conc.porAcerto.soAlvo && <label className="marcar"><input type="checkbox" checked={ui.alvo.marcado} onChange={(e) => s.atualizarUi({ alvo: { ...ui.alvo, marcado: e.target.checked } })} /> Alvo marcado</label>}
+          {c.voto && <label className="marcar"><input type="checkbox" checked={ui.alvo.voto} onChange={(e) => s.atualizarUi({ alvo: { ...ui.alvo, voto: e.target.checked } })} /> Alvo do Voto</label>}
+          {temMag && <label className="marcar"><input type="checkbox" checked={ui.mag} onChange={(e) => s.atualizarUi({ mag: e.target.checked })} /> −5 no ataque / +10 no dano</label>}
+          <label className="marcar">O Mestre deu
+            <select value={ui.manual} onChange={(e) => s.atualizarUi({ manual: +e.target.value })}><option value={0}>nada especial</option><option value={1}>vantagem</option><option value={-1}>desvantagem</option></select>
+            <Ix k="vant" />
+          </label>
         </div>
-        <div>
-          <UsarAgora />
+        <div className="armas-grade">
+          {armas.length ? armas.map((i) => <CardArma key={i.id} id={String(i.id)} />) : <p className="mut peq">Nenhuma arma em mãos. Equipe uma em Preparar, na parte de Equipamento.</p>}
+          <CardArma id="des" />
         </div>
-      </div>
+        <div className="rolar">
+          <span className="hex sm"><Emb n="d20" /></span>
+          <input type="text" placeholder="ex.: 2d6+3" value={ui.rolEx} onChange={(e) => s.atualizarUi({ rolEx: e.target.value })} onKeyDown={(e) => e.key === "Enter" && A.rolar()} aria-label="Rolagem de dados (ex.: 1d20+5)" />
+          <button type="button" className="btn sm" onClick={A.rolar}>Rolar dados</button>
+        </div>
+      </Painel>
+      <UsarAgora />
     </>
   );
 }
