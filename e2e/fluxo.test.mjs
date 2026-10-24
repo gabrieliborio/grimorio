@@ -4,9 +4,9 @@ const B = "http://localhost:3100";
 let falhas = 0;
 const ok = (c, m) => { console.log(c ? "ok  " : "FALHA", m); if (!c) falhas++; };
 const txt = () => b.js("document.body.innerText");
-const aba = async (n) => { await b.clicarTexto(n, ".marcador"); await b.esperar(300); };
+const aba = async (n) => { await b.clicarTexto(n, ".pendao-aba"); await b.esperar(300); };
 const banco = async () => (await (await fetch("http://127.0.0.1:54321/__log")).json()).tabelas;
-const topo = () => b.js("document.querySelector('.capa-pendao')?.title");
+const topo = () => b.js("document.querySelector('.ph-nome')?.textContent || document.querySelector('.res.nivel .rot')?.textContent");
 const pv = () => b.js("document.querySelector('.res.vida .t > span:last-child').textContent");
 const noCard = (h2, t) => b.js(`(()=>{const h=[...document.querySelectorAll('h2')].find(e=>e.textContent.includes(${JSON.stringify(h2)}));const l=[...h.parentElement.querySelectorAll('label')].find(e=>e.textContent.trim().startsWith(${JSON.stringify(t)}));l.click();return true})()`);
 try {
@@ -23,7 +23,7 @@ try {
   await noCard("5. Perícias", "Medicina"); await noCard("5. Perícias", "Persuasão");
   await b.digitar("select[aria-label='Primeira arma']", "Machado de Batalha");
   await b.clicarTexto("Criar meu paladino"); await b.esperar(1500);
-  ok((await topo()) === "Grimório de Theryn", "personagem criado");
+  ok((await topo()) === "Theryn", "personagem criado");
   let t = await banco(); ok(t.rpg_personagens.length === 1 && t.rpg_personagens[0].dados.atr.car === 15, "gravado no banco (CAR 15 = 13+2)");
   ok(t.rpg_personagens[0].dados.pericias.sort().join() === "atletismo,intimidacao,intuicao,medicina,percepcao,persuasao", "6 perícias da ficha");
   // erro de gravação

@@ -58,9 +58,9 @@ export function Grimorio({ inicial }: { inicial: Personagem | null }) {
         <div className="livro">
           <div className="livro-cab">
             <BarraHeroi />
-            <Marcadores />
           </div>
           <div className="capa">
+            <Marcadores />
             <TituloCapa />
             <main id="app" className="pagina"><Tela /></main>
           </div>

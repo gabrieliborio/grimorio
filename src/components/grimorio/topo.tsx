@@ -6,36 +6,32 @@ import { Emb, Ico } from "./icons";
 import { useStore, type Aba } from "./store";
 import { Recursos, usoRestante } from "./recursos";
 
-const ABAS: [Aba, string, string][] = [["jogar", "Jogar", "espada"], ["ficha", "Ficha", "escudo"], ["preparar", "Preparar", "tomo"], ["ajuda", "Ajuda", "pergaminho"]];
+/** página, nome, emblema e cor do pendão */
+const ABAS: [Aba, string, string, string][] = [["jogar", "Jogar", "espada", "lacre"], ["ficha", "Ficha", "escudo", "petroleo"], ["preparar", "Preparar", "tomo", "ametista"], ["ajuda", "Ajuda", "pergaminho", "musgo"]];
 
-/** O app é um livro: marcadores de página no lugar do menu. No desktop saem da borda direita; no celular, da borda de cima. */
+/** O app é um livro: as páginas abrem pelos pendões pendurados na borda de cima. O da página aberta desce mais. */
 export function Marcadores() {
   const s = useStore(), A = acoes(s), c = s.C, ui = s.ui;
   if (!c) return null;
   return (
-    <nav className="marcadores" role="tablist" aria-label="Páginas do grimório">
-      {ABAS.map(([k, n, e]) => (
-        <button key={k} type="button" className="marcador" role="tab" aria-selected={ui.aba === k} onClick={() => A.aba(k)}>
-          <Emb n={e} /><b>{n}</b>
+    <nav className="pendoes" role="tablist" aria-label="Páginas do grimório">
+      {ABAS.map(([k, n, e, cor]) => (
+        <button key={k} type="button" className={`pendao-aba c-${cor}`} role="tab" aria-selected={ui.aba === k} onClick={() => A.aba(k)}>
+          <span className="vara" /><span className="pano"><Emb n={e} /><b>{n}</b></span>
         </button>
       ))}
     </nav>
   );
 }
 
-/** Topo do livro: só a borda da capa, com um pendão pequeno do Grimório pendurado na página, e o aviso de gravação no canto. */
+/** Aviso de gravação no canto da página. */
 export function TituloCapa() {
   const s = useStore(), c = s.C, ui = s.ui;
   const salvo = { salvando: "Salvando…", erro: "Não salvou: faça outra mudança para tentar de novo", ok: "Tudo salvo", "": "" }[ui.nuvem];
-  return (
-    <>
-      <span className="capa-pendao" title={c ? `Grimório de ${c.nome}` : "Grimório do Paladino"}><span className="vara" /><span className="pano"><Emb n="d20" /></span><span className="sr">Grimório</span></span>
-      {c && salvo && <span className={`salvo ${ui.nuvem === "erro" ? "erro" : ""}`} role="status">{ui.nuvem === "erro" ? <Ico n="alert" /> : null}{salvo}</span>}
-    </>
-  );
+  return c && salvo ? <span className={`salvo ${ui.nuvem === "erro" ? "erro" : ""}`} role="status">{ui.nuvem === "erro" ? <Ico n="alert" /> : null}{salvo}</span> : null;
 }
 
-/** Celular: o essencial da ficha no alto, acima dos marcadores, em todas as abas. No desktop isso fica na placa do herói. */
+/** Celular: o essencial da ficha no alto, acima do livro, em todas as páginas. No desktop isso fica na placa do herói. */
 export function BarraHeroi() {
   const s = useStore(), A = acoes(s), c = s.C, ui = s.ui;
   if (!c) return null;
@@ -54,7 +50,7 @@ export function BarraHeroi() {
           <span className="rot"><Ico n="heart" /></span>{usoRestante(c, "cura")}
           {c.nivel >= 3 && <><span className="rot"><Ico n="flame" /></span>{usoRestante(c, "canalizar")}</>}
         </button>
-        <button type="button" className="res" onClick={() => A.abrirNivel(true)} title="Subir de nível"><span className="rot">{c.nome}</span>nível {c.nivel}</button>
+        <button type="button" className="res nivel" onClick={() => A.abrirNivel(true)} title="Subir de nível"><span className="rot">{c.nome}</span>nível {c.nivel}</button>
         {c.inspiracao && <button type="button" className="res insp" onClick={A.inspiracao} title="Gastar a Inspiração"><Ico n="star" /> Inspiração</button>}
         {c.emCombate && <button type="button" className="res turno" onClick={() => A.aba("jogar")}><Ico n="sword" /> Rodada {c.iniciativa?.rodada ?? c.rodada}</button>}
         {c.concentracao && <button type="button" className="res conc" onClick={() => s.abrirModal("conc")}><Ico n="eye" /> {c.concentracao}</button>}

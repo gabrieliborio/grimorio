@@ -205,9 +205,9 @@ function CardArma({ id }: { id: string }) {
           {W && W.vers && it && <button type="button" className="btn sm fantasma" onClick={() => A.duasMaos(id)} title="Trocar o jeito de empunhar"><Ico n="loop" /> {it.duasMaos ? "2 mãos" : "1 mão"}</button>}
         </div>
         <dl className="arma-dados">
-          <div><dt>Alcance</dt><dd>{R.faixa(W ?? undefined)}</dd></div>
           <div><dt>Acerto</dt><dd><button type="button" className="num" onClick={() => s.abrirModal(`atq:${id}`)} title="Como o bônus é calculado">{sn(ap.total)}</button></dd></div>
           <div><dt>Dano</dt><dd><button type="button" className="num" onClick={() => s.abrirModal(`dano:${id}`)} title="Como o dano é calculado">{dano}</button> <span className="peq mut">{dp.tipo}</span></dd></div>
+          <div><dt>Alcance</dt><dd>{R.faixa(W ?? undefined)}</dd></div>
         </dl>
         <div className="arma-props peq mut">{props.join(", ")}</div>
         {(md.vant.length > 0 || md.desv.length > 0 || notas.length > 0) && (

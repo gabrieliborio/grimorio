@@ -1,6 +1,6 @@
 /* Grimório do Paladino · camada do app sobre o design system (../design-system).
    Só tokens, nunca #hex. Só o tema claro (Dia).
-   Materiais: o app é um livro (capa de couro, página de papel, marcadores no lugar do menu), placa de couro para o herói,
+   Materiais: o app é um livro (capa de couro, página de papel, pendões das páginas no alto no lugar do menu), placa de couro para o herói,
    pergaminho com fita para cada painel de jogo. Cor = significado (README do design system). */
 
 /* ---------- base ---------- */
@@ -20,7 +20,7 @@ b,strong{font-weight:800}
 /* o reset do Tailwind deixa todo <svg> como bloco: os ícones do Grimório andam junto com o texto */
 .ic,.emb{display:inline-block}
 
-/* ---------- o livro: capa de couro, página de papel e marcadores no lugar do menu ---------- */
+/* ---------- o livro: capa de couro, página de papel e pendões no lugar do menu ---------- */
 .livro{position:relative;min-width:0}
 .livro-cab{position:sticky;top:0;z-index:40}
 .capa{position:relative;margin:0 auto var(--s-6);max-width:920px;padding:6px 6px 10px;border-radius:6px 12px 12px 6px;
@@ -28,33 +28,33 @@ b,strong{font-weight:800}
   box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--aro) 40%,transparent),0 3px 0 color-mix(in srgb,black 25%,transparent),0 14px 30px color-mix(in srgb,var(--couro) 30%,transparent)}
 .capa::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--grao);opacity:.25;mix-blend-mode:overlay;pointer-events:none}
 .capa>*{position:relative}
-/* pendão pequeno do Grimório pendurado na borda de cima da página (mesmo desenho do pendão do juramento) */
-.capa-pendao{position:absolute;z-index:2;top:3px;right:36px;width:40px;pointer-events:auto;filter:drop-shadow(0 2px 0 color-mix(in srgb,black 25%,transparent))}
-.capa-pendao .vara{display:block;height:5px;margin:0 -5px;border-radius:var(--pill);background:linear-gradient(var(--aro),var(--mostarda-sh))}
-.capa-pendao .pano{display:grid;place-items:center;margin:-1px 3px 0;padding:5px 0 14px;
-  background:linear-gradient(90deg,color-mix(in srgb,black 16%,var(--lacre)),var(--lacre) 30%,var(--lacre) 70%,color-mix(in srgb,black 16%,var(--lacre)));
-  clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 9px),0 100%)}
-.capa-pendao .emb{width:20px;height:20px;color:var(--mostarda)}
 /* aviso de gravação: discreto, no canto da página */
-.salvo{position:absolute;z-index:2;top:14px;right:88px;display:inline-flex;align-items:center;gap:4px;font:italic 600 13px/1.2 var(--body);color:var(--mut)}
+.salvo{position:absolute;z-index:2;top:18px;left:26px;max-width:calc(100% - 340px);display:inline-flex;align-items:center;gap:4px;font:italic 600 13px/1.2 var(--body);color:var(--mut)}
 .salvo.erro{color:var(--lacre-tx);font-style:normal;font-weight:800}
 .salvo .ic{width:15px;height:15px}
 /* página: papel com a borda das folhas empilhadas à direita e embaixo */
-.pagina{max-width:none;margin:0;min-height:70vh;padding:var(--s-5) var(--s-3) 160px;border-radius:3px 8px 8px 3px;
+.pagina{max-width:none;margin:0;min-height:70vh;padding:84px var(--s-3) 160px;border-radius:3px 8px 8px 3px;
   background:linear-gradient(90deg,color-mix(in srgb,var(--perg-line) 28%,transparent),transparent 22px),var(--card);
   box-shadow:2px 2px 0 var(--perg-2),4px 4px 0 var(--perg-line),6px 6px 0 var(--perg-2),7px 7px 0 var(--perg-line)}
-/* marcadores (celular): fitas de pano saindo da borda de cima do livro */
-.marcadores{display:flex;justify-content:center;gap:6px;max-width:920px;margin:0 auto;padding:var(--s-2) var(--s-3) 0;background:var(--bg)}
-.marcador{--c:var(--perg-2);--c-on:var(--perg-ink);flex:1 1 0;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 10px;margin-bottom:-2px;
-  border:1px solid var(--perg-line);border-bottom:0;border-radius:10px 10px 0 0;background:linear-gradient(color-mix(in srgb,white 25%,var(--c)),var(--c));
-  color:var(--c-on);font:800 13px/1.1 var(--body);cursor:pointer;transition:transform var(--t) var(--pop),background var(--t)}
-.marcador .emb{width:20px;height:20px;color:var(--madeira)}
-.marcador:hover{transform:translateY(-2px)}
-/* página aberta: o marcador é de pano petróleo e encosta na página */
-.marcador[aria-selected=true]{--c:var(--petroleo);--c-on:var(--on-petroleo);border-color:var(--petroleo-sh);padding-bottom:14px;margin-top:-4px;box-shadow:inset 0 2px 0 color-mix(in srgb,white 20%,transparent)}
-.marcador[aria-selected=true] .emb{color:var(--on-petroleo)}
+/* pendões das páginas: pendurados na borda de cima do livro (desenho do .pendao do design system, em tamanho de menu) */
+.pendoes{position:absolute;z-index:3;top:1px;right:14px;display:flex;gap:6px;align-items:flex-start}
+.pendao-aba{position:relative;width:70px;padding:0;border:0;background:none;cursor:pointer;transform-origin:50% 0;
+  transition:transform var(--t-slow) var(--pop);filter:drop-shadow(0 2px 0 color-mix(in srgb,black 22%,transparent))}
+.pendao-aba .vara{display:block;height:6px;margin:0 -4px;border-radius:var(--pill);background:linear-gradient(color-mix(in srgb,white 25%,var(--aro)),var(--mostarda-sh))}
+.pendao-aba .pano{display:flex;flex-direction:column;align-items:center;gap:2px;margin:-1px 3px 0;padding:6px 2px 16px;color:var(--c-on);
+  font:800 12px/1.1 var(--body);text-shadow:var(--ts);transition:padding var(--t-slow) var(--pop);
+  background:linear-gradient(90deg,color-mix(in srgb,black 18%,var(--c)),var(--c) 28%,var(--c) 72%,color-mix(in srgb,black 18%,var(--c)));
+  clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 10px),0 100%)}
+.pendao-aba .emb{width:20px;height:20px;color:var(--mostarda)}
+.pendao-aba.c-mostarda .emb{color:var(--on-mostarda)}
+.pendao-aba:hover{transform:rotate(3deg)}
+.pendao-aba:focus-visible{outline:none}
+.pendao-aba:focus-visible .pano{box-shadow:inset 0 0 0 3px var(--mostarda)}
+/* página aberta: o pendão desce mais e ganha um friso dourado */
+.pendao-aba[aria-selected=true] .pano{padding-bottom:30px;box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--mostarda) 70%,transparent)}
+.pendao-aba[aria-selected=false] .pano{filter:saturate(.75) brightness(.92)}
 
-/* ---------- celular: o essencial da ficha numa faixa de couro, acima dos marcadores ---------- */
+/* ---------- celular: o essencial da ficha numa faixa de couro, acima do livro ---------- */
 .barra-heroi{background:var(--couro);color:var(--on-placa);--tx:var(--on-placa);--mut:color-mix(in srgb,var(--on-placa) 70%,transparent);box-shadow:0 4px 10px color-mix(in srgb,black 25%,transparent)}
 .barra-heroi .status{max-width:880px;margin:0 auto;padding:var(--s-2) var(--s-3);display:flex;gap:var(--s-2);align-items:center;overflow-x:auto;scrollbar-width:none}
 .barra-heroi .status::-webkit-scrollbar{display:none}
@@ -325,7 +325,9 @@ li.vez .ordem-lado{color:var(--petroleo-tx);font-weight:800}
 .arma-cab{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .arma-cab b{font-size:18px;margin-right:4px}
 .arma-cab .btn{min-height:32px;margin:0}
-.arma-dados{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:var(--s-2) var(--s-5);margin:var(--s-2) 0 2px}
+/* acerto e dano primeiro; o alcance (às vezes longo) quebra para a linha de baixo em vez de empurrar o dano para fora */
+.arma-dados{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-5);margin:var(--s-2) 0 2px}
+.arma-dados>div{min-width:0}
 .arma-dados dd{flex-wrap:wrap}
 .arma-dados dt{font:700 13px/1.2 var(--body);color:var(--mut)}
 .arma-dados dd{margin:0;display:flex;align-items:baseline;gap:6px}
@@ -335,9 +337,10 @@ li.vez .ordem-lado{color:var(--petroleo-tx);font-weight:800}
 .arma-notas{margin:0 0 var(--s-2);padding-left:18px;color:var(--mut)}
 .mesa-d20{margin:var(--s-1) 0 0}
 .mesa-d20>summary{color:var(--mut);font:700 15px/1.6 var(--body)}
-.mesa-grade{display:grid;grid-template-columns:max-content repeat(3,max-content);gap:6px var(--s-2);align-items:center;margin-top:var(--s-2)}
-.mesa-linha{display:contents}
-.mesa-linha>.mut{font-weight:700;padding-right:var(--s-1)}
+.mesa-grade{display:grid;gap:6px;margin-top:var(--s-2)}
+/* rótulo de largura fixa: os botões das linhas ficam alinhados */
+.mesa-linha{display:flex;flex-wrap:wrap;align-items:center;gap:6px var(--s-2)}
+.mesa-linha>.mut{width:4.2em;font-weight:700}
 .mesa-grade .btn{margin-bottom:var(--press)}
 .passos{list-style:none;margin:var(--s-3) 0 0;padding:0;counter-reset:passo;display:grid;gap:6px}
 .passos li{counter-increment:passo;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-left:34px;position:relative;min-height:38px}
@@ -364,7 +367,7 @@ li.vez .ordem-lado{color:var(--petroleo-tx);font-weight:800}
 .opcao-uso{display:flex;gap:var(--s-3);justify-content:space-between;align-items:flex-start;padding:var(--s-3) 0 var(--s-3) var(--s-3);border-top:1px solid var(--perg-line);box-shadow:inset 3px 0 0 var(--cc,var(--line))}
 .usar-col>h3+.opcao-uso,.mais>summary+.opcao-uso{border-top:0}
 .opcao-txt{flex:1;min-width:0}
-.opcao-tit{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}
+.opcao-tit{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;padding-right:8px}
 .opcao-tit>.ic:first-child{color:var(--cc-tx);width:18px;height:18px}
 .opcao-tit b{font-size:16px}
 .opcao-meta{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
@@ -434,19 +437,20 @@ li.vez .ordem-lado{color:var(--petroleo-tx);font-weight:800}
 .origem p{margin:4px 0 0}
 details.vem>summary{font-size:17px}
 /* inventário: cada item com seu quadrado */
-.item-inv{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:var(--s-3);align-items:center;padding:var(--s-3) 0;border-top:1px solid var(--perg-line)}
+/* quadrado | texto; os botões ficam embaixo do texto (nunca espremem o nome) */
+.item-inv{display:grid;grid-template-columns:52px minmax(0,1fr);gap:var(--s-2) var(--s-3);align-items:start;padding:var(--s-3) 0;border-top:1px solid var(--perg-line)}
 .item-inv:first-of-type{border-top:0}
 .item-inv .slot{width:52px;height:52px}
 .item-inv .slot.eq{border:2px solid var(--petroleo);box-shadow:inset 0 3px 0 color-mix(in srgb,black 33%,transparent),0 0 0 2px color-mix(in srgb,var(--petroleo) 30%,transparent)}
-.item-inv .acoes-item{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.item-inv .acoes-item{grid-column:2;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .item-inv .acoes-item .btn{margin-bottom:var(--press)}
-@media(max-width:560px){.item-inv{grid-template-columns:52px minmax(0,1fr)}.item-inv .acoes-item{grid-column:1/-1;justify-content:flex-start}}
-.resumo-inv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-2)}
+.resumo-inv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--s-2)}
 .resumo-inv .stat input{width:90px;text-align:center}
 /* Preparar: seções como marcadores de livro */
 .sub-abas{display:flex;gap:var(--s-1);padding:4px;margin:var(--s-3) 0 0;border-radius:var(--rb);background:var(--soft);width:fit-content;max-width:100%;overflow-x:auto;border:1px solid var(--line)}
 .sub-abas button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;cursor:pointer;font:800 16px/1 var(--body);color:var(--mut);padding:10px 16px;border-radius:7px;white-space:nowrap}
 .sub-abas button .ic{width:17px;height:17px}
+@media(max-width:520px){.sub-abas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.sub-abas button{justify-content:center;padding:10px 4px;font-size:15px}.sub-abas button .ic{display:none}}
 .sub-abas button[aria-selected=true]{background:var(--petroleo);color:var(--on-petroleo);box-shadow:inset 0 -2px 0 var(--petroleo-sh)}
 .contas-ajuda{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px var(--s-2)}
 .contas-ajuda .btn{width:100%;justify-content:space-between;padding:0 6px 0 var(--s-3)}
@@ -548,17 +552,15 @@ details.vem>summary{font-size:17px}
    ===================================================================== */
 @media(min-width:1200px){
   .barra-heroi{display:none}
-  .livro{display:grid;grid-template-columns:minmax(0,1fr) 140px;align-items:start;padding-top:var(--s-4)}
-  .livro-cab{display:contents}
-  .capa{grid-column:1;grid-row:1;max-width:none;width:100%;margin:0 0 var(--s-6);padding:10px 10px 14px}
-  .pagina{padding:var(--s-5) var(--s-6) 160px}
-  /* marcadores saem da borda direita, presos na rolagem */
-  .marcadores{grid-column:2;grid-row:1;position:sticky;top:var(--s-7);flex-direction:column;align-items:flex-start;gap:var(--s-2);margin:var(--s-8) 0 0 -10px;padding:0;background:none;max-width:none}
-  .marcador{flex:none;width:140px;max-width:none;flex-direction:row;justify-content:flex-start;gap:var(--s-2);padding:12px 10px 12px 20px;margin:0;font-size:16px;
-    border:1px solid var(--perg-line);border-left:0;border-radius:0 12px 12px 0;box-shadow:0 3px 0 color-mix(in srgb,black 14%,transparent)}
-  .marcador .emb{width:24px;height:24px}
-  .marcador:hover{transform:translateX(4px)}
-  .marcador[aria-selected=true]{width:150px;margin:0 0 0 -10px;padding:14px 10px 14px 30px;border-color:var(--petroleo-sh)}
+  .livro{padding-top:var(--s-4)}
+  .capa{max-width:none;width:100%;margin:0 0 var(--s-6);padding:10px 10px 14px}
+  .pendoes{right:32px;gap:var(--s-2)}
+  .pendao-aba{width:84px}
+  .pendao-aba .pano{font-size:14px;padding:8px 4px 18px;gap:3px}
+  .pendao-aba .emb{width:24px;height:24px}
+  .pendao-aba[aria-selected=true] .pano{padding-bottom:34px}
+  .salvo{top:22px;left:34px}
+  .pagina{padding:var(--s-6) var(--s-6) 160px}
   .mesa-app{display:grid;grid-template-columns:340px minmax(0,1fr);gap:var(--s-6);max-width:1600px;margin:0 auto;padding:0 var(--s-6);align-items:start}
   .mesa-app>main{max-width:none;margin:0;padding:0 0 160px;min-width:0}
   .placa-heroi{display:block;position:sticky;top:var(--s-4);margin-top:var(--s-4);max-height:calc(100vh - 2 * var(--s-4));overflow-y:auto;padding:var(--s-4) var(--s-4) var(--s-4);scrollbar-width:thin}
