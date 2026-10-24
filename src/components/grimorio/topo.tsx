@@ -2,7 +2,7 @@
 
 import { R } from "@/lib/rpg";
 import { acoes } from "./acoes";
-import { Emb, Ico } from "./icons";
+import { Ico } from "./icons";
 import { useStore, type Aba } from "./store";
 import { PvControle } from "./pv-controle";
 import { Recursos, usoRestante } from "./recursos";

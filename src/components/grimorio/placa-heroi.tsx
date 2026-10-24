@@ -18,7 +18,7 @@ const PENDAO: Record<string, [string, string, string]> = { devocao: ["var(--petr
 export function PlacaHeroi() {
   const s = useStore(), A = acoes(s), c = s.C;
   if (!c) return null;
-  const ui = s.ui, max = R.maxPV(c), pct = Math.max(0, Math.min(100, Math.round((c.pvAtual / max) * 100)));
+  const max = R.maxPV(c), pct = Math.max(0, Math.min(100, Math.round((c.pvAtual / max) * 100)));
   const raca = R.raca(c), ant = R.ant(c), jur = c.juramento ? D.juramentos[c.juramento]!.nome.replace("Juramento ", "") : null;
   const ca = R.ca(c), pend = c.juramento ? PENDAO[c.juramento] : null;
   const xpAntes = D.xp[c.nivel - 1] ?? 0, xpProx = D.xp[c.nivel], xpPct = xpProx ? Math.max(0, Math.min(100, Math.round(((c.xp - xpAntes) / (xpProx - xpAntes)) * 100))) : 100;
