@@ -672,3 +672,4 @@ details.vem>summary{font-size:17px}
 .lembrete>.ic{width:15px;height:15px;vertical-align:-2px;color:var(--mostarda)}
 
 .usar-col>h3 .dica-eco{font-weight:600;font-family:var(--body)}
+@container (max-width:420px){.usar-col>h3 .dica-eco{display:none}}
