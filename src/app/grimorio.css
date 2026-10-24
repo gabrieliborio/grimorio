@@ -712,11 +712,11 @@ details.vem>summary{font-size:17px}
   .arma .arma-dados{grid-area:dados;margin:0;display:grid;grid-template-columns:44px minmax(0,1fr) 56px;gap:var(--s-2)}
   .arma .arma-props{grid-area:props;margin:0}
   .arma .arma-notas{grid-area:notas;margin:var(--s-1) 0 0}
-  .arma .botoes{grid-area:botoes;justify-self:end;margin:0;flex-wrap:nowrap}
+  .arma .botoes{grid-area:botoes;justify-self:end;justify-content:flex-end;margin:0;flex-wrap:wrap}
   .arma .mesa-d20{grid-area:mesa;justify-self:end;margin:0;text-align:right}
   .arma .mesa-d20[open]{grid-column:2/-1;grid-row:3;justify-self:stretch;text-align:left}
   .arma .passos{grid-area:passos;justify-self:start;max-width:680px;margin-top:var(--s-3);padding:var(--s-3) var(--s-4);border-radius:var(--r);background:color-mix(in srgb,white 35%,transparent)}
-  .arma .botoes .motivo{display:none}
+  .arma .botoes .motivo{flex-basis:100%;margin:2px 0 0;text-align:right;font-size:13px;line-height:1.3}
   .atacar-barra{flex-wrap:nowrap}
   .arma .arma-dados dd{flex-wrap:nowrap;white-space:nowrap}
 }

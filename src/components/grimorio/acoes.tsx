@@ -81,7 +81,11 @@ function criar(s: Store) {
   function chegouAVez(r: ReturnType<typeof Ini.passarVez> | null) {
     if (!r?.minha) return;
     if (!r.primeira) comecarMeuTurno();
-    else toast(<><Ico n="sword" /> Sua vez! Seu turno já está pronto: ação, ação bônus, movimento e reação livres.</>);
+    else {
+      // o app deixa atacar antes da sua vez (reação, ou o Mestre pediu): ao chegar, o turno volta zerado, sem contar uma rodada nova
+      C().turno = R.turnoVazio();
+      toast(<><Ico n="sword" /> Sua vez! Seu turno já está pronto: ação, ação bônus, movimento e reação livres.</>);
+    }
   }
 
   /** verifica a regra do ataque bônus e consome o ataque (ação, bônus ou reação) */

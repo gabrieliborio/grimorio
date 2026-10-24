@@ -71,8 +71,12 @@ try {
   await b.digitar(".ordem-add input[type=text]", "Goblin"); await b.digitar(".ordem-add input[type=number]", "15"); await b.clicarTexto("Adicionar", ".ordem-add button"); await b.esperar(400);
   ok((await b.js("[...document.querySelectorAll('.ordem-lista li .ordem-nome')].map(e=>e.textContent).join('|')")).startsWith("Goblin"), "Goblin (15) vem antes de você (12)");
   ok((await txt()).includes("vez de Goblin"), "começa a vez do Goblin");
+  // ataca antes da sua vez (o app deixa); ao chegar o seu primeiro turno, a ação tem de voltar
+  await b.clicarTexto("Acertei", ".arma .btn"); await b.esperar(500);
+  ok((await txt()).includes("Você já fez"), "o ataque fora da vez gastou a ação");
   await b.clicarTexto("Goblin terminou"); await b.esperar(500);
   ok((await txt()).includes("sua vez"), "depois do Goblin, é a sua vez");
+  ok(await b.js("[...document.querySelectorAll('.arma .botoes .btn')].some(e=>e.textContent.trim()==='Atacar'&&!e.disabled)"), "no seu primeiro turno dá para atacar de novo");
   // d20 rolado pela mesa (acerto garantido): o d20 do app pode dar 1 ou 20, que pulam o passo "Acertou?"
   await b.clicarTexto("Acertei", ".arma .btn"); await b.esperar(600);
   ok(await b.js("!!document.querySelector('.arma.ativa .passos')"), "passos do ataque dentro do cartão da arma");
