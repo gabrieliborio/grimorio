@@ -41,7 +41,7 @@ b,strong{font-weight:800}
 .capa::after{content:"";position:absolute;inset:calc(var(--borda) / 2 - 1px);border-radius:inherit;border:2px dashed var(--linha);pointer-events:none;z-index:-2;filter:drop-shadow(0 1px 0 color-mix(in srgb,black 55%,transparent))}
 .capa>*{position:relative}
 /* aviso de gravação: discreto, no canto da página */
-.salvo{position:absolute;z-index:4;bottom:calc(100% + 14px);right:14px;max-width:40%;text-align:right;display:inline-flex;align-items:center;gap:4px;font:italic 600 13px/1.2 var(--body);color:var(--mut)}
+.salvo{position:absolute;z-index:4;bottom:calc(100% + 14px);left:calc(var(--borda) + 6px);max-width:40%;text-align:left;display:inline-flex;align-items:center;gap:4px;font:italic 600 13px/1.2 var(--body);color:var(--mut)}
 .salvo.erro{color:var(--lacre-tx);font-style:normal;font-weight:800}
 .salvo .ic{width:15px;height:15px}
 /* página: papel com a borda das folhas empilhadas à direita e embaixo */

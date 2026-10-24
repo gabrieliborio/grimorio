@@ -29,7 +29,7 @@ export function Marcadores() {
 export function TituloCapa() {
   const s = useStore(), c = s.C, ui = s.ui;
   const salvo = { salvando: "Salvando…", erro: "Não salvou: faça outra mudança para tentar de novo", ok: "Tudo salvo", "": "" }[ui.nuvem];
-  return c && salvo ? <span className={`salvo ${ui.nuvem === "erro" ? "erro" : ""}`} role="status">{ui.nuvem === "erro" ? <Ico n="alert" /> : null}{salvo}</span> : null;
+  return c && salvo ? <span className={`salvo ${ui.nuvem === "erro" ? "erro" : ""}`} role="status">{ui.nuvem === "erro" ? <Ico n="alert" /> : ui.nuvem === "ok" ? <Ico n="check" /> : null}{salvo}</span> : null;
 }
 
 /** Celular: o essencial da ficha no alto, acima do livro, em todas as páginas. No desktop isso fica na placa do herói. */
