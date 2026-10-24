@@ -56,18 +56,24 @@ b,strong{font-weight:800}
 .abas-livro{pointer-events:none;position:absolute;bottom:100%;left:8px;right:10px;display:flex;gap:4px;align-items:flex-end}
 .aba-livro{pointer-events:auto;position:relative;z-index:-1;flex:1 1 0;max-width:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;padding:10px 4px 20px;margin:0 0 calc(var(--borda) * -1 - 8px);cursor:pointer;
   color:var(--perg-mut);font:800 13px/1.1 var(--body);
-  background:linear-gradient(var(--perg),var(--perg-2));border:1px solid var(--perg-line);border-bottom:0;border-radius:9px 9px 0 0;
-  box-shadow:inset 0 3px 0 var(--c);
-  transition:background var(--t),box-shadow var(--t),color var(--t)}
+  background-color:var(--perg-2);border:1px solid var(--perg-line);border-bottom:0;border-radius:9px 9px 0 0;
+  box-shadow:inset 0 3px 0 var(--c);-webkit-tap-highlight-color:transparent;
+  /* só cor, opacidade e altura mudam: a troca de página fica contínua, sem a aba encolher por baixo e mostrar o couro */
+  transition:background-color .22s var(--ease),color .22s,min-height .22s var(--ease),box-shadow .22s}
+/* inativas: o papel fica opaco (o couro e a costura não aparecem através dele); só o ícone e o nome ficam esmaecidos */
+.aba-livro>*{transition:opacity .22s}
+.aba-livro:not([aria-selected=true])>*{opacity:.6}
+.aba-livro:not([aria-selected=true]):hover>*{opacity:1}
 .aba-livro .ic{width:17px;height:17px;color:var(--c-tx)}
 /* sem pulo: no mouse a aba só clareia e engrossa o friso colorido */
-.aba-livro:not([aria-selected=true]):hover{color:var(--perg-ink);background:linear-gradient(var(--card),var(--perg));box-shadow:inset 0 5px 0 var(--c)}
+.aba-livro:not([aria-selected=true]):hover{color:var(--perg-ink);background-color:var(--perg);box-shadow:inset 0 5px 0 var(--c)}
 /* área de toque maior que a aba visível: sobe 12 px e passa 3 px para os lados (o toque não depende de acertar o papel) */
 .aba-livro:not([aria-selected=true])::before{content:"";position:absolute;inset:-12px -3px 0}
 .aba-livro:focus-visible{outline:3px solid var(--info);outline-offset:-3px}
-.aba-livro[aria-selected=true]{z-index:1;transform:none;margin-bottom:calc(var(--borda) * -1 - 1px);padding-bottom:14px;min-height:54px;color:var(--perg-ink);background:var(--card);
+/* ativa: a parte de baixo (8 px dentro da página) é recortada, então as laterais não riscam o papel; os filetes ficam logo acima do recorte */
+.aba-livro[aria-selected=true]{z-index:1;clip-path:inset(-14px -14px 8px -14px);min-height:54px;color:var(--perg-ink);background-color:var(--card);
   box-shadow:inset 0 4px 0 var(--c)}
-.aba-livro[aria-selected=true]::before,.aba-livro[aria-selected=true]::after{content:"";position:absolute;bottom:0;width:8px;height:8px;pointer-events:none}
+.aba-livro[aria-selected=true]::before,.aba-livro[aria-selected=true]::after{content:"";position:absolute;bottom:8px;width:8px;height:8px;pointer-events:none}
 .aba-livro[aria-selected=true]::before{right:100%;background:radial-gradient(circle at 0 0,transparent 6.5px,var(--perg-line) 6.5px,var(--perg-line) 7.5px,var(--card) 7.5px)}
 .aba-livro[aria-selected=true]::after{left:100%;background:radial-gradient(circle at 100% 0,transparent 6.5px,var(--perg-line) 6.5px,var(--perg-line) 7.5px,var(--card) 7.5px)}
 
@@ -607,10 +613,10 @@ details.vem>summary{font-size:17px}
 @media(min-width:1200px){
   .barra-heroi{display:none}
   .capa{--borda:16px;max-width:none;width:100%;margin:74px 0 var(--s-6)}
-  .abas-livro{left:8px;right:auto;gap:6px}
+  .abas-livro{left:auto;right:32px;gap:6px}
   .aba-livro{flex:none;width:auto;max-width:none;flex-direction:row;gap:8px;min-height:54px;padding:0 22px 14px;font-size:16px}
   .aba-livro .ic{width:19px;height:19px}
-  .aba-livro[aria-selected=true]{padding-bottom:14px;min-height:62px}
+  .aba-livro[aria-selected=true]{min-height:62px}
   .pagina{padding:var(--s-4) var(--s-6) 160px}
   .mesa-app{display:grid;grid-template-columns:340px minmax(0,1fr);gap:var(--s-6);max-width:1600px;margin:0 auto;padding:0 var(--s-6);align-items:start}
   .mesa-app>main{max-width:none;margin:0;padding:0 0 160px;min-width:0}
