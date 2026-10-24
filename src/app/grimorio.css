@@ -23,7 +23,7 @@ b,strong{font-weight:800}
 /* ---------- o livro: capa de couro, página de papel e abas de página no lugar do menu ---------- */
 .livro{position:relative;min-width:0}
 .livro-cab{position:sticky;top:0;z-index:40}
-.capa{position:relative;margin:54px auto var(--s-6);max-width:920px;padding:6px 6px 10px;border-radius:6px 12px 12px 6px;
+.capa{position:relative;isolation:isolate;margin:54px auto var(--s-6);max-width:920px;padding:6px 6px 10px;border-radius:6px 12px 12px 6px;
   background:radial-gradient(120% 60% at 30% 0%,color-mix(in srgb,var(--madeira) 40%,var(--couro)),var(--couro) 70%);
   box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--aro) 40%,transparent),0 3px 0 color-mix(in srgb,black 25%,transparent),0 14px 30px color-mix(in srgb,var(--couro) 30%,transparent)}
 .capa::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--grao);opacity:.25;mix-blend-mode:overlay;pointer-events:none}
@@ -34,23 +34,26 @@ b,strong{font-weight:800}
 .salvo .ic{width:15px;height:15px}
 /* página: papel com a borda das folhas empilhadas à direita e embaixo */
 .pagina{max-width:none;margin:0;min-height:70vh;padding:var(--s-3) var(--s-3) 160px;border-radius:3px 8px 8px 3px;
-  background:linear-gradient(90deg,color-mix(in srgb,var(--perg-line) 28%,transparent),transparent 22px),var(--card);
+  background:var(--card);
   box-shadow:2px 2px 0 var(--perg-2),4px 4px 0 var(--perg-line),6px 6px 0 var(--perg-2),7px 7px 0 var(--perg-line)}
-/* abas de página: orelhas de papel saindo da borda de cima do livro.
-   A da página aberta tem a cor da folha e atravessa a borda da capa; as outras são folhas de trás, entrando sob o couro. */
-.abas-livro{position:absolute;z-index:3;bottom:100%;left:10px;right:10px;display:flex;gap:4px;align-items:flex-end}
-.aba-livro{flex:1 1 0;max-width:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;padding:7px 4px 6px;margin:0;cursor:pointer;
+.pagina::after{content:"";position:absolute;left:0;top:0;bottom:0;width:22px;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,color-mix(in srgb,var(--perg-line) 28%,transparent),transparent);-webkit-mask-image:linear-gradient(transparent,#000 56px);mask-image:linear-gradient(transparent,#000 56px)}
+/* abas de página: divisórias de papel.
+   As inativas são folhas de trás: descem pela faixa de couro e entram atrás da página (z-index negativo dentro da capa).
+   A ativa é a própria folha: mesma cor, sobe da página sem emenda e abre em curva (filetes) nos dois lados. */
+.abas-livro{position:absolute;bottom:100%;left:10px;right:10px;display:flex;gap:4px;align-items:flex-end}
+.aba-livro{position:relative;z-index:-1;flex:1 1 0;max-width:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;padding:7px 4px 20px;margin:0 0 -14px;cursor:pointer;
   color:var(--perg-mut);font:800 13px/1.1 var(--body);
   background:linear-gradient(var(--perg),var(--perg-2));border:1px solid var(--perg-line);border-bottom:0;border-radius:9px 9px 0 0;
-  /* friso da cor da página no alto; sombra onde a folha entra sob a capa */
-  box-shadow:inset 0 3px 0 var(--c),inset 0 -7px 6px -5px color-mix(in srgb,var(--couro) 45%,transparent);
-  transform:translateY(5px);transition:transform var(--t) var(--ease),color var(--t)}
+  box-shadow:inset 0 3px 0 var(--c);
+  transition:transform var(--t) var(--ease),color var(--t)}
 .aba-livro .ic{width:17px;height:17px;color:var(--c-tx)}
-.aba-livro:hover{transform:translateY(1px);color:var(--perg-ink)}
+.aba-livro:hover{transform:translateY(-3px);color:var(--perg-ink)}
 .aba-livro:focus-visible{outline:3px solid var(--info);outline-offset:-3px}
-/* página aberta: mesma cor da folha, emendada nela (desce pela borda da capa) */
-.aba-livro[aria-selected=true]{z-index:1;transform:none;margin-bottom:-6px;padding-bottom:12px;min-height:54px;color:var(--perg-ink);background:var(--card);
-  box-shadow:inset 0 4px 0 var(--c),0 -2px 6px color-mix(in srgb,var(--couro) 18%,transparent)}
+.aba-livro[aria-selected=true]{z-index:1;transform:none;margin-bottom:-7px;padding-bottom:14px;min-height:54px;color:var(--perg-ink);background:var(--card);
+  box-shadow:inset 0 4px 0 var(--c)}
+.aba-livro[aria-selected=true]::before,.aba-livro[aria-selected=true]::after{content:"";position:absolute;bottom:0;width:8px;height:8px;pointer-events:none}
+.aba-livro[aria-selected=true]::before{right:100%;background:radial-gradient(circle at 0 0,transparent 6.5px,var(--perg-line) 6.5px,var(--perg-line) 7.5px,var(--card) 7.5px)}
+.aba-livro[aria-selected=true]::after{left:100%;background:radial-gradient(circle at 100% 0,transparent 6.5px,var(--perg-line) 6.5px,var(--perg-line) 7.5px,var(--card) 7.5px)}
 
 /* ---------- celular: o essencial da ficha numa faixa de couro, acima do livro ---------- */
 .barra-heroi{background:var(--couro);color:var(--on-placa);--tx:var(--on-placa);--mut:color-mix(in srgb,var(--on-placa) 70%,transparent);box-shadow:0 4px 10px color-mix(in srgb,black 25%,transparent)}
@@ -589,9 +592,9 @@ details.vem>summary{font-size:17px}
   .barra-heroi{display:none}
   .capa{max-width:none;width:100%;margin:74px 0 var(--s-6);padding:10px 10px 14px}
   .abas-livro{left:28px;right:auto;gap:6px}
-  .aba-livro{flex:none;width:auto;max-width:none;flex-direction:row;gap:8px;min-height:46px;padding:0 20px;font-size:16px}
+  .aba-livro{flex:none;width:auto;max-width:none;flex-direction:row;gap:8px;min-height:46px;padding:0 20px 14px;font-size:16px}
   .aba-livro .ic{width:19px;height:19px}
-  .aba-livro[aria-selected=true]{margin-bottom:-10px;padding-bottom:10px;min-height:60px}
+  .aba-livro[aria-selected=true]{margin-bottom:-11px;padding-bottom:14px;min-height:60px}
   .pagina{padding:var(--s-4) var(--s-6) 160px}
   .mesa-app{display:grid;grid-template-columns:340px minmax(0,1fr);gap:var(--s-6);max-width:1600px;margin:0 auto;padding:0 var(--s-6);align-items:start}
   .mesa-app>main{max-width:none;margin:0;padding:0 0 160px;min-width:0}
