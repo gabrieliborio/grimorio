@@ -24,10 +24,12 @@ function ItemInv({ i }: { i: Item }) {
     const ap = R.ataquePartes(c, i), dp = R.danoPartes(c, i), W = R.arma(i.ref)!;
     extra = (
       <>
-        <div className="peq mut">
-          Acerto {sn(ap.total)} <Ix k={`atq:${i.id}`} /> Dano {dp.dados[0]?.dado} {sn(dp.fixos.reduce((t, f) => t + Number(f[1]), 0))} {dp.tipo} <Ix k={`dano:${i.id}`} />
-        </div>
-        <div className="peq mut">Alcance {R.faixa(W)}. {R.propriedades(W).join(", ")}. Ocupa {R.maosItem(i)} mão(s).</div>
+        <dl className="arma-dados">
+          <div><dt>Acerto</dt><dd><button type="button" className="num" onClick={() => s.abrirModal(`atq:${i.id}`)} title="Como o bônus é calculado">{sn(ap.total)}</button></dd></div>
+          <div><dt>Dano</dt><dd><button type="button" className="num" onClick={() => s.abrirModal(`dano:${i.id}`)} title="Como o dano é calculado">{dp.dados[0]?.dado} {sn(dp.fixos.reduce((t, f) => t + Number(f[1]), 0))}</button> <span className="peq mut">{dp.tipo}</span></dd></div>
+          <div><dt>Alcance</dt><dd>{R.faixa(W)}</dd></div>
+        </dl>
+        <div className="peq mut">{R.propriedades(W).join(", ")}. Ocupa {R.maosItem(i)} {R.maosItem(i) === 1 ? "mão" : "mãos"}.</div>
         {c.estilo === "duelismo" && i.eq && W.c && R.maosItem(i) === 1 && R.equipados(c, "arma").length > 1 && (
           <div className="motivo">Duelismo desligado: você empunha outra arma. Guarde-a para ganhar +2 de dano.</div>
         )}
@@ -40,7 +42,7 @@ function ItemInv({ i }: { i: Item }) {
   }
   if (i.tipo === "escudo") extra = <div className="peq mut">+2 na CA (ocupa uma mão)</div>;
   return (
-    <div className="item-inv">
+    <div className={`item-inv ${extra ? "com-extra" : ""}`}>
       <span className={`slot ${i.eq ? "eq" : ""}`} title={i.eq ? "Equipado" : undefined}><Emb n={embItem(i)} />{i.qtd > 1 ? <span className="qtd">{i.qtd}</span> : null}</span>
       <div>
         <b>{i.nome}</b> {i.eq ? <Chip c="sel">equipado</Chip> : null}{i.valor ? <Chip c="valor">{i.valor.toLocaleString("pt-BR")} po{i.qtd > 1 ? ` cada (${(i.valor * i.qtd).toLocaleString("pt-BR")} po)` : ""}</Chip> : null}{extra}

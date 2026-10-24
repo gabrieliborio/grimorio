@@ -454,15 +454,16 @@ details.vem>summary{font-size:17px}
 .item-inv:first-of-type{border-top:0}
 .item-inv .slot{width:52px;height:52px}
 .item-inv .slot.eq{border:2px solid var(--petroleo);box-shadow:inset 0 3px 0 color-mix(in srgb,black 33%,transparent),0 0 0 2px color-mix(in srgb,var(--petroleo) 30%,transparent)}
-.item-inv .acoes-item{grid-column:2;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.item-inv .acoes-item{grid-column:2;margin-top:var(--s-1);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 /* painel largo: nome e botões na mesma linha, quadrado menor (o item comum ocupa uma linha só) */
 .painel:has(.item-inv){container-type:inline-size}
+/* só o item simples (sem números) cabe em uma linha; arma e armadura mantêm os botões embaixo do texto */
 @container (min-width:460px){
-  .item-inv{grid-template-columns:44px minmax(0,1fr) auto;align-items:center;padding:var(--s-2) 0}
-  .item-inv .slot{width:44px;height:44px}
-  .item-inv .slot .emb{width:24px;height:24px}
-  .item-inv .acoes-item{grid-column:3;flex-wrap:nowrap}
-  .item-inv .acoes-item .btn{min-height:34px;margin-bottom:var(--press)}
+  .item-inv:not(.com-extra){grid-template-columns:44px minmax(0,1fr) auto;align-items:center;padding:var(--s-2) 0}
+  .item-inv:not(.com-extra) .slot{width:44px;height:44px}
+  .item-inv:not(.com-extra) .slot .emb{width:24px;height:24px}
+  .item-inv:not(.com-extra) .acoes-item{grid-column:3;flex-wrap:nowrap}
+  .item-inv:not(.com-extra) .acoes-item .btn{min-height:34px;margin-bottom:var(--press)}
 }
 .item-inv .acoes-item .btn{margin-bottom:var(--press)}
 .resumo-inv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--s-2)}
