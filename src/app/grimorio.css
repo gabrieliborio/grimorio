@@ -703,7 +703,7 @@ details.vem>summary{font-size:17px}
 .armas-grade{display:grid;gap:0 var(--s-6)}
 .usar-pilha{display:grid;gap:var(--s-4);align-content:start}
 /* Atacar: armas e rolagem à esquerda, "quando acertar" à direita (a leitura segue o golpe); estreito, empilha */
-.atacar-corpo{display:grid;gap:var(--s-4)}
+.atacar-corpo{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-4)}
 .atacar-corpo>.usar-acerto{align-self:start}
 @container (min-width:560px) and (max-width:759px){.armas-grade{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
 @container (min-width:760px){.atacar-corpo{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:var(--s-6)}.atacar-corpo>.usar-acerto{margin-top:var(--s-4)}}
