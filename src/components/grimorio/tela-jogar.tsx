@@ -347,21 +347,26 @@ function LinhaOpcao({ o }: { o: Opcao }) {
   );
 }
 
+/** O que vale ao acertar (não gasta ação): fica ao lado das armas, no painel Atacar. */
+function QuandoAcertar() {
+  const s = useStore(), acerto = opcoes(s).filter((o) => o.eco === "acerto");
+  if (!acerto.length) return null;
+  return (
+    <aside className="usar-acerto" aria-label="Quando acertar">
+      <h3><span className="hex sm c-lacre"><Ico n="flame" /></span> Quando acertar <span className="peq mut">sem gastar ação</span></h3>
+      {acerto.map((o) => <LinhaOpcao key={o.id} o={o} />)}
+    </aside>
+  );
+}
+
 function UsarAgora() {
   const s = useStore(), c = s.C!, filtro = s.ui.filtroCat, t = c.turno;
   const todas = opcoes(s), vis = todas.filter((o) => filtro === "todas" || o.cat === filtro);
   const conta = (k: Cat) => todas.filter((o) => o.cat === k).length;
   const passivas = R.caracteristicas(c).filter((f) => f.tipo === "passiva").map((f) => (f.id === "estilo" && c.estilo ? D.estilos[c.estilo]!.nome : f.nome));
   const COLS: [Exclude<Eco, "acerto">, string, string][] = [["acao", "Com a ação", "sword"], ["bonus", "Com a ação bônus", "spark"], ["reacao", "Com a reação", "loop"]];
-  // duas colunas de altura parecida: a ação (a lista mais longa) | ação bônus, quando acertar e reação empilhadas
+  // duas colunas de altura parecida: a ação (a lista mais longa) | ação bônus e reação empilhadas; "quando acertar" fica no Atacar
   const DICA: Record<string, string> = { bonus: "antes de atacar", acao: "o ataque", reacao: "fora do seu turno" };
-  const acerto = vis.filter((o) => o.eco === "acerto");
-  const blocoAcerto = acerto.length > 0 && (
-    <div key="acerto" className="usar-acerto">
-      <h3><span className="hex sm c-lacre"><Ico n="flame" /></span> Quando acertar <span className="peq mut">depois do ataque, sem gastar ação</span></h3>
-      {acerto.map((o) => <LinhaOpcao key={o.id} o={o} />)}
-    </div>
-  );
   return (
     <Painel titulo="O que usar agora" cor="musgo" cls="usar">
       <div className="filtros" role="group" aria-label="Mostrar só uma finalidade">
@@ -393,7 +398,7 @@ function UsarAgora() {
               )}
             </div>
           );
-        }); return <>{blocos[0]}<div className="usar-pilha">{blocos[1]}{blocoAcerto}{blocos[2]}</div></>; })()}
+        }); return <>{blocos[0]}<div className="usar-pilha">{blocos[1]}{blocos[2]}</div></>; })()}
       </div>
       {passivas.length > 0 && <p className="sempre peq"><Ico n="shield" /> <b>Sempre ativo:</b> {passivas.join(", ")}. O app já soma nos números; detalhes na Ficha.</p>}
     </Painel>
@@ -430,14 +435,19 @@ export function TelaJogar() {
             <Ix k="vant" />
           </label>
         </div>
-        <div className="armas-grade">
-          {armas.length ? armas.map((i) => <CardArma key={i.id} id={String(i.id)} />) : <p className="mut peq">Nenhuma arma em mãos. Equipe uma em Preparar, na parte de Equipamento.</p>}
-          <CardArma id="des" />
-        </div>
-        <div className="rolar">
-          <span className="hex sm"><Emb n="d20" /></span>
-          <input type="text" placeholder="ex.: 2d6+3" value={ui.rolEx} onChange={(e) => s.atualizarUi({ rolEx: e.target.value })} onKeyDown={(e) => e.key === "Enter" && A.rolar()} aria-label="Rolagem de dados (ex.: 1d20+5)" />
-          <button type="button" className="btn sm" onClick={A.rolar}>Rolar dados</button>
+        <div className="atacar-corpo">
+          <div>
+            <div className="armas-grade">
+              {armas.length ? armas.map((i) => <CardArma key={i.id} id={String(i.id)} />) : <p className="mut peq">Nenhuma arma em mãos. Equipe uma em Preparar, na parte de Equipamento.</p>}
+              <CardArma id="des" />
+            </div>
+            <div className="rolar">
+              <span className="hex sm"><Emb n="d20" /></span>
+              <input type="text" placeholder="ex.: 2d6+3" value={ui.rolEx} onChange={(e) => s.atualizarUi({ rolEx: e.target.value })} onKeyDown={(e) => e.key === "Enter" && A.rolar()} aria-label="Rolagem de dados (ex.: 1d20+5)" />
+              <button type="button" className="btn sm" onClick={A.rolar}>Rolar dados</button>
+            </div>
+          </div>
+          <QuandoAcertar />
         </div>
       </Painel>
       <UsarAgora />
