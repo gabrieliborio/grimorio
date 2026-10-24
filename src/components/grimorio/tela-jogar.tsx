@@ -436,18 +436,18 @@ export function TelaJogar() {
           </label>
         </div>
         <div className="atacar-corpo">
-          <div>
-            <div className="armas-grade">
-              {armas.length ? armas.map((i) => <CardArma key={i.id} id={String(i.id)} />) : <p className="mut peq">Nenhuma arma em mãos. Equipe uma em Preparar, na parte de Equipamento.</p>}
-              <CardArma id="des" />
-            </div>
+          <div className="armas-grade">
+            {armas.length ? armas.map((i) => <CardArma key={i.id} id={String(i.id)} />) : <p className="mut peq">Nenhuma arma em mãos. Equipe uma em Preparar, na parte de Equipamento.</p>}
+            <CardArma id="des" />
+          </div>
+          <div className="atacar-lado">
+            <QuandoAcertar />
             <div className="rolar">
               <span className="hex sm"><Emb n="d20" /></span>
               <input type="text" placeholder="ex.: 2d6+3" value={ui.rolEx} onChange={(e) => s.atualizarUi({ rolEx: e.target.value })} onKeyDown={(e) => e.key === "Enter" && A.rolar()} aria-label="Rolagem de dados (ex.: 1d20+5)" />
               <button type="button" className="btn sm" onClick={A.rolar}>Rolar dados</button>
             </div>
           </div>
-          <QuandoAcertar />
         </div>
       </Painel>
       <UsarAgora />
