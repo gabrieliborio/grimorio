@@ -15,9 +15,10 @@ export function Marcadores() {
   if (!c) return null;
   return (
     <nav className="pendoes" role="tablist" aria-label="Páginas do grimório">
+      <span className="pendoes-vara" aria-hidden="true" />
       {ABAS.map(([k, n, e, cor]) => (
         <button key={k} type="button" className={`pendao-aba c-${cor}`} role="tab" aria-selected={ui.aba === k} onClick={() => A.aba(k)}>
-          <span className="vara" /><span className="pano"><Emb n={e} /><b>{n}</b></span>
+          <span className="pano"><Emb n={e} /><b>{n}</b></span>
         </button>
       ))}
     </nav>
