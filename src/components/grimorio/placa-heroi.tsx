@@ -33,7 +33,7 @@ export function PlacaHeroi() {
         </div>
         {pend && (
           <button type="button" className="ph-pendao" style={{ ["--c" as string]: pend[0], ["--c-on" as string]: pend[1] }} onClick={() => s.abrirModal(`jur:${c.juramento}`)} title={D.juramentos[c.juramento!]!.nome}>
-            <span className="fita a" /><span className="fita b" /><span className="selo"><Emb n={pend[2]} /></span>
+            <span className="selo"><Emb n={pend[2]} /></span>
           </button>
         )}
       </header>
