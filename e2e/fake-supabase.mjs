@@ -47,15 +47,15 @@ http.createServer(async (req, res) => {
     }
     const b = await corpo(req), rep = (req.headers.prefer || "").includes("return=representation");
     if (req.method === "POST") {
-      const novo = { id: `p${tab.length + 1}`, user_id: USER.id, criado_em: new Date().toISOString(), atualizado_em: new Date().toISOString(), ...b };
+      const novo = { id: nome === "rpg_versoes" ? seqVersao++ : `p${tab.length + 1}`, user_id: USER.id, criado_em: new Date().toISOString(), atualizado_em: new Date().toISOString(), ...b };
       tab.push(novo); return rep ? json(res, 201, [novo]) : json(res, 201, undefined);
     }
     if (req.method === "PATCH") {
       const alvo = tab.filter(ok);
       for (const r of alvo) {
         if (nome === "rpg_personagens" && b.dados && JSON.stringify(b.dados) !== JSON.stringify(r.dados)) {
-          const recente = tabelas.rpg_versoes.some((v) => v.personagem_id === r.id && Date.now() - Date.parse(v.criado_em) < 5 * 60 * 1000);
-          if (!recente) tabelas.rpg_versoes.push({ id: seqVersao++, personagem_id: r.id, user_id: r.user_id, nome: r.nome, nivel: r.nivel, dados: r.dados, criado_em: new Date().toISOString() });
+          const recente = tabelas.rpg_versoes.some((v) => v.personagem_id === r.id && !v.favorita && Date.now() - Date.parse(v.criado_em) < 5 * 60 * 1000);
+          if (!recente) tabelas.rpg_versoes.push({ id: seqVersao++, personagem_id: r.id, user_id: r.user_id, nome: r.nome, nivel: r.nivel, dados: r.dados, favorita: false, rotulo: null, criado_em: new Date().toISOString() });
         }
         Object.assign(r, b, { atualizado_em: new Date().toISOString() });
       }

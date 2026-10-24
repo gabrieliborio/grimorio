@@ -29,6 +29,8 @@ export interface Versao {
   nivel: number;
   pv: number;
   itens: number;
+  favorita?: boolean;
+  rotulo?: string | null;
 }
 
 export interface Ui {
@@ -50,6 +52,8 @@ export interface Ui {
   manual: number;
   nuvem: "" | "salvando" | "ok" | "erro";
   versoes: Versao[] | null;
+  /** o banco ainda não tem a migration 004: o histórico funciona, sem favoritas */
+  semFavoritas: boolean;
   /** valor digitado nos campos de dano/cura, rolagem e Cura pelas Mãos */
   pvN: string;
   /** estado dos PV antes da última mudança, para o Desfazer do aviso */
@@ -83,7 +87,7 @@ export const criaDef = (): CriaState => ({
 
 export const uiInicial = (): Ui => ({
   aba: "jogar", prep: false, lv: {}, smiteSlot: 0, mau: false, mag: false, alvo: { marcado: false, voto: false }, dificil: false,
-  cast: null, cdConc: 0, ultDano: 0, cria: null, filtro: "todas", pos: null, manual: 0, nuvem: "", versoes: null, pvN: "", pvAntes: null, rolEx: "1d20", curaPts: "", pvRapido: false, filtroCat: "todas", sub: "magias", nivelAberto: false, painelRec: false,
+  cast: null, cdConc: 0, ultDano: 0, cria: null, filtro: "todas", pos: null, manual: 0, nuvem: "", versoes: null, semFavoritas: false, pvN: "", pvAntes: null, rolEx: "1d20", curaPts: "", pvRapido: false, filtroCat: "todas", sub: "magias", nivelAberto: false, painelRec: false,
 });
 
 /**
@@ -183,6 +187,14 @@ export class Store {
     this.gravando = false;
     this.render();
     if (this.sujo && this.ui.nuvem === "ok") void this.enviar();
+  }
+
+  /** grava já (sem esperar o atraso) e só volta quando o banco tem a ficha de agora */
+  async gravarAgora() {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+    while (this.gravando) await new Promise((r) => setTimeout(r, 50));
+    await this.enviar();
   }
 
   /** usado ao importar/restaurar/apagar: cancela gravações pendentes do personagem anterior */

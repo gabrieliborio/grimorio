@@ -696,11 +696,29 @@ function criar(s: Store) {
     async verVersoes() {
       const resp = await fetch("/api/personagem/versoes");
       if (!resp.ok) return toast("Não consegui ler o histórico.", "lacre", "alert");
-      ui.versoes = ((await resp.json()) as { versoes: NonNullable<typeof ui.versoes> }).versoes;
+      const r = (await resp.json()) as { versoes: NonNullable<typeof ui.versoes>; precisaMigration?: boolean };
+      ui.versoes = r.versoes;
+      ui.semFavoritas = !!r.precisaMigration;
       s.render();
+    },
+    /** guarda a ficha como está agora numa versão favorita (com um nome opcional) */
+    async guardarFavorita(rotulo: string) {
+      await s.gravarAgora(); // o banco precisa ter a ficha de agora, não a de 0,4 s atrás
+      const resp = await fetch("/api/personagem/versoes", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ rotulo }) });
+      if (!resp.ok) return toast(((await resp.json().catch(() => null)) as { error?: string } | null)?.error ?? "Não consegui guardar a versão.", "lacre", "alert");
+      toast(<><Ico n="star" /> Versão favorita guardada{rotulo.trim() ? `: ${rotulo.trim()}` : ""}. Restaure por Ajuda → Histórico de versões.</>, "mostarda", "star");
+      await A.verVersoes();
+    },
+    async favoritar(id: number, favorita: boolean) {
+      const resp = await fetch(`/api/personagem/versoes/${id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ favorita }) });
+      if (!resp.ok) return toast(((await resp.json().catch(() => null)) as { error?: string } | null)?.error ?? "Não consegui marcar.", "lacre", "alert");
+      await A.verVersoes();
     },
     async restaurar(id: number) {
       if (!confirm("Voltar o personagem para esta versão? O estado atual vira uma versão no histórico.")) return;
+      // ponto de segurança: o estado de agora fica guardado mesmo que já exista uma cópia automática recente
+      await s.gravarAgora();
+      await fetch("/api/personagem/versoes", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ favorita: false, rotulo: "Antes de restaurar" }) }).catch(() => null);
       const resp = await fetch(`/api/personagem/versoes/${id}`);
       if (!resp.ok) return toast("Não consegui restaurar.", "lacre", "alert");
       s.cancelarGravacao();

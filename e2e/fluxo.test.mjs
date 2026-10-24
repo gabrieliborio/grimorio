@@ -105,8 +105,23 @@ try {
   await b.clicarTexto("Entendi", "[role=dialog] button"); await b.esperar(300);
   ok((await txt()).includes("Percepção passiva") && (await txt()).includes("Idiomas") && (await txt()).includes("Comum, Élfico"), "Ficha mostra sentidos, proficiências e idiomas");
   ok((await txt()).includes("Características") && (await txt()).includes("Origem"), "Ficha reúne características e origem");
+  // versão favorita: guarda a ficha de agora, muda a ficha e volta para a favorita
+  await aba("Ajuda");
+  await b.digitar("input[aria-label='Nome da versão favorita']", "Antes do nível 5");
+  await b.clicarTexto("Guardar a ficha de agora"); await b.esperar(1500);
+  const fav = (await banco()).rpg_versoes.find((v) => v.favorita);
+  ok(!!fav && fav.rotulo === "Antes do nível 5", "guarda a ficha de agora como favorita, com nome");
+  const nInv = fav.dados.inv.length;
+  await aba("Preparar"); await b.clicarTexto("Equipamento", ".sub-abas button"); await b.clicarTexto("Adicionar", ".add-item .btn"); await b.esperar(1200);
+  ok((await banco()).rpg_personagens[0].dados.inv.length > nInv, "a ficha mudou depois de guardar a favorita");
+  await aba("Ajuda"); b.js("window.confirm=()=>true");
+  await b.clicarTexto("Restaurar", ".item.versao.fav button"); await b.esperar(1800);
+  ok((await banco()).rpg_personagens[0].dados.inv.length === nInv, "restaurar a favorita devolve a ficha daquele momento");
+  ok((await banco()).rpg_versoes.some((v) => !v.favorita && v.rotulo === "Antes de restaurar"), "restaurar guarda antes o estado de agora");
   await aba("Ajuda"); await b.clicarTexto("Ver versões"); await b.esperar(800);
   ok((await txt()).includes("itens no inventário"), "histórico lista versões");
+  await b.js("document.querySelector('.item.versao.fav .estrela').click()"); await b.esperar(1000);
+  ok(!(await banco()).rpg_versoes.some((v) => v.favorita), "estrela de novo tira dos favoritos");
   const antes = (await banco()).rpg_personagens[0].dados.inv.length;
   b.js("window.confirm=()=>true"); await b.clicarTexto("Restaurar"); await b.esperar(1500);
   const depois = (await banco()).rpg_personagens[0].dados.inv.length;

@@ -296,6 +296,7 @@ const GUIA_ESCRITO = "https://claude.ai/artifact/X7b3Jn5QfeeQv6uwcuxuxh";
 
 export function TelaAjuda() {
   const s = useStore(), A = acoes(s), c = s.C!, ui = s.ui;
+  const [favNome, setFavNome] = useState("");
   const contas = CHAVES_SIMPLES.filter((k) => k !== "aura" || c.nivel >= 6);
   return (
     <>
@@ -335,18 +336,28 @@ export function TelaAjuda() {
             </div>
           </Painel>
           <Painel titulo="Histórico de versões" cor="petroleo">
-            <p className="peq mut">O banco guarda uma cópia do personagem antes das mudanças (no máximo uma a cada 5 minutos). Se apagar algo sem querer, restaure uma versão antiga.</p>
+            <p className="peq mut">Marque uma versão com a estrela para guardar um ponto de volta: ela não é apagada nunca. As cópias automáticas (antes das mudanças, no máximo uma a cada 5 minutos) aparecem abaixo.</p>
+            <form className="fav-nova" onSubmit={(e) => { e.preventDefault(); void A.guardarFavorita(favNome); setFavNome(""); }}>
+              <input type="text" maxLength={60} placeholder="Nome (ex.: Antes do nível 5)" value={favNome} onChange={(e) => setFavNome(e.target.value)} aria-label="Nome da versão favorita" />
+              <button type="submit" className="btn c-mostarda"><Ico n="star" /> Guardar a ficha de agora</button>
+            </form>
             {!ui.versoes ? (
               <button type="button" className="btn" onClick={() => void A.verVersoes()}>Ver versões</button>
-            ) : !ui.versoes.length ? (
-              <p className="peq">Ainda não há versões antigas.</p>
             ) : (
-              ui.versoes.map((x) => (
-                <div key={x.id} className="item">
-                  <div><b>{new Date(x.criado_em).toLocaleString("pt-BR")}</b><div className="peq mut">nível {x.nivel}, PV {x.pv}, {x.itens} itens no inventário</div></div>
-                  <button type="button" className="btn sm" onClick={() => void A.restaurar(x.id)}>Restaurar</button>
-                </div>
-              ))
+              <>
+                {ui.semFavoritas && <p className="peq motivo"><Ico n="lock" /> Para favoritar, rode a migration 004 no Supabase (veja supabase/LEIA-ME.md). O histórico continua funcionando.</p>}
+                {!ui.versoes.length && <p className="peq">Ainda não há versões.</p>}
+                {ui.versoes.map((x) => (
+                  <div key={x.id} className={`item versao ${x.favorita ? "fav" : ""}`}>
+                    <button type="button" className="estrela" aria-pressed={!!x.favorita} disabled={ui.semFavoritas} title={x.favorita ? "Tirar dos favoritos" : "Marcar como favorita"} aria-label={x.favorita ? "Tirar dos favoritos" : "Marcar como favorita"} onClick={() => void A.favoritar(x.id, !x.favorita)}><Ico n="star" /></button>
+                    <div>
+                      <b>{x.rotulo || new Date(x.criado_em).toLocaleString("pt-BR")}</b>
+                      <div className="peq mut">{x.rotulo ? `${new Date(x.criado_em).toLocaleString("pt-BR")}, ` : ""}nível {x.nivel}, PV {x.pv}, {x.itens} itens no inventário</div>
+                    </div>
+                    <button type="button" className="btn sm" onClick={() => void A.restaurar(x.id)}>Restaurar</button>
+                  </div>
+                ))}
+              </>
             )}
           </Painel>
         </div>

@@ -11,9 +11,10 @@ export type Database = {
         Relationships: [];
       };
       rpg_versoes: {
-        Row: { id: number; personagem_id: string; user_id: string | null; nome: string | null; nivel: number | null; dados: Personagem; criado_em: string };
-        Insert: never;
-        Update: never;
+        Row: { id: number; personagem_id: string; user_id: string | null; nome: string | null; nivel: number | null; dados: Personagem; criado_em: string; favorita: boolean; rotulo: string | null };
+        // o gatilho grava as cópias automáticas; o app só insere as guardadas por você (favoritas ou pontos de segurança)
+        Insert: { personagem_id: string; nome: string | null; nivel: number | null; dados: Personagem; favorita: boolean; rotulo: string | null };
+        Update: { favorita?: boolean; rotulo?: string | null };
         Relationships: [];
       };
     };

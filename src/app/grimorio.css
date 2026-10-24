@@ -730,3 +730,16 @@ details.vem>summary{font-size:17px}
 @container (min-width:740px){
   .usar-cols{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 }
+
+/* histórico: versões favoritas (estrela) e o campo para guardar a ficha de agora */
+.fav-nova{display:flex;flex-wrap:wrap;gap:var(--s-2);margin:var(--s-3) 0 var(--s-2)}
+.fav-nova input{flex:1 1 200px;min-width:0}
+.fav-nova .btn{margin:0}
+.item.versao{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s-3);padding-left:var(--s-2);padding-right:var(--s-2)}
+.item.versao.fav{background:color-mix(in srgb,var(--mostarda) 12%,transparent);border-radius:var(--r)}
+.estrela{display:grid;place-items:center;width:44px;height:44px;margin:-6px 0;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;color:var(--mut)}
+.estrela .ic{width:24px;height:24px}
+.estrela:hover:not(:disabled){color:var(--mostarda-tx)}
+.estrela[aria-pressed=true]{color:var(--mostarda-tx)}
+.estrela[aria-pressed=true] .ic{fill:var(--mostarda)}
+.estrela:disabled{opacity:.4;cursor:not-allowed}
