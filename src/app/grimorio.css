@@ -23,10 +23,22 @@ b,strong{font-weight:800}
 /* ---------- o livro: capa de couro, página de papel e abas de página no lugar do menu ---------- */
 .livro{position:relative;min-width:0}
 .livro-cab{position:sticky;top:0;z-index:40}
-.capa{position:relative;isolation:isolate;margin:54px auto var(--s-6);max-width:920px;padding:6px 6px 10px;border-radius:6px 12px 12px 6px;
-  background:radial-gradient(120% 60% at 30% 0%,color-mix(in srgb,var(--madeira) 40%,var(--couro)),var(--couro) 70%);
-  box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--aro) 40%,transparent),0 3px 0 color-mix(in srgb,black 25%,transparent),0 14px 30px color-mix(in srgb,var(--couro) 30%,transparent)}
-.capa::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--grao);opacity:.25;mix-blend-mode:overlay;pointer-events:none}
+/* capa: couro granulado com costura de linha dourada, cantoneiras de latão e vinco da lombada.
+   --borda é a largura do couro à vista em volta da folha; as abas se medem por ela. */
+.capa{--borda:10px;--linha:color-mix(in srgb,var(--aro) 62%,transparent);position:relative;isolation:isolate;margin:54px auto var(--s-6);max-width:920px;padding:var(--borda) var(--borda) calc(var(--borda) + 6px);border-radius:7px 14px 14px 7px;
+  background:
+    linear-gradient(135deg,#E8C275,#B98A2E 60%,transparent 60%) top left/30px 30px no-repeat,
+    linear-gradient(225deg,#E8C275,#B98A2E 60%,transparent 60%) top right/30px 30px no-repeat,
+    linear-gradient(45deg,#E8C275,#B98A2E 60%,transparent 60%) bottom left/30px 30px no-repeat,
+    linear-gradient(315deg,#E8C275,#B98A2E 60%,transparent 60%) bottom right/30px 30px no-repeat,
+    linear-gradient(90deg,color-mix(in srgb,black 38%,transparent),transparent 6px,color-mix(in srgb,black 30%,transparent) 15px,color-mix(in srgb,white 7%,transparent) 17px,transparent 22px),
+    radial-gradient(120% 70% at 28% 0%,color-mix(in srgb,var(--madeira) 46%,var(--couro)),var(--couro) 68%);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,white 14%,transparent),inset 0 -2px 0 color-mix(in srgb,black 40%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--aro) 38%,transparent),0 3px 0 color-mix(in srgb,black 30%,transparent),0 16px 32px color-mix(in srgb,var(--couro) 34%,transparent)}
+/* poros do couro */
+.capa::before{content:"";position:absolute;inset:0;z-index:-3;border-radius:inherit;pointer-events:none;opacity:.55;mix-blend-mode:multiply;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 -.28'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* costura: linha tracejada dourada, a meio do couro */
+.capa::after{content:"";position:absolute;inset:calc(var(--borda) / 2 - 1px);border-radius:inherit;border:2px dashed var(--linha);pointer-events:none;z-index:-2;filter:drop-shadow(0 1px 0 color-mix(in srgb,black 55%,transparent))}
 .capa>*{position:relative}
 /* aviso de gravação: discreto, no canto da página */
 .salvo{position:absolute;z-index:4;bottom:calc(100% + 14px);right:14px;max-width:40%;text-align:right;display:inline-flex;align-items:center;gap:4px;font:italic 600 13px/1.2 var(--body);color:var(--mut)}
@@ -41,7 +53,7 @@ b,strong{font-weight:800}
    As inativas são folhas de trás: descem pela faixa de couro e entram atrás da página (z-index negativo dentro da capa).
    A ativa é a própria folha: mesma cor, sobe da página sem emenda e abre em curva (filetes) nos dois lados. */
 .abas-livro{position:absolute;bottom:100%;left:10px;right:10px;display:flex;gap:4px;align-items:flex-end}
-.aba-livro{position:relative;z-index:-1;flex:1 1 0;max-width:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;padding:7px 4px 20px;margin:0 0 -14px;cursor:pointer;
+.aba-livro{position:relative;z-index:-1;flex:1 1 0;max-width:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;padding:7px 4px 20px;margin:0 0 calc(var(--borda) * -1 - 8px);cursor:pointer;
   color:var(--perg-mut);font:800 13px/1.1 var(--body);
   background:linear-gradient(var(--perg),var(--perg-2));border:1px solid var(--perg-line);border-bottom:0;border-radius:9px 9px 0 0;
   box-shadow:inset 0 3px 0 var(--c);
@@ -49,7 +61,7 @@ b,strong{font-weight:800}
 .aba-livro .ic{width:17px;height:17px;color:var(--c-tx)}
 .aba-livro:hover{transform:translateY(-3px);color:var(--perg-ink)}
 .aba-livro:focus-visible{outline:3px solid var(--info);outline-offset:-3px}
-.aba-livro[aria-selected=true]{z-index:1;transform:none;margin-bottom:-7px;padding-bottom:14px;min-height:54px;color:var(--perg-ink);background:var(--card);
+.aba-livro[aria-selected=true]{z-index:1;transform:none;margin-bottom:calc(var(--borda) * -1 - 1px);padding-bottom:14px;min-height:54px;color:var(--perg-ink);background:var(--card);
   box-shadow:inset 0 4px 0 var(--c)}
 .aba-livro[aria-selected=true]::before,.aba-livro[aria-selected=true]::after{content:"";position:absolute;bottom:0;width:8px;height:8px;pointer-events:none}
 .aba-livro[aria-selected=true]::before{right:100%;background:radial-gradient(circle at 0 0,transparent 6.5px,var(--perg-line) 6.5px,var(--perg-line) 7.5px,var(--card) 7.5px)}
@@ -590,11 +602,11 @@ details.vem>summary{font-size:17px}
    ===================================================================== */
 @media(min-width:1200px){
   .barra-heroi{display:none}
-  .capa{max-width:none;width:100%;margin:74px 0 var(--s-6);padding:10px 10px 14px}
+  .capa{--borda:16px;max-width:none;width:100%;margin:74px 0 var(--s-6)}
   .abas-livro{left:28px;right:auto;gap:6px}
   .aba-livro{flex:none;width:auto;max-width:none;flex-direction:row;gap:8px;min-height:46px;padding:0 20px 14px;font-size:16px}
   .aba-livro .ic{width:19px;height:19px}
-  .aba-livro[aria-selected=true]{margin-bottom:-11px;padding-bottom:14px;min-height:60px}
+  .aba-livro[aria-selected=true]{padding-bottom:14px;min-height:60px}
   .pagina{padding:var(--s-4) var(--s-6) 160px}
   .mesa-app{display:grid;grid-template-columns:340px minmax(0,1fr);gap:var(--s-6);max-width:1600px;margin:0 auto;padding:0 var(--s-6);align-items:start}
   .mesa-app>main{max-width:none;margin:0;padding:0 0 160px;min-width:0}
