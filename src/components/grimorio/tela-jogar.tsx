@@ -350,7 +350,16 @@ function UsarAgora() {
   const todas = opcoes(s), vis = todas.filter((o) => filtro === "todas" || o.cat === filtro);
   const conta = (k: Cat) => todas.filter((o) => o.cat === k).length;
   const passivas = R.caracteristicas(c).filter((f) => f.tipo === "passiva").map((f) => (f.id === "estilo" && c.estilo ? D.estilos[c.estilo]!.nome : f.nome));
-  const COLS: [Exclude<Eco, "acerto">, string, string][] = [["acao", "Com a ação", "sword"], ["bonus", "Com a ação bônus", "spark"], ["reacao", "Com a reação", "loop"]];
+  const COLS: [Exclude<Eco, "acerto">, string, string][] = [["bonus", "Com a ação bônus", "spark"], ["acao", "Com a ação", "sword"], ["reacao", "Com a reação", "loop"]];
+  // na ordem em que você usa: prepara (bônus), ataca (ação), aproveita o acerto, e a reação fica de sobreaviso
+  const DICA: Record<string, string> = { bonus: "antes de atacar", acao: "o ataque", reacao: "fora do seu turno" };
+  const acerto = vis.filter((o) => o.eco === "acerto");
+  const blocoAcerto = acerto.length > 0 && (
+    <div key="acerto" className="usar-acerto">
+      <h3><span className="hex sm c-lacre"><Ico n="flame" /></span> Quando acertar <span className="peq mut">depois do ataque, sem gastar ação</span></h3>
+      {acerto.map((o) => <LinhaOpcao key={o.id} o={o} />)}
+    </div>
+  );
   return (
     <Painel titulo="O que usar agora" cor="musgo" cls="usar">
       <div className="filtros" role="group" aria-label="Mostrar só uma finalidade">
@@ -365,7 +374,7 @@ function UsarAgora() {
           const disp = doTipo.filter((o) => o.ok.ok && !o.basica), basicas = doTipo.filter((o) => o.ok.ok && o.basica), indisp = doTipo.filter((o) => !o.ok.ok);
           return (
             <div key={eco} className={`usar-col ${ja ? "gasta" : ""}`}>
-              <h3><span className={`hex sm ${ja ? "" : "c-musgo"}`}><Ico n={ic} /></span> {tit} <span className={`estado-eco ${ja ? "usada" : "livre"}`}>{ja ? "usada" : "livre"}</span> <Ix k={eco} /></h3>
+              <h3><span className={`hex sm ${ja ? "" : "c-musgo"}`}><Ico n={ic} /></span> {tit} <span className="peq mut dica-eco">{DICA[eco]}</span> <span className={`estado-eco ${ja ? "usada" : "livre"}`}>{ja ? "usada" : "livre"}</span> <Ix k={eco} /></h3>
               {disp.map((o) => <LinhaOpcao key={o.id} o={o} />)}
               {!disp.length && <p className="peq mut vazio-filtro">{ja ? "Já usada neste turno." : "Nada disponível agora."}</p>}
               {basicas.length > 0 && (
@@ -382,14 +391,8 @@ function UsarAgora() {
               )}
             </div>
           );
-        })}
+        }).flatMap((el, i) => (i === 1 ? [el, blocoAcerto] : [el]))}
       </div>
-      {vis.some((o) => o.eco === "acerto") && (
-        <div className="usar-acerto">
-          <h3><span className="hex sm c-lacre"><Ico n="flame" /></span> Quando acertar <span className="peq mut">não gasta ação</span></h3>
-          {vis.filter((o) => o.eco === "acerto").map((o) => <LinhaOpcao key={o.id} o={o} />)}
-        </div>
-      )}
       {passivas.length > 0 && <p className="sempre peq"><Ico n="shield" /> <b>Sempre ativo:</b> {passivas.join(", ")}. O app já soma nos números; detalhes na Ficha.</p>}
     </Painel>
   );
