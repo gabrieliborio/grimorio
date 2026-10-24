@@ -130,11 +130,12 @@ function CardTurno() {
             <span className="rot-bloco">Movimento <Ix k="mov" /></span>
             <div className="barra c-oliva" style={{ ["--p" as string]: `${max ? Math.min(100, ((max - t.mov) / max) * 100) : 0}%` }}><i /><b>{max - t.mov} de {max} m livres</b></div>
             <div className="botoes">
-              {[1.5, 3, 4.5].map((m) => <BtnRegra key={m} label={`+${m} m`} onClick={() => A.mover(m)} check={max - t.mov >= m * mult ? { ok: true } : { ok: false, msg: max ? `Andar ${m} m custaria ${m * mult} m.` : "Deslocamento 0." }} cls="sm" />)}
+              {[1.5, 3, 4.5].map((m) => <BtnRegra key={m} label={`+${m} m`} onClick={() => A.mover(m)} check={max - t.mov >= m * mult ? { ok: true } : { ok: false, msg: max ? `Andar ${m} m custaria ${m * mult} m.` : "Deslocamento 0." }} cls="sm" mudo />)}
               <button type="button" className="btn sm" onClick={A.moverDesfaz} disabled={!t.mov}>Desfazer</button>
               <label className="marcar"><input type="checkbox" checked={ui.dificil} onChange={(e) => s.atualizarUi({ dificil: e.target.checked })} /> Terreno difícil</label>
               {c.condicoes.includes("Caído") && <BtnRegra label={`Levantar (${R.desloc(c) / 2} m)`} onClick={A.levantar} check={R.desloc(c) && max - t.mov >= R.desloc(c) / 2 ? { ok: true } : { ok: false, msg: "Levantar custa metade do deslocamento." }} cls="sm" />}
             </div>
+            {max - t.mov < 1.5 * mult && <div className="motivo"><Ico n="lock" /> {max ? `Sem movimento para mais 1,5 m neste turno (${max - t.mov} m livres${mult > 1 ? ", e cada 1,5 m custa " + 1.5 * mult + " m" : ""}).` : "Deslocamento 0: você não pode andar agora."}</div>}
             {R.deslocPartes(c).notas.length > 0 && <div className="motivo"><Ico n="lock" /> {R.deslocPartes(c).notas.join(" ")}</div>}
           </div>
         </div>

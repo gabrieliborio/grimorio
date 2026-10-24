@@ -36,20 +36,23 @@ export function mudarIni(c: Personagem, id: number, ini: number) {
   if (!o.passou) ajustarInicio(o);
 }
 
-export function remover(c: Personagem, id: number) {
+/** Tira alguém da ordem. Se era a vez dele, a vez passa (e o resultado volta, para preparar o seu turno se chegou a você). */
+export function remover(c: Personagem, id: number): ReturnType<typeof passarVez> | null {
   const o = c.iniciativa;
-  if (!o) return;
+  if (!o) return null;
   const x = o.lista.find((y) => y.id === id);
-  if (!x || x.tipo === "eu") return;
-  if (o.vez === id) passarVez(c);
+  if (!x || x.tipo === "eu") return null;
+  const r = o.vez === id ? passarVez(c) : null;
   o.lista = o.lista.filter((y) => y.id !== id);
+  return r;
 }
 
-export function alternarFora(c: Personagem, id: number) {
+/** Marca quem caiu ou saiu (a vez pula). Se estava na vez, a vez passa, como em remover. */
+export function alternarFora(c: Personagem, id: number): ReturnType<typeof passarVez> | null {
   const o = c.iniciativa, x = o?.lista.find((y) => y.id === id);
-  if (!o || !x || x.tipo === "eu") return;
+  if (!o || !x || x.tipo === "eu") return null;
   x.fora = !x.fora;
-  if (x.fora && o.vez === id) passarVez(c);
+  return x.fora && o.vez === id ? passarVez(c) : null;
 }
 
 /**

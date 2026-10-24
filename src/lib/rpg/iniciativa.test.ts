@@ -34,4 +34,12 @@ Ini.passarVez(c); assert.strictEqual(Ini.daVez(c)!.nome, "Orc");
 Ini.remover(c, Ini.daVez(c)!.id);
 assert.ok(Ini.daVez(c)!.nome !== "Orc" && !c.iniciativa!.lista.some((x) => x.nome === "Orc"), "remover a vez atual passa para o próximo");
 assert.ok(!Ini.adicionar(c, "", 3, "inimigo").ok, "nome obrigatório");
+// quem está na vez cai: a vez passa e, se chegou a você, o resultado avisa (para o app preparar o seu turno)
+const c3 = R.novoPersonagem({ nome: "T", racaId: "humano", antId: "soldado", base: { for: 15, des: 10, con: 14, int: 8, sab: 12, car: 13 }, periciasClasse: ["medicina", "persuasao"] });
+R.iniciarCombate(c3); Ini.comecar(c3, 10); Ini.adicionar(c3, "Goblin", 15, "inimigo");
+Ini.passarVez(c3); Ini.passarVez(c3); // você, depois o Goblin de novo (rodada 2)
+assert.strictEqual(Ini.daVez(c3)!.nome, "Goblin");
+const rf = Ini.alternarFora(c3, Ini.daVez(c3)!.id);
+assert.ok(rf && rf.minha && !rf.primeira, "Goblin caiu na vez dele: a vez chega a você como turno novo");
+assert.strictEqual(Ini.alternarFora(c3, 999), null, "id que não existe não muda nada");
 console.log("OK: iniciativa passou");

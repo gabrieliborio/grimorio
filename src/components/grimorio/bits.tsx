@@ -30,13 +30,13 @@ export interface Check {
 // já aparecem no título da seção
 const REPETIDAS = ["Você já usou sua ação neste turno.", "Você já usou sua ação bônus neste turno."];
 
-/** Botão que fica cinza e mostra o motivo quando a regra não permite. */
-export function BtnRegra({ label, onClick, check = { ok: true }, cls = "" }: { label: ReactNode; onClick?: () => void; check?: Check; cls?: string }) {
+/** Botão que fica cinza e mostra o motivo quando a regra não permite. `mudo`: não escreve o motivo embaixo (quando vários botões da linha têm o mesmo motivo, ele aparece uma vez só). */
+export function BtnRegra({ label, onClick, check = { ok: true }, cls = "", mudo = false }: { label: ReactNode; onClick?: () => void; check?: Check; cls?: string; mudo?: boolean }) {
   if (check.ok) return <button type="button" className={`btn ${cls}`} onClick={onClick}>{label}</button>;
   return (
     <>
       <button type="button" className={`btn ${cls}`} disabled title={check.msg}>{label}</button>
-      {!REPETIDAS.includes(check.msg ?? "") && (
+      {!mudo && !REPETIDAS.includes(check.msg ?? "") && (
         <div className="motivo"><Ico n="lock" /> {check.msg}</div>
       )}
     </>

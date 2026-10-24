@@ -58,6 +58,19 @@ function criar(s: Store) {
   const fim = () => s.fim();
   const toast = (n: ReactNode, cor?: string, ic?: string) => s.toast(n, cor, ic);
 
+  /** seu turno começa: ação, ação bônus, movimento e reação voltam (e as durações andam) */
+  function comecarMeuTurno() {
+    const c = C(), msgs = R.novoTurno(c);
+    ui.cdConc = 0;
+    toast(<><Ico n="loop" /> Sua vez{c.iniciativa ? ` (rodada ${c.iniciativa.rodada})` : ""}: ação, ação bônus, movimento e reação estão disponíveis de novo.{msgs.length ? <><br />{linhas(msgs)}</> : null}</>);
+  }
+  /** a vez passou (terminou, caiu ou saiu da lista): se chegou a você, prepara o seu turno */
+  function chegouAVez(r: ReturnType<typeof Ini.passarVez> | null) {
+    if (!r?.minha) return;
+    if (!r.primeira) comecarMeuTurno();
+    else toast(<><Ico n="sword" /> Sua vez! Seu turno já está pronto: ação, ação bônus, movimento e reação livres.</>);
+  }
+
   /** verifica a regra do ataque bônus e consome o ataque (ação, bônus ou reação) */
   function comecarAtaque(id: string, origem: string) {
     const c = C(), it = itemPorId(c, id);
@@ -213,19 +226,12 @@ function criar(s: Store) {
     /** Terminar o seu turno (ou passar a vez de outro combatente) e seguir a ordem de iniciativa. */
     novoTurno() {
       const c = C();
-      const anunciar = () => {
-        const msgs = R.novoTurno(c);
-        ui.cdConc = 0;
-        toast(<><Ico n="loop" /> Sua vez{c.iniciativa ? ` (rodada ${c.iniciativa.rodada})` : ""}: ação, ação bônus, movimento e reação estão disponíveis de novo.{msgs.length ? <><br />{linhas(msgs)}</> : null}</>);
-      };
       if (!c.iniciativa || c.iniciativa.lista.filter((x) => !x.fora).length <= 1) {
         if (c.iniciativa) c.iniciativa.rodada++;
-        anunciar();
+        comecarMeuTurno();
         return fim();
       }
-      const r = Ini.passarVez(c);
-      if (r.minha && !r.primeira) anunciar();
-      else if (r.minha) toast(<><Ico n="sword" /> Sua vez! Seu turno já está pronto: ação, ação bônus, movimento e reação livres.</>);
+      chegouAVez(Ini.passarVez(c));
       fim();
     },
     iniAdd(nome: string, ini: string, tipo: "aliado" | "inimigo") {
@@ -239,11 +245,11 @@ function criar(s: Store) {
       fim();
     },
     iniRemover(id: number) {
-      Ini.remover(C(), id);
+      chegouAVez(Ini.remover(C(), id));
       fim();
     },
     iniFora(id: number) {
-      Ini.alternarFora(C(), id);
+      chegouAVez(Ini.alternarFora(C(), id));
       fim();
     },
     abrirNivel(aberto: boolean) {
