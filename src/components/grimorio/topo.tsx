@@ -6,19 +6,18 @@ import { Emb, Ico } from "./icons";
 import { useStore, type Aba } from "./store";
 import { Recursos, usoRestante } from "./recursos";
 
-/** página, nome, emblema e cor do pendão */
-const ABAS: [Aba, string, string, string][] = [["jogar", "Jogar", "espada", "lacre"], ["ficha", "Ficha", "escudo", "petroleo"], ["preparar", "Preparar", "tomo", "ametista"], ["ajuda", "Ajuda", "pergaminho", "musgo"]];
+/** página, nome, ícone e cor do friso da aba */
+const ABAS: [Aba, string, string, string][] = [["jogar", "Jogar", "sword", "lacre"], ["ficha", "Ficha", "shield", "petroleo"], ["preparar", "Preparar", "tome", "ametista"], ["ajuda", "Ajuda", "scroll", "musgo"]];
 
-/** O app é um livro: as páginas abrem pelos pendões pendurados na borda de cima. O da página aberta desce mais. */
+/** O app é um livro: cada página tem sua aba de papel saindo da borda de cima. A da página aberta emenda na folha. */
 export function Marcadores() {
   const s = useStore(), A = acoes(s), c = s.C, ui = s.ui;
   if (!c) return null;
   return (
-    <nav className="pendoes" role="tablist" aria-label="Páginas do grimório">
-      <span className="pendoes-vara" aria-hidden="true" />
-      {ABAS.map(([k, n, e, cor]) => (
-        <button key={k} type="button" className={`pendao-aba c-${cor}`} role="tab" aria-selected={ui.aba === k} onClick={() => A.aba(k)}>
-          <span className="pano"><Emb n={e} /><b>{n}</b></span>
+    <nav className="abas-livro" role="tablist" aria-label="Páginas do grimório">
+      {ABAS.map(([k, n, ic, cor]) => (
+        <button key={k} type="button" className={`aba-livro c-${cor}`} role="tab" aria-selected={ui.aba === k} onClick={() => A.aba(k)}>
+          <Ico n={ic} /><b>{n}</b>
         </button>
       ))}
     </nav>

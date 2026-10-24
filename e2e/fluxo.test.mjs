@@ -4,7 +4,7 @@ const B = "http://localhost:3100";
 let falhas = 0;
 const ok = (c, m) => { console.log(c ? "ok  " : "FALHA", m); if (!c) falhas++; };
 const txt = () => b.js("document.body.innerText");
-const aba = async (n) => { await b.clicarTexto(n, ".pendao-aba"); await b.esperar(300); };
+const aba = async (n) => { await b.clicarTexto(n, ".aba-livro"); await b.esperar(300); };
 const banco = async () => (await (await fetch("http://127.0.0.1:54321/__log")).json()).tabelas;
 const topo = () => b.js("document.querySelector('.ph-nome')?.textContent || document.querySelector('.res.nivel .rot')?.textContent");
 const pv = () => b.js("document.querySelector('.res.vida .t > span:last-child').textContent");
