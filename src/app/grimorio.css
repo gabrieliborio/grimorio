@@ -375,10 +375,11 @@ li.vez .ordem-lado{color:var(--petroleo-tx);font-weight:800}
 .mesa-linha>.mut{width:4.2em;font-weight:700}
 .mesa-grade .btn{margin-bottom:var(--press)}
 .passos{list-style:none;margin:var(--s-3) 0 0;padding:0;counter-reset:passo;display:grid;gap:6px}
-.passos li{counter-increment:passo;display:grid;gap:6px;align-content:start;padding-left:34px;position:relative;min-height:38px}
+.passos li{counter-increment:passo;display:flex;flex-wrap:wrap;align-items:center;gap:6px var(--s-3);padding-left:34px;position:relative;min-height:38px}
+.passos li>.lembrete{flex-basis:100%;margin-top:0}
 .passos li>.passo-txt{display:flex;align-items:center;gap:4px;min-height:24px;font-weight:600}
 .passos .passo-botoes{display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center}
-.passos .passo-botoes>.btn{flex:1 1 120px}
+.passos .passo-botoes>.btn{flex:0 0 auto}
 .passos .passo-espacos{display:inline-flex;gap:6px}
 .passos li.feito>.passo-txt{font-weight:400}
 .passos li::before{content:counter(passo);position:absolute;left:0;top:8px;width:24px;height:22px;display:grid;place-items:center;font:800 13px/1 var(--body);
@@ -685,30 +686,47 @@ details.vem>summary{font-size:17px}
 #toast .in>button.desfazer{display:inline-flex;align-items:center;gap:6px;background:var(--petroleo);color:var(--on-petroleo);border-color:var(--petroleo-sh)}
 #toast .in>button.desfazer .ic{width:16px;height:16px}
 
-/* O que usar agora: o que vale ao acertar (sem gastar ação) */
-.usar-acerto{border:1px solid color-mix(in srgb,var(--lacre) 35%,var(--perg-line));border-radius:var(--r);padding:var(--s-3) var(--s-4) var(--s-2);background:color-mix(in srgb,var(--lacre) 6%,var(--perg))}
-.usar-acerto>h3{display:flex;align-items:center;gap:var(--s-2);margin:0 0 var(--s-1);font-size:18px}
-.usar-acerto>h3 .hex{--w:38px}
-.usar-acerto>h3 .hex .ic{width:17px;height:17px}
-.usar-acerto>h3 .peq{margin-left:auto;font-family:inherit}
-.usar-acerto>h3+.opcao-uso{border-top:0}
+/* lembrete curto dentro de um passo (ex.: Atacante Bestial no dano) */
 .lembrete{margin-top:var(--s-2);padding:6px 10px;border-left:3px solid var(--mostarda);background:color-mix(in srgb,var(--mostarda) 12%,transparent);border-radius:0 var(--r) var(--r) 0}
 .lembrete>.ic{width:15px;height:15px;vertical-align:-2px;color:var(--mostarda)}
 
 .usar-col>h3 .dica-eco{font-weight:600;font-family:var(--body)}
 @container (max-width:420px){.usar-col>h3 .dica-eco{display:none}}
 
-/* Jogar em faixas: Atacar (armas | quando acertar); O que usar agora em duas colunas (ação | bônus e reação) */
+/* Jogar em faixas; O que usar agora em duas colunas (ação | bônus e reação) */
 .painel.atacar,.painel.usar{container-type:inline-size}
-.armas-grade{display:grid;gap:0 var(--s-6)}
 .usar-pilha{display:grid;gap:var(--s-4);align-content:start}
-/* Atacar: armas à esquerda; "quando acertar" e a rolagem à direita (a leitura segue o golpe); estreito, empilha */
-.atacar-corpo{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-4)}
-.atacar-lado{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-2);align-content:start;min-width:0}
-.usar-acerto>h3{flex-wrap:wrap;row-gap:2px}
-@container (min-width:560px) and (max-width:759px){.armas-grade{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
-/* largo: armas | (quando acertar + rolagem); as duas colunas ficam com altura parecida e começam na mesma linha */
-@container (min-width:760px){.atacar-corpo{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:var(--s-6)}.atacar-lado{margin-top:var(--s-4)}.atacar-lado .rolar{margin-top:0;padding-top:var(--s-3)}}
+/* Atacar, na ordem do golpe: barra (alvo | rolagem) → uma linha por arma → faixa "ao acertar".
+   Largo: cada arma é uma linha de tabela (quadro | nome e propriedades | Acerto, Dano, Alcance | Atacar); os passos abrem embaixo da linha. */
+.atacar-barra{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-4);padding-bottom:var(--s-3)}
+.atacar-barra .opcoes-alvo{margin:0;flex:1 1 auto}
+.atacar-barra .rolar{flex:0 0 270px;margin:0 0 0 auto;padding:0;border:0}
+.atacar-barra .rolar input{width:100%;min-width:60px}
+.atacar-barra .rolar{min-width:0}
+.armas-lista>.arma:last-child{border-bottom:1px solid var(--perg-line)}
+@container (min-width:720px){
+  .arma{grid-template-columns:52px minmax(0,1fr) 262px 206px;grid-template-areas:"slot cab dados botoes" "slot props dados mesa" ". notas notas notas" "passos passos passos passos";column-gap:var(--s-5);row-gap:2px;align-items:center;padding:var(--s-3) 0}
+  .arma .slot{grid-area:slot;align-self:start;width:52px;height:52px}
+  .arma .arma-corpo{display:contents}
+  .arma .arma-cab{grid-area:cab}
+  .arma .arma-dados{grid-area:dados;margin:0;display:grid;grid-template-columns:44px minmax(0,1fr) 56px;gap:var(--s-2)}
+  .arma .arma-props{grid-area:props;margin:0}
+  .arma .arma-notas{grid-area:notas;margin:var(--s-1) 0 0}
+  .arma .botoes{grid-area:botoes;justify-self:end;margin:0;flex-wrap:nowrap}
+  .arma .mesa-d20{grid-area:mesa;justify-self:end;margin:0;text-align:right}
+  .arma .mesa-d20[open]{grid-column:2/-1;grid-row:3;justify-self:stretch;text-align:left}
+  .arma .passos{grid-area:passos;justify-self:start;max-width:680px;margin-top:var(--s-3);padding:var(--s-3) var(--s-4);border-radius:var(--r);background:color-mix(in srgb,white 35%,transparent)}
+  .arma .botoes .motivo{display:none}
+  .atacar-barra{flex-wrap:nowrap}
+  .arma .arma-dados dd{flex-wrap:nowrap;white-space:nowrap}
+}
+/* O que usar agora: o que vale ao acertar (sem gastar ação), no alto da coluna da direita */
+.usar-acerto{border:1px solid color-mix(in srgb,var(--lacre) 35%,var(--perg-line));border-radius:var(--r);padding:var(--s-3) var(--s-4) var(--s-2);background:color-mix(in srgb,var(--lacre) 6%,var(--perg))}
+.usar-acerto>h3{display:flex;flex-wrap:wrap;align-items:center;gap:2px var(--s-2);margin:0 0 var(--s-1);font-size:18px}
+.usar-acerto>h3 .hex{--w:38px}
+.usar-acerto>h3 .hex .ic{width:17px;height:17px}
+.usar-acerto>h3 .peq{margin-left:auto;font-family:inherit}
+.usar-acerto>h3+.opcao-uso{border-top:0}
 @container (min-width:740px){
   .usar-cols{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 }
