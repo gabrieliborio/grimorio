@@ -11,6 +11,10 @@ export interface Item {
   ref: string | null;
   eq: boolean;
   duasMaos: boolean;
+  /** valor de uma unidade, em po (itens que o Mestre dá) */
+  valor?: number;
+  /** o que o Mestre disse sobre o item */
+  nota?: string;
 }
 
 export interface Contador {
@@ -105,6 +109,8 @@ export interface Personagem {
   smitePend: { n: string; slot: number } | null;
   inv: Item[];
   po: number;
+  /** as outras moedas da bolsa (o ouro fica em po) */
+  moedas?: Partial<Record<"pc" | "pp" | "pe" | "pl", number>>;
   condicoes: string[];
   contadores: Contador[];
   turno: Turno;

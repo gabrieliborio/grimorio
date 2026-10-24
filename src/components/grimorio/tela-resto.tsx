@@ -42,7 +42,10 @@ function ItemInv({ i }: { i: Item }) {
   return (
     <div className="item-inv">
       <span className={`slot ${i.eq ? "eq" : ""}`} title={i.eq ? "Equipado" : undefined}><Emb n={embItem(i)} />{i.qtd > 1 ? <span className="qtd">{i.qtd}</span> : null}</span>
-      <div><b>{i.nome}</b> {i.eq ? <Chip c="sel">equipado</Chip> : null}{extra}</div>
+      <div>
+        <b>{i.nome}</b> {i.eq ? <Chip c="sel">equipado</Chip> : null}{i.valor ? <Chip c="valor">{i.valor.toLocaleString("pt-BR")} po{i.qtd > 1 ? ` cada (${(i.valor * i.qtd).toLocaleString("pt-BR")} po)` : ""}</Chip> : null}{extra}
+        {i.nota ? <div className="peq mut nota-item">{i.nota}</div> : null}
+      </div>
       <div className="acoes-item">
         {["arma", "armadura", "escudo"].includes(i.tipo) && (
           <button type="button" className={`btn sm ${i.eq ? "on" : ""}`} onClick={() => A.invEq(i.id)}>{i.eq ? <>Guardar</> : "Equipar"}</button>
@@ -58,10 +61,14 @@ function ItemInv({ i }: { i: Item }) {
   );
 }
 
+const MOEDAS: ["pc" | "pp" | "pe" | "po" | "pl", string, string][] = [["pc", "PC", "Peças de cobre"], ["pp", "PP", "Peças de prata"], ["pe", "PE", "Peças de electro"], ["po", "PO", "Peças de ouro"], ["pl", "PL", "Peças de platina"]];
+
 export function TelaInv() {
   const s = useStore(), A = acoes(s), c = s.C!;
   const ca = R.ca(c);
-  const [cat, setCat] = useState("arma:Adaga"), [qtd, setQtd] = useState("1"), [livre, setLivre] = useState("");
+  const [cat, setCat] = useState("arma:Adaga"), [qtd, setQtd] = useState("1");
+  const [livre, setLivre] = useState(""), [valor, setValor] = useState(""), [nota, setNota] = useState(""), [qtdL, setQtdL] = useState("1");
+  const tesouro = R.valorItens(c);
   const grupos: [Item["tipo"], string, string][] = [["arma", "Armas", "lacre"], ["armadura", "Armaduras", "petroleo"], ["escudo", "Escudos", "petroleo"], ["item", "Mochila", "mostarda"]];
   return (
     <div className="colunas">
@@ -70,11 +77,20 @@ export function TelaInv() {
           <div className="resumo-inv">
             <Stat k="ca" v={ca.valor} rot="CA atual" s={ca.nome} />
             <div className="stat"><div className="v">{R.maosUsadas(c)}/2</div><div className="k">Mãos ocupadas</div></div>
-            <div className="stat">
-              <input key={c.po} type="number" defaultValue={c.po} onBlur={(e) => A.po(e.target.value)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} aria-label="Ouro" />
-              <div className="k"><Emb n="moeda" /> Ouro (po)</div>
-            </div>
           </div>
+          <div className="bolsa" role="group" aria-label="Moedas">
+            {MOEDAS.map(([k, sigla, nome]) => {
+              const v = k === "po" ? c.po : c.moedas?.[k] ?? 0;
+              return (
+                <label key={k} className={`bolsa-moeda m-${k}`} title={nome}>
+                  <span>{sigla}</span>
+                  <input key={v} type="number" min={0} inputMode="numeric" defaultValue={v} onBlur={(e) => A.moeda(k, e.target.value)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} aria-label={nome} />
+                </label>
+              );
+            })}
+          </div>
+          <p className="peq mut bolsa-total"><Emb n="moeda" /> Na bolsa: <b>{R.totalPo(c).toLocaleString("pt-BR", { maximumFractionDigits: 2 })} po</b> ao todo. 10 pc = 1 pp, 10 pp = 1 po, 1 pe = 5 pp, 1 pl = 10 po.</p>
+          {tesouro > 0 && <p className="peq tesouro"><Emb n="moeda" /> Itens de valor na mochila: <b>{tesouro.toLocaleString("pt-BR")} po</b> (fora o ouro).</p>}
           {ca.avisos.length > 0 && <div className="card info peq">{ca.avisos.map((a, k) => <div key={k}>{a}</div>)}</div>}
           <p className="peq mut" style={{ margin: "12px 0 0" }}>
             Você tem 2 mãos: escudo ocupa 1, armas de duas mãos ocupam 2. Só uma armadura por vez.{" "}
@@ -95,10 +111,16 @@ export function TelaInv() {
             <input type="number" value={qtd} min={1} onChange={(e) => setQtd(e.target.value)} aria-label="Quantidade" />
             <button type="button" className="btn c-musgo" onClick={() => A.invAdd(cat, qtd)}>Adicionar</button>
           </div>
-          <div className="add-item livre">
-            <input type="text" placeholder="ou digite um item (ex.: Poção de cura)" value={livre} onChange={(e) => setLivre(e.target.value)} aria-label="Item livre" />
-            <button type="button" className="btn" onClick={() => { A.invLivre(livre); setLivre(""); }}>Adicionar texto livre</button>
-          </div>
+        </Painel>
+        <Painel titulo="Item que o Mestre deu" cor="mostarda">
+          <p className="peq mut">Tesouro, objeto de missão, qualquer coisa que não está no catálogo.</p>
+          <form className="add-mestre" onSubmit={(e) => { e.preventDefault(); if (!livre.trim()) return; A.invLivre(livre, valor, nota, qtdL); setLivre(""); setValor(""); setNota(""); setQtdL("1"); }}>
+            <label className="rotulo nome"><span>Nome</span><input type="text" placeholder="Cálice de Selenita" value={livre} onChange={(e) => setLivre(e.target.value)} /></label>
+            <label className="rotulo"><span>Vale (po)</span><input type="number" min={0} step="any" inputMode="decimal" placeholder="60" value={valor} onChange={(e) => setValor(e.target.value)} /></label>
+            <label className="rotulo"><span>Qtd.</span><input type="number" min={1} value={qtdL} onChange={(e) => setQtdL(e.target.value)} /></label>
+            <label className="rotulo nota"><span>Anotação (opcional)</span><input type="text" placeholder="Achado na cripta; o Mestre disse que brilha ao luar" value={nota} onChange={(e) => setNota(e.target.value)} /></label>
+            <button type="submit" className="btn c-mostarda" disabled={!livre.trim()}><Ico n="plus" /> Guardar na mochila</button>
+          </form>
         </Painel>
       </div>
       <div>

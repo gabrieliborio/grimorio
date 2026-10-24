@@ -143,3 +143,14 @@ assert(R.defesas(cf).some((d) => d.startsWith('Ancestral Feérico')), 'defesa ra
 cf.inv.push({ id: 999, nome: 'Cota de Malha', tipo: 'armadura', ref: 'Cota de Malha', qtd: 1, eq: true });
 assert(R.periciaDesv(cf, 'furtividade') && !R.periciaDesv(cf, 'atletismo'), 'cota de malha: desvantagem só em Furtividade');
 console.log('OK: regras passaram');
+
+// --- bolsa em po e valor dos itens do Mestre ---
+{
+  const c = mk([]);
+  c.po = 114; c.moedas = { pp: 10, pc: 5, pl: 1, pe: 2 };
+  assert.equal(R.totalPo(c), 114 + 1 + 0.05 + 10 + 1);
+  R.addItem(c, { nome: 'Cálice de Selenita', valor: 60, nota: 'da cripta' });
+  R.addItem(c, { nome: 'Cálice de Selenita', valor: 60, nota: 'da cripta' });
+  assert.equal(c.inv.find(i => i.nome === 'Cálice de Selenita').qtd, 2);
+  assert.equal(R.valorItens(c), 120);
+}

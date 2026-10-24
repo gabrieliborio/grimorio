@@ -527,8 +527,10 @@ function criar(s: Store) {
     },
 
     // ---------- inventário ----------
-    po(v: string) {
-      C().po = Math.max(0, parseInt(v, 10) || 0);
+    moeda(k: "pc" | "pp" | "pe" | "po" | "pl", v: string) {
+      const c = C(), n = Math.max(0, parseInt(v, 10) || 0);
+      if (k === "po") c.po = n;
+      else c.moedas = { ...c.moedas, [k]: n };
       fim();
     },
     invEq(id: number) {
@@ -558,12 +560,12 @@ function criar(s: Store) {
       else R.addItem(c, { nome, tipo, ref: tipo === "escudo" ? null : nome, qtd });
       fim();
     },
-    invLivre(nome: string) {
-      const n = nome.trim();
-      if (n) {
-        R.addItem(C(), { nome: n, tipo: "item" });
-        fim();
-      }
+    invLivre(nome: string, valorTxt = "", notaTxt = "", qtdTxt = "1") {
+      const n = nome.trim(), valor = Math.max(0, parseFloat(valorTxt.replace(",", ".")) || 0), nota = notaTxt.trim(), qtd = Math.max(1, parseInt(qtdTxt, 10) || 1);
+      if (!n) return bloq({ msg: "Escreva o nome do item." });
+      R.addItem(C(), { nome: n, tipo: "item", qtd, valor, nota });
+      toast(<><b>{n}</b>{qtd > 1 ? ` ×${qtd}` : ""} guardado na mochila{valor ? `, vale ${valor.toLocaleString("pt-BR")} po` : ""}.</>, "mostarda", "plus");
+      fim();
     },
 
     // ---------- descanso ----------

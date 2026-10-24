@@ -623,6 +623,25 @@ details.vem>summary{font-size:17px}
 .contador-add select,.contador-add .btn,.add-item .btn{grid-column:1/-1;justify-self:start}
 .contador-add input[type=number],.add-item input[type=number]{width:100%}
 .add-item.livre{grid-template-columns:minmax(0,1fr)}
+/* item que o Mestre deu: nome e anotação na linha toda; valor e qtd lado a lado */
+.add-mestre{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:var(--s-2) var(--s-3);margin-top:var(--s-3)}
+.add-mestre .rotulo{display:grid;gap:2px;margin:0}
+.add-mestre .rotulo>span{font-size:14px;font-weight:700;color:var(--mut)}
+.add-mestre .rotulo input{width:100%}
+.add-mestre .nome,.add-mestre .nota{grid-column:1/-1}
+.add-mestre .btn{grid-column:1/-1;justify-self:start;margin-top:var(--s-1)}
+.chip.valor{--c:var(--mostarda);color:var(--mostarda-tx)}
+.nota-item{font-style:italic}
+.tesouro{margin:var(--s-3) 0 0}
+/* bolsa: as cinco moedas da ficha, da menor para a maior */
+.bolsa{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:var(--s-3)}
+.bolsa-moeda{display:grid;justify-items:center;gap:2px;margin:0}
+.bolsa-moeda>span{font:700 13px/1 var(--display);letter-spacing:.04em;padding:4px 0;width:100%;text-align:center;border-radius:var(--pill);color:#fff;background:var(--m)}
+.bolsa-moeda input{width:100%;text-align:center;padding-left:2px;padding-right:2px}
+.m-pc{--m:#A0603A}.m-pp{--m:#8C9096}.m-pe{--m:#7F8B4A}.m-po{--m:var(--mostarda-tx)}.m-pl{--m:#5F7C8C}
+.bolsa-total{margin:var(--s-2) 0 0}
+.bolsa-total .emb{width:16px;height:16px;vertical-align:-3px}
+.tesouro .emb{width:16px;height:16px;vertical-align:-3px}
 .resumo-inv .stat .emb{width:16px;height:16px;vertical-align:-3px}
 .confirmar-nivel{margin-top:var(--s-4)}
 .contagem{margin:0 0 var(--s-2);font:700 16px/1.2 var(--body)}

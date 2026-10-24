@@ -28,6 +28,11 @@ export const desvAtaque = (c: Personagem): string[] => {
   if (c.exaustao >= 3) r.push('Exaustão 3+');
   return r;
 };
+
+/** Soma, em po, dos itens com valor (valor × quantidade). */
+/** Bolsa inteira convertida em po: 1 pl = 10 po, 1 pe = 1/2, 1 pp = 1/10, 1 pc = 1/100 (PHB p. 143). */
+export const totalPo = (c: Personagem) => { const m = c.moedas ?? {}; return c.po + (m.pl ?? 0) * 10 + (m.pe ?? 0) / 2 + (m.pp ?? 0) / 10 + (m.pc ?? 0) / 100; };
+export const valorItens = (c: Personagem) => c.inv.reduce((t, i) => t + (i.valor ?? 0) * i.qtd, 0);
 export const vantAtaque = (c: Personagem): string[] => c.condicoes.filter(x => x === 'Invisível');
 export const desvTeste = (c: Personagem): string[] => {
   const r = c.condicoes.filter(x => ['Envenenado', 'Amedrontado'].includes(x));
@@ -690,10 +695,12 @@ export const novoPersonagem = (o: NovoPersonagem): Personagem => {
   return c;
 };
 
-export const addItem = (c: Personagem, it: { nome: string; tipo?: string; qtd?: number; ref?: string | null; eq?: boolean }): Item => {
-  const ex = c.inv.find(x => x.tipo === (it.tipo || 'item') && x.nome === it.nome && !x.eq);
+export const addItem = (c: Personagem, it: { nome: string; tipo?: string; qtd?: number; ref?: string | null; eq?: boolean; valor?: number; nota?: string }): Item => {
+  const ex = c.inv.find(x => x.tipo === (it.tipo || 'item') && x.nome === it.nome && !x.eq && x.valor === it.valor && x.nota === it.nota);
   if (ex && it.tipo !== 'armadura' && it.tipo !== 'escudo') { ex.qtd += it.qtd || 1; return ex; }
-  const novo = { id: c.idSeq++, nome: it.nome, qtd: it.qtd || 1, tipo: (it.tipo || 'item') as Item['tipo'], ref: it.ref || null, eq: false, duasMaos: false };
+  const novo: Item = { id: c.idSeq++, nome: it.nome, qtd: it.qtd || 1, tipo: (it.tipo || 'item') as Item['tipo'], ref: it.ref || null, eq: false, duasMaos: false };
+  if (it.valor) novo.valor = it.valor;
+  if (it.nota) novo.nota = it.nota;
   c.inv.push(novo);
   if (it.eq) equipar(c, novo.id, true);
   return novo;
