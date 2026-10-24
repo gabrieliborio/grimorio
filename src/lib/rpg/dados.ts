@@ -309,7 +309,7 @@ const distancias: Record<string, string> = {
 const primeiroCombate = [
   'Role a iniciativa (d20 + Destreza). Quem tirar mais age primeiro. O Mestre avisa a ordem.',
   'No seu turno, você pode: se mover, fazer 1 ação, e (se tiver) 1 ação bônus. A reação fica guardada.',
-  'Para atacar: use o botão "Atacar" na aba Combate. Se acertar, role o dano.',
+  'Para atacar: use o botão "Atacar" na página Jogar. Se acertar, role o dano.',
   'Se acertou e quer causar muito dano agora (ou foi crítico!), use a Destruição Divina: gasta um espaço de magia.',
   'Fique perto dos aliados (até 3 m) para dar a eles o bônus da Aura de Proteção (nível 6+).',
   'Se um aliado cair a 0 PV, use Cura pelas Mãos com 1 ponto: ele levanta com 1 PV.',

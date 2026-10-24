@@ -267,17 +267,41 @@ const NOMES_CONTAS: Record<string, string> = {
   combate: "Modo combate", exaustao: "Exaustão", xp: "Experiência", asi: "Aumento de atributo",
 };
 
+// artefato privado no claude.ai: abre para quem está logado na conta dona
+const GUIA_ESCRITO = "https://claude.ai/artifact/X7b3Jn5QfeeQv6uwcuxuxh";
+
 export function TelaAjuda() {
   const s = useStore(), A = acoes(s), c = s.C!, ui = s.ui;
   const contas = CHAVES_SIMPLES.filter((k) => k !== "aura" || c.nivel >= 6);
   return (
     <>
       <div className="dica-balao"><span className="hex"><Emb n="chave" /></span><p className="balao">Durante a partida, fique em <b>Jogar</b>: turno, ordem de iniciativa, ataques e tudo o que dá para usar agora. Entre as sessões, use <b>Preparar</b>. Todo <Ico n="info" /> explica a regra com os seus números e diz a página do Livro do Jogador.</p></div>
+      <Painel titulo="Seu primeiro combate" cor="lacre" x="combate">
+        <div className="tutorial">
+          <video controls preload="metadata" poster="/tutorial/capa.jpg" src="/tutorial/guia-de-batalha.mp4" aria-label="Vídeo: guia de batalha do Grimório" />
+          <div className="tutorial-txt">
+            <p>Em 4 minutos, uma luta inteira do Theryn no app: iniciar o combate, montar a ordem, atacar, usar a Destruição Divina, cair a 0 PV e descansar no fim.</p>
+            <div className="botoes">
+              <a className="btn c-lacre" href={GUIA_ESCRITO} target="_blank" rel="noopener noreferrer"><Ico n="scroll" /> Ler o guia escrito</a>
+            </div>
+            <p className="peq mut">O guia tem um print de cada passo e o que fazer quando algo foge do plano.</p>
+          </div>
+        </div>
+        <ol className="passos-ajuda passos-combate">{D.primeiroCombate.map((x) => <li key={x}>{x}</li>)}</ol>
+      </Painel>
       <div className="colunas iguais">
         <div>
-          <Painel titulo="Seu primeiro combate" cor="lacre" x="combate">
-            <ol className="passos-ajuda">{D.primeiroCombate.map((x) => <li key={x}>{x}</li>)}</ol>
+          <Painel titulo="Regras com as suas contas" cor="petroleo">
+            <p className="peq mut">Toque para ver o que é, como o número é calculado com os <b>seus</b> valores e onde está no livro.</p>
+            <div className="contas-ajuda">{contas.map((k) => <button key={k} type="button" className="btn sm" onClick={() => s.abrirModal(k)}>{NOMES_CONTAS[k]} <Ico n="info" /></button>)}</div>
           </Painel>
+          <Painel titulo="Condições" cor="lacre" x="condicoes">
+            <p className="peq mut">Na página Ficha você marca as condições e o app aplica as regras delas.</p>
+            {D.condicoes.map(([k, v]) => <div key={k} className="item"><div><b>{k}</b><div className="peq">{v}</div></div><Ix k={`cond:${k}`} /></div>)}
+          </Painel>
+        </div>
+        <div>
+          <Painel titulo="Glossário" cor="mostarda">{D.glossario.map(([k, v]) => <div key={k} className="item"><div><b>{k}</b><div className="peq">{v}</div></div></div>)}</Painel>
           <Painel titulo="Guardar uma cópia" cor="musgo">
             <p className="peq mut">Seu personagem fica salvo no seu banco de dados (Supabase). O arquivo é uma segunda cópia.</p>
             <div className="botoes">
@@ -300,17 +324,6 @@ export function TelaAjuda() {
                 </div>
               ))
             )}
-          </Painel>
-        </div>
-        <div>
-          <Painel titulo="Regras com as suas contas" cor="petroleo">
-            <p className="peq mut">Toque para ver o que é, como o número é calculado com os <b>seus</b> valores e onde está no livro.</p>
-            <div className="contas-ajuda">{contas.map((k) => <button key={k} type="button" className="btn sm" onClick={() => s.abrirModal(k)}>{NOMES_CONTAS[k]} <Ico n="info" /></button>)}</div>
-          </Painel>
-          <Painel titulo="Glossário" cor="mostarda">{D.glossario.map(([k, v]) => <div key={k} className="item"><div><b>{k}</b><div className="peq">{v}</div></div></div>)}</Painel>
-          <Painel titulo="Condições" cor="lacre" x="condicoes">
-            <p className="peq mut">Na página Ficha você marca as condições e o app aplica as regras delas.</p>
-            {D.condicoes.map(([k, v]) => <div key={k} className="item"><div><b>{k}</b><div className="peq">{v}</div></div><Ix k={`cond:${k}`} /></div>)}
           </Painel>
         </div>
       </div>

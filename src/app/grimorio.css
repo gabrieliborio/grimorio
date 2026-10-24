@@ -612,6 +612,15 @@ details.vem>summary{font-size:17px}
 .lista-simples{margin:0;padding-left:20px;display:grid;gap:4px}
 .lista-simples .ix{margin:-12px -8px}
 .passos-ajuda{margin:0;padding-left:22px;display:grid;gap:var(--s-2)}
+/* Ajuda: vídeo do guia de batalha ao lado do texto; empilha em tela estreita */
+.tutorial{display:grid;gap:var(--s-4)}
+.tutorial video{display:block;width:100%;aspect-ratio:16/9;border:3px solid var(--couro);border-radius:var(--r2);background:var(--couro)}
+.tutorial-txt>p:first-child{margin:0 0 var(--s-3);font-weight:600}
+.tutorial-txt .botoes{margin-top:var(--s-4)}
+.tutorial-txt .peq{margin:var(--s-2) 0 0}
+.passos-combate{list-style:decimal;margin-top:var(--s-5);padding-top:var(--s-4);padding-left:26px;border-top:1px dashed var(--aro);gap:var(--s-2) var(--s-6)}
+.passos-combate li::marker{font-family:var(--display);color:var(--lacre)}
+@media(min-width:900px){.tutorial{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:center}.passos-combate{grid-template-columns:1fr 1fr;grid-auto-flow:row}}
 .contador-add,.add-item{display:grid;grid-template-columns:minmax(0,1fr) 80px;gap:var(--s-2);margin-top:var(--s-3)}
 .contador-add select,.contador-add .btn,.add-item .btn{grid-column:1/-1;justify-self:start}
 .contador-add input[type=number],.add-item input[type=number]{width:100%}
