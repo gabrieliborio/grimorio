@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { D, Ini, M, R, type Personagem } from "@/lib/rpg";
 import { acoes, bonusValido, itemPorId, slotSmite } from "./acoes";
-import { BtnRegra, Chip, type Check, Ix, Painel } from "./bits";
+import { BtnRegra, Chip, type Check, Ix, Painel, REPETIDAS } from "./bits";
 import { CATS, catDaFeat, catDaMagia, ORDEM_CATS, type Cat } from "./categorias";
 import { Emb, Ico } from "./icons";
 import { EspadasCruzadas, Fogueira } from "./ilustracoes";
@@ -163,7 +163,7 @@ function PassosAtaque() {
         </li>
       )}
       {u.acertou && c.nivel >= 2 && (
-        <li className={ps.ok ? "atual" : "feito"}>
+        <li className={ps.ok ? "atual" : u.smite ? "feito" : "pulado"}>
           {ps.ok ? (
             <>
               <span className="passo-txt">Destruição Divina? <Ix k="smite" /></span>
@@ -174,7 +174,7 @@ function PassosAtaque() {
                 <button type="button" className="btn sm c-ametista" onClick={A.smite}><Ico n="flame" /> Usar ({n}d8 radiante, 1 espaço)</button>
               </div>
             </>
-          ) : <span className="mut">{ps.msg}</span>}
+          ) : u.smite ? <>Destruição Divina usada.</> : <span>Sem Destruição Divina: {ps.msg.charAt(0).toLowerCase() + ps.msg.slice(1)}</span>}
         </li>
       )}
       {u.acertou && R.tem(c, "mag") && c.emCombate && !c.turno.derrubou && (
@@ -192,9 +192,10 @@ function CardArma({ id }: { id: string }) {
   const dano = dp.dados.map((d) => d.dado + (d.tipo !== dp.tipo ? " " + d.tipo : "")).join(" + ") + (dp.fixos.length ? (dp.dados.length ? " " : "") + (fixo >= 0 && dp.dados.length ? "+ " + fixo : String(fixo)) : "");
   const md = R.modoAtaque(c, it, ui.manual || 0, { voto: c.voto && ui.alvo.voto });
   const bon = c.emCombate && c.turno.atqBonus && !c.turno.atqBonus.feito ? bonusValido(c, c.turno.atqBonus.tipo, it) : null;
-  const origens: ("acao" | "bonus" | "reacao")[] = ["acao", ...(bon ? (["bonus"] as const) : []), ...(c.emCombate && (!W || W.c) ? (["reacao"] as const) : [])];
   const rot = { acao: atqLabel(c), bonus: "Ataque bônus", reacao: "Com a reação" };
   const chk = (o: string): Check => (o === "bonus" && bon && !bon.ok ? (bon as Check) : R.podeAtacar(c, o));
+  // ação e reação gastas valem para todas as armas: o motivo aparece uma vez só, no alto do painel
+  const origens = (["acao", ...(bon ? ["bonus"] : []), ...(c.emCombate && (!W || W.c) ? ["reacao"] : [])] as ("acao" | "bonus" | "reacao")[]).filter((o) => o === "bonus" || chk(o).ok);
   const principal = String((c.inv.find((i) => i.tipo === "arma" && i.eq) ?? { id: "des" }).id);
   const u = c.turno.ultimo, ativo = !!u && String(u.id) === id;
   const notas = ap.notas.concat(dp.notas).filter((n) => !/^Dano de [a-zà-ú]+\.$/.test(n)), props = W ? R.propriedades(W) : ["Soco, chute ou cabeçada"];
@@ -216,9 +217,9 @@ function CardArma({ id }: { id: string }) {
         {(md.vant.length > 0 || md.desv.length > 0 || notas.length > 0) && (
           <ul className="arma-notas peq">{[md.vant.length ? `Vantagem: ${md.vant.join(", ")}` : "", md.desv.length ? `Desvantagem: ${md.desv.join(", ")}` : "", ...notas].filter(Boolean).map((n) => <li key={n}>{n}</li>)}</ul>
         )}
-        <div className="botoes">
+        {origens.length > 0 && <div className="botoes">
           {origens.map((o) => <BtnRegra key={o} label={rot[o]} onClick={() => A.atq(id, o)} check={chk(o)} cls={o !== "acao" ? "sm" : id === principal && !passoPendente(c) ? "c-musgo" : ""} />)}
-        </div>
+        </div>}
         {!passoPendente(c) && origens.some((o) => chk(o).ok) && <details className="mesa-d20">
           <summary>Rolei o d20 na mesa</summary>
           <div className="mesa-grade">
@@ -406,6 +407,9 @@ export function TelaJogar() {
   const temMag = R.tem(c, "mag") && R.equipados(c, "arma").some((i) => { const W = R.arma(i.ref); return W && W.pes && W.c; });
   const armas = R.equipados(c, "arma");
   const smMag = c.smitePend ? R.magia(c.smitePend.n) : null;
+  const resta = (fim: number | null) => { const n = fim ? fim - c.rodada : 0; return n > 0 ? ` · ${n === 1 ? "última rodada" : `faltam ${n} rodadas`} (${R.tempoDe(n)})` : ""; };
+  // por que sumiu o botão de atacar das armas (incapacitado já tem aviso próprio; "já usou sua ação" já aparece no turno)
+  const travas = !c.emCombate || R.incapacitado(c) ? [] : [...new Set((["acao", "reacao"] as const).flatMap((o) => { const k = R.podeAtacar(c, o); return k.ok || REPETIDAS.includes(k.msg) ? [] : [k.msg]; }))];
   return (
     <>
       <CardTurno />
@@ -413,9 +417,9 @@ export function TelaJogar() {
       {c.pvAtual === 0 && !R.morto(c) && <CardMorte />}
       {(c.concentracao || c.armaSag || c.voto || c.smitePend) && (
         <div className="efeitos" aria-label="Efeitos ativos">
-          {c.concentracao && <span className="efeito"><Ico n="eye" /> Concentrado em <b>{c.concentracao}</b>{c.concFim ? ` até a rodada ${c.concFim}` : ""} <Ix k="conc" />{ui.cdConc ? <button type="button" className="btn sm c-ametista" onClick={A.trConc}>Teste de Con (CD {ui.cdConc})</button> : null}<button type="button" className="btn sm fantasma" onClick={A.pararConc}>Parar</button></span>}
-          {c.armaSag && <span className="efeito"><Ico n="spark" /> <b>Arma Sagrada</b>{c.armaSagFim ? ` até a rodada ${c.armaSagFim}` : ""} <Ix k="armaSag" /><button type="button" className="btn sm fantasma" onClick={A.armaSagFim}>Encerrar</button></span>}
-          {c.voto && <span className="efeito"><Ico n="target" /> <b>Voto de Inimizade</b>: vantagem contra o alvo <Ix k="voto" /><button type="button" className="btn sm fantasma" onClick={A.votoFim}>Encerrar</button></span>}
+          {c.concentracao && <span className="efeito"><Ico n="eye" /> Concentrado em <b>{c.concentracao}</b>{resta(c.concFim)} <Ix k="conc" />{ui.cdConc ? <button type="button" className="btn sm c-ametista" onClick={A.trConc}>Teste de Con (CD {ui.cdConc})</button> : null}<button type="button" className="btn sm fantasma" onClick={A.pararConc}>Parar</button></span>}
+          {c.armaSag && <span className="efeito"><Ico n="spark" /> <b>Arma Sagrada</b>{resta(c.armaSagFim)} <Ix k="armaSag" /><button type="button" className="btn sm fantasma" onClick={A.armaSagFim}>Encerrar</button></span>}
+          {c.voto && <span className="efeito"><Ico n="target" /> <b>Voto de Inimizade</b>: vantagem contra o alvo{resta(c.votoFim)} <Ix k="voto" /><button type="button" className="btn sm fantasma" onClick={A.votoFim}>Encerrar</button></span>}
           {c.smitePend && smMag && <span className="efeito"><Ico n="flame" /> <b>{c.smitePend.n}</b> pronta para o próximo acerto <Ix k={`magia:${M.indexOf(smMag)}`} /></span>}
         </div>
       )}
@@ -437,6 +441,7 @@ export function TelaJogar() {
             <button type="button" className="btn sm" onClick={A.rolar}>Rolar dados</button>
           </div>
         </div>
+        {travas.map((m) => <div key={m} className="motivo"><Ico n="lock" /> {m}</div>)}
         <div className="armas-lista">
           {armas.length ? armas.map((i) => <CardArma key={i.id} id={String(i.id)} />) : <p className="mut peq">Nenhuma arma em mãos. Equipe uma em Preparar, na parte de Equipamento.</p>}
           <CardArma id="des" />

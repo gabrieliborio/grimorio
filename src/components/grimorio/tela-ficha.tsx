@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { D, R } from "@/lib/rpg";
 import { acoes } from "./acoes";
 import { BtnRegra, Ix, Painel, Stat } from "./bits";
@@ -28,7 +28,7 @@ function dica(c: NonNullable<ReturnType<typeof useStore>["C"]>): [string, ReactN
 }
 
 export function CardMorte() {
-  const s = useStore(), A = acoes(s), c = s.C!;
+  const s = useStore(), A = acoes(s), c = s.C!, [mesa, setMesa] = useState("");
   const pode = c.morte.s >= 3 ? { ok: false, msg: "Você está estável: não precisa mais rolar." } : c.emCombate && c.turno.morte ? { ok: false, msg: "Você já fez o teste deste turno (é um por turno)." } : { ok: true };
   return (
     <div className="card aviso">
@@ -38,8 +38,15 @@ export function CardMorte() {
         {" "}Falhas <span className="pips">{[0, 1, 2].map((i) => <span key={i} className={`pip ${c.morte.f > i ? "mal" : "vazio"}`} />)}</span>
       </div>
       <div style={{ marginTop: 8 }}>
-        <BtnRegra label="Rolar teste contra a morte" onClick={A.morte} check={pode} cls="p" />
+        <BtnRegra label="Rolar teste contra a morte" onClick={() => A.morte()} check={pode} cls="p" />
       </div>
+      {pode.ok && <details className="mesa-d20">
+        <summary>Rolei o d20 na mesa</summary>
+        <div className="linha" style={{ marginTop: 6 }}>
+          <input type="number" min={1} max={20} placeholder="1 a 20" value={mesa} onChange={(e) => setMesa(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (A.morte(+mesa), setMesa(""))} aria-label="Número que saiu no d20" style={{ width: 90 }} />
+          <button type="button" className="btn sm" onClick={() => { A.morte(+mesa); setMesa(""); }}>Marcar resultado</button>
+        </div>
+      </details>}
     </div>
   );
 }

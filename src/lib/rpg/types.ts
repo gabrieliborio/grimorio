@@ -119,6 +119,7 @@ export interface Personagem {
   armaSag: boolean;
   armaSagFim: number | null;
   voto: boolean;
+  votoFim: number | null;
   trocaLiberada: boolean;
   idSeq: number;
   iniciativa?: OrdemIniciativa | null;

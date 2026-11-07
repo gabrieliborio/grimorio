@@ -170,8 +170,10 @@ function criar(s: Store) {
       ui.cdConc = 0;
       fim();
     },
-    morte() {
-      const c = C(), r = R.testeMorte(c);
+    /** sem número: o app rola; com número: o d20 que saiu na mesa */
+    morte(mesa?: number) {
+      if (mesa !== undefined && !(Number.isInteger(mesa) && mesa >= 1 && mesa <= 20)) return toast("Digite o número que saiu no d20 (de 1 a 20).", "lacre", "x");
+      const c = C(), r = R.testeMorte(c, mesa ? () => (mesa - 0.5) / 20 : undefined);
       if (!r.ok) return bloq(r);
       const t = { vinte: <>→ <b>20 natural!</b> Você volta com 1 PV.</>, um: <>→ <b>1 natural</b>: conta duas falhas.</>, sucesso: <>→ sucesso (10 ou mais).</>, falha: <>→ falha (9 ou menos).</> }[r.res as "vinte" | "um" | "sucesso" | "falha"];
       const m: ReactNode[] = [<><Ico n="skull" /> Teste contra a morte: d20 [{r.d}] {t}</>];
@@ -315,6 +317,7 @@ function criar(s: Store) {
     },
     votoFim() {
       C().voto = false;
+      C().votoFim = null;
       ui.alvo.voto = false;
       fim();
     },
@@ -400,8 +403,9 @@ function criar(s: Store) {
         toast(<><Ico n="spark" /> Arma Sagrada ativa por 1 minuto (10 rodadas): +{Math.max(1, R.m(c, "car"))} nos ataques e sua arma vira mágica.</>);
       } else if (id === "voto") {
         c.voto = true;
+        c.votoFim = c.emCombate ? c.rodada + 10 : null;
         ui.alvo.voto = true;
-        toast(<><Ico n="target" /> Voto de Inimizade: vantagem nos ataques contra esse alvo por 1 minuto. Marque &quot;Alvo do Voto&quot; ao atacá-lo.</>);
+        toast(<><Ico n="target" /> Voto de Inimizade: vantagem nos ataques contra esse alvo por 1 minuto (10 rodadas). Marque &quot;Alvo do Voto&quot; ao atacá-lo.</>);
       } else toast(<>Usado. Efeitos com teste de resistência usam sua CD {R.cd(c)}. <Ix k="cd" /></>);
       fim();
     },

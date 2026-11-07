@@ -41,11 +41,13 @@ function ItemInv({ i }: { i: Item }) {
     extra = <div className="peq mut">Armadura {a.cat}, CA {a.ca}{a.des === "full" ? " + Des" : a.des === "max2" ? " + Des (máx. 2)" : ""}{a.forca ? `, pede Força ${a.forca}` : ""}{a.furt ? ", desvantagem em Furtividade" : ""}</div>;
   }
   if (i.tipo === "escudo") extra = <div className="peq mut">+2 na CA (ocupa uma mão)</div>;
+  const poc = i.tipo === "item" ? D.pocoes.find((p) => p.n === i.nome) : undefined;
   return (
     <div className={`item-inv ${extra ? "com-extra" : ""}`}>
       <span className={`slot ${i.eq ? "eq" : ""}`} title={i.eq ? "Equipado" : undefined}><Emb n={embItem(i)} />{i.qtd > 1 ? <span className="qtd">{i.qtd}</span> : null}</span>
       <div>
         <b>{i.nome}</b> {i.eq ? <Chip c="sel">equipado</Chip> : null}{i.valor ? <Chip c="valor">{i.valor.toLocaleString("pt-BR")} po{i.qtd > 1 ? ` cada (${(i.valor * i.qtd).toLocaleString("pt-BR")} po)` : ""}</Chip> : null}{extra}
+        {poc ? <div className="peq mut nota-item">Poção {poc.r}. {poc.d} Beber ou dar a alguém custa uma ação.</div> : null}
         {i.nota ? <div className="peq mut nota-item">{i.nota}</div> : null}
       </div>
       <div className="acoes-item">
@@ -108,6 +110,7 @@ export function TelaInv() {
                 <option value="escudo:Escudo">Escudo (+2 CA)</option>
               </optgroup>
               <optgroup label="Pacotes"><option value="pacote:sacerdote">Pacote de sacerdote</option><option value="pacote:aventureiro">Pacote de aventureiro</option></optgroup>
+              <optgroup label="Poções">{D.pocoes.map((p) => <option key={p.n} value={`item:${p.n}`}>{p.n} ({p.r})</option>)}</optgroup>
               <optgroup label="Itens comuns">{D.itensComuns.map((n) => <option key={n} value={`item:${n}`}>{n}</option>)}</optgroup>
             </select>
             <input type="number" value={qtd} min={1} onChange={(e) => setQtd(e.target.value)} aria-label="Quantidade" />

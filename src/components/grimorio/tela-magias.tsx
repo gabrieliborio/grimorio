@@ -67,7 +67,7 @@ export function MagiaLinha({ m, prep = false }: { m: Magia; prep?: boolean }) {
           <ChipCat cat={cat} /> <ChipEco eco={ecoDaMagia(m)} /> <ChipCusto tipo="espaco">{m.l}° espaço</ChipCusto>
           {m.c ? <Chip c="magia">Concentração</Chip> : null} {quando ? <Chip>{quando}</Chip> : null}
         </div>
-        <div className="peq mut">{m.a} · {m.d}</div>
+        <div className="peq mut">{m.a} · {m.d}{(R.rodadasDe(m.d) ?? 0) > 1 && (R.rodadasDe(m.d) ?? 0) <= 100 ? ` (${R.rodadasDe(m.d)} rodadas)` : ""}</div>
         <div className="desc">{m.s}</div>
         <ConjurarEscolha m={m} />
       </div>

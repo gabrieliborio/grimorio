@@ -115,6 +115,7 @@ c.pvAtual = 0; assert(!R.descansoLongo(c).ok, 'precisa de 1 PV');
 R.iniciarCombate(c); assert(R.testeMorte(c, () => 0.6).ok && !R.testeMorte(c).ok, 'um teste por turno');
 R.novoTurno(c); R.testeMorte(c, () => 0.6); R.novoTurno(c); R.testeMorte(c, () => 0.6);
 assert.strictEqual(c.morte.s, 3); assert(!R.descansoCurto(c).ok, 'sem descanso em combate');
+for (let d = 1; d <= 20; d++) { const x = ate(mk(), 1); x.pvAtual = 0; assert.strictEqual((R.testeMorte(x, () => (d - 0.5) / 20) as { d: number }).d, d, 'd20 da mesa vira o mesmo número'); }
 R.encerrarCombate(c); R.cura(c, 5); assert(R.descansoLongo(c).ok && c.trocaLiberada, 'troca liberada após descanso longo');
 assert(!R.subirNivel(Object.assign(c, { emCombate: true }), { hp: 6 }).ok, 'não sobe de nível em combate'); c.emCombate = false;
 c.pvAtual = 5; assert(R.dano(c, 5 + R.maxPV(c)).mortoInstantaneo, 'dano maciço');
@@ -153,4 +154,14 @@ console.log('OK: regras passaram');
   R.addItem(c, { nome: 'Cálice de Selenita', valor: 60, nota: 'da cripta' });
   assert.equal(c.inv.find(i => i.nome === 'Cálice de Selenita').qtd, 2);
   assert.equal(R.valorItens(c), 120);
+}
+
+// --- duração em rodadas (1 rodada = 6 s) ---
+assert.deepStrictEqual(['1 rodada', '1 min', '10 min', '1 hora', '8 horas', 'Instantânea', '30 dias'].map(R.rodadasDe), [1, 10, 100, 600, 4800, null, null]);
+assert.deepStrictEqual([9, 10, 15, 600].map(R.tempoDe), ['54 s', '1 min', '1 min 30 s', '1 h']);
+{
+  const v = ate(mk(), 3); R.iniciarCombate(v); v.voto = true; v.votoFim = v.rodada + 10;
+  for (let i = 0; i < 9; i++) R.novoTurno(v);
+  assert(v.voto, 'Voto ainda vale no 10° turno');
+  R.novoTurno(v); assert(!v.voto && v.votoFim === null, 'Voto acaba no início do turno 1 minuto depois');
 }

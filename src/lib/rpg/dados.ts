@@ -250,7 +250,35 @@ const pacotes: Record<string, string[]> = {
   sacerdote: ['Mochila', 'Cobertor', '10 velas', 'Caixa de fogo', 'Caixa de esmolas', '2 blocos de incenso', 'Incensário', 'Vestes', '2 dias de rações', 'Cantil'],
   aventureiro: ['Mochila', 'Pé de cabra', 'Martelo', '10 pítons', '10 tochas', 'Caixa de fogo', '10 dias de rações', 'Cantil', 'Corda de cânhamo 15 m'],
 };
-const itensComuns = ['Símbolo sagrado', 'Poção de cura', 'Água benta', 'Tochas (10)', 'Rações (1 dia)', 'Corda de cânhamo 15 m', 'Diamante (300 po) para Revivificar', 'Kit de primeiros-socorros', 'Mochila', 'Cantil'];
+// Poções do Guia do Mestre (SRD 5.1). Beber ou dar a alguém: ação (Usar um objeto). Só a de cura tem preço no Livro do Jogador.
+const pocoes: { n: string; r: string; d: string }[] = [
+  { n: 'Poção de cura', r: 'comum', d: 'Recupera 2d4 + 2 PV. Custa 50 po.' },
+  { n: 'Poção de cura maior', r: 'incomum', d: 'Recupera 4d4 + 4 PV.' },
+  { n: 'Poção de cura superior', r: 'rara', d: 'Recupera 8d4 + 8 PV.' },
+  { n: 'Poção de cura suprema', r: 'muito rara', d: 'Recupera 10d4 + 20 PV.' },
+  { n: 'Poção de escalada', r: 'comum', d: '1 hora: deslocamento de escalada igual ao de caminhada e vantagem em Atletismo para escalar.' },
+  { n: 'Poção de amizade animal', r: 'incomum', d: '1 hora: pode conjurar Amizade Animal à vontade (CD 13).' },
+  { n: 'Poção de crescimento', r: 'incomum', d: '1d4 horas: efeito de Aumentar da magia Aumentar/Reduzir, sem concentração.' },
+  { n: 'Poção de respirar na água', r: 'incomum', d: '1 hora: respira debaixo d\'água.' },
+  { n: 'Poção de resistência', r: 'incomum', d: '1 hora: resistência a um tipo de dano (o Mestre diz qual).' },
+  { n: 'Poção de veneno', r: 'incomum', d: 'Parece uma poção de cura. Quem bebe sofre 3d6 de veneno e faz TR de Constituição CD 13; se falhar, fica envenenado Envenenado, sofre 3d6 de veneno no início de cada turno. No fim de cada turno repete o TR: cada sucesso tira 1d6 desse dano, e o veneno acaba quando chega a zero.' },
+  { n: 'Poção de força do gigante da colina', r: 'incomum', d: '1 hora: Força vira 21.' },
+  { n: 'Poção de força do gigante de pedra/gelo', r: 'rara', d: '1 hora: Força vira 23.' },
+  { n: 'Poção de força do gigante de fogo', r: 'rara', d: '1 hora: Força vira 25.' },
+  { n: 'Poção de força do gigante das nuvens', r: 'muito rara', d: '1 hora: Força vira 27.' },
+  { n: 'Poção de força do gigante das tempestades', r: 'lendária', d: '1 hora: Força vira 29.' },
+  { n: 'Poção de clarividência', r: 'rara', d: 'Efeito da magia Clarividência.' },
+  { n: 'Poção de diminuição', r: 'rara', d: '1d4 horas: efeito de Reduzir da magia Aumentar/Reduzir, sem concentração.' },
+  { n: 'Poção de forma gasosa', r: 'rara', d: '1 hora: efeito da magia Forma Gasosa, sem concentração. Pode encerrar com uma ação bônus.' },
+  { n: 'Poção de heroísmo', r: 'rara', d: '1 hora: 10 PV temporários e efeito da magia Bênção, sem concentração.' },
+  { n: 'Poção de leitura da mente', r: 'rara', d: '1 minuto: efeito da magia Detectar Pensamentos (CD 13).' },
+  { n: 'Poção de invisibilidade', r: 'muito rara', d: '1 hora: invisível. Acaba se você atacar ou conjurar uma magia.' },
+  { n: 'Poção de longevidade', r: 'muito rara', d: 'Rejuvenesce 1d6 + 6 anos. A cada nova dose, 10% de chance (cumulativo) de envelhecer em vez disso.' },
+  { n: 'Poção de velocidade', r: 'muito rara', d: '1 minuto: efeito da magia Velocidade, sem concentração.' },
+  { n: 'Poção de vitalidade', r: 'muito rara', d: 'Remove exaustão e cura doenças e venenos. Por 24 horas, cada Dado de Vida gasto cura o máximo.' },
+  { n: 'Poção de voo', r: 'muito rara', d: '1 hora: deslocamento de voo igual ao de caminhada; pode pairar. Se acabar no ar, você cai.' },
+];
+const itensComuns = ['Símbolo sagrado', 'Água benta', 'Tochas (10)', 'Rações (1 dia)', 'Corda de cânhamo 15 m', 'Diamante (300 po) para Revivificar', 'Kit de primeiros-socorros', 'Mochila', 'Cantil'];
 
 // ---------- Condições ----------
 const condicoes: [string, string][] = [
@@ -316,4 +344,4 @@ const primeiroCombate = [
   'Terminou a luta? Descanso curto (1 h) recupera Canalizar Divindade. Descanso longo recupera tudo.',
 ];
 
-export const D = { attrs, attrDesc, pericias, periciasClasse, periciaDesc, xp, espacos, nivelASI, racas, antecedentes, estilos, classe, canalizar, juramentos, talentos, armas, armaduras, pacotes, itensComuns, condicoes, glossario, primeiroCombate, idiomasRaca, antExtras, distancias };
+export const D = { attrs, attrDesc, pericias, periciasClasse, periciaDesc, xp, espacos, nivelASI, racas, antecedentes, estilos, classe, canalizar, juramentos, talentos, armas, armaduras, pacotes, pocoes, itensComuns, condicoes, glossario, primeiroCombate, idiomasRaca, antExtras, distancias };

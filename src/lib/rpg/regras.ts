@@ -333,7 +333,8 @@ export const conjurar = (c: Personagem, nomeMagia: string, slot: number) => {
     if (c.concentracao && c.concentracao !== mg.n) aviso = `Você parou de se concentrar em ${c.concentracao} (só dá para manter uma magia de concentração).`;
     encerrarConc(c);
     c.concentracao = mg.n;
-    if (c.emCombate) c.concFim = mg.d === '1 min' ? c.rodada + 10 : mg.d === '1 rodada' ? c.rodada + 1 : null;
+    const n = rodadasDe(mg.d);
+    if (c.emCombate) c.concFim = n ? c.rodada + n : null;
   }
   if (mg.smite) c.smitePend = { n: mg.n, slot };
   return { ok: true as const, msg: `${mg.n} conjurada com espaço de ${slot}°.`, aviso };
@@ -342,13 +343,19 @@ export const conjurar = (c: Personagem, nomeMagia: string, slot: number) => {
 // ---------- economia do turno ----------
 export const turnoVazio = () => ({ acao: false, bonus: false, reacao: false, objeto: false, mov: 0, disparada: false, ataquesRest: 0, atacou: false, armasUsadas: [], atqBonus: null, magia: false, magiaBonus: false, morte: false, esquiva: false, ultimo: null });
 export const iniciarCombate = (c: Personagem) => { c.emCombate = true; c.rodada = 0; c.trocaLiberada = false; return novoTurno(c); };
-export const encerrarCombate = (c: Personagem) => { c.emCombate = false; c.turno = turnoVazio(); c.concFim = null; c.armaSagFim = null; };
+export const encerrarCombate = (c: Personagem) => { c.emCombate = false; c.turno = turnoVazio(); c.concFim = null; c.armaSagFim = null; c.votoFim = null; };
+/** 1 rodada = 6 segundos (a vez de todos): "1 min" = 10, "10 min" = 100, "1 hora" = 600. null: instantânea ou dias */
+export const rodadasDe = (d: string) => { const m = /^(\d+) (rodada|min|hora)/.exec(d); return m ? +m[1] * { rodada: 1, min: 10, hora: 600 }[m[2] as 'rodada' | 'min' | 'hora'] : null; };
+/** rodadas em tempo de jogo: 9 → "54 s", 15 → "1 min 30 s" */
+export const tempoDe = (n: number) => { const s = n * 6; return [Math.floor(s / 3600) && `${Math.floor(s / 3600)} h`, Math.floor(s % 3600 / 60) && `${Math.floor(s % 3600 / 60)} min`, s % 60 && `${s % 60} s`].filter(Boolean).join(' ') || '0 s'; };
 export const novoTurno = (c: Personagem) => {
   const msgs = [];
   c.turno = turnoVazio(); // ação, ação bônus, movimento e reação voltam no início do seu turno
   c.rodada = (c.rodada || 0) + 1;
-  if (c.concFim && c.rodada > c.concFim) { msgs.push(`${c.concentracao} acabou (durou o tempo máximo).`); encerrarConc(c); }
-  if (c.armaSagFim && c.rodada > c.armaSagFim) { c.armaSag = false; c.armaSagFim = null; msgs.push('Arma Sagrada acabou (1 minuto).'); }
+  // o efeito acaba no início do seu turno, N rodadas depois de começar
+  if (c.concFim && c.rodada >= c.concFim) { msgs.push(`${c.concentracao} acabou (durou o tempo máximo).`); encerrarConc(c); }
+  if (c.armaSagFim && c.rodada >= c.armaSagFim) { c.armaSag = false; c.armaSagFim = null; msgs.push('Arma Sagrada acabou (1 minuto).'); }
+  if (c.votoFim && c.rodada >= c.votoFim) { c.voto = false; c.votoFim = null; msgs.push('Voto de Inimizade acabou (1 minuto).'); }
   return msgs;
 };
 const MSG = { acao: 'Você já usou sua ação neste turno.', bonus: 'Você já usou sua ação bônus neste turno.', reacao: 'Você já usou sua reação (ela volta no início do seu próximo turno).' };
@@ -530,7 +537,7 @@ export const descansoLongo = (c: Personagem) => {
   c.espacosUsados = [0, 0, 0, 0, 0];
   c.usos = { sentido: 0, cura: 0, canalizar: 0, toque: 0, capstone: 0, sentinela: 0 };
   c.dvGastos = Math.max(0, c.dvGastos - Math.max(1, Math.floor(c.nivel / 2)));
-  encerrarConc(c); c.armaSag = false; c.voto = false;
+  encerrarConc(c); c.armaSag = false; c.voto = false; c.votoFim = null;
   c.trocaLiberada = c.nivel >= 2;
   (c.contadores || []).forEach(x => { x.usado = 0; });
   return { ok: true as const };
@@ -680,7 +687,7 @@ export const novoPersonagem = (o: NovoPersonagem): Personagem => {
     estilo: null, juramento: null, talentos: [], hpGanhos: [], pvAtual: 0, pvTemp: 0, dvGastos: 0, morte: { s: 0, f: 0 }, exaustao: 0,
     espacosUsados: [0, 0, 0, 0, 0], usos: { sentido: 0, cura: 0, canalizar: 0, toque: 0, capstone: 0, sentinela: 0 },
     preparadas: [], concentracao: null, concFim: null, smitePend: null, inv: [], po: ant.po, condicoes: [], contadores: [],
-    turno: turnoVazio(), emCombate: false, rodada: 0, armaSag: false, armaSagFim: null, voto: false, trocaLiberada: false, idSeq: 1,
+    turno: turnoVazio(), emCombate: false, rodada: 0, armaSag: false, armaSagFim: null, voto: false, votoFim: null, trocaLiberada: false, idSeq: 1,
   };
   (raca.rec || []).forEach(x => c.contadores.push({ ...x, usado: 0 }));
   if (o.talentoId) {
