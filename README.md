@@ -3,7 +3,29 @@
 Documentação de estudo do **Livro do Jogador de D&D 5ª edição (2014)**, a partir do PDF `~/Documents/PDF/LDJ.pdf` (tradução de fãs, 315 páginas), com um aprofundamento completo na classe **Paladino**.
 
 ## 🎮 App: ficha e guia de jogo interativo
-**[app/index.html](app/index.html)**: abra no navegador. Mostra seu inventário, o que pode usar no combate, passivas, espaços de magia, guia de subida de nível e rola ataques e dano por você. Instruções em [app/LEIA-ME.md](app/LEIA-ME.md).
+App web (Next.js + TypeScript + Tailwind + shadcn/ui + Supabase), na mesma estrutura do `acelerium-relatorio`. Mostra seu inventário, o que pode usar no combate, passivas, espaços de magia, guia de subida de nível e rola ataques e dano por você. O personagem fica no **banco (Supabase)**, nas tabelas `rpg_*`. **Não há login**: o servidor acessa o banco com a chave secreta (veja a segurança abaixo).
+
+```bash
+npm install
+cp .env.local.example .env.local   # preencha a URL e a chave secreta do Supabase
+npm run dev                        # http://localhost:3000
+npm test                           # regras (src/lib/rpg)
+npm run build
+```
+
+| Pasta | O que tem |
+|---|---|
+| `src/lib/rpg/` | Regras do paladino em TypeScript (`dados`, `magias`, `regras`) + teste |
+| `src/components/grimorio/` | Telas em React. O app é um livro: as páginas **Jogar** (turno, ordem de iniciativa, ataques, o que usar agora, descanso), **Ficha** (perícias, sentidos, proficiências e idiomas, defesas, condições, anotações, características), **Preparar** (magias, equipamento, contadores) e **Ajuda** abrem pelas abas de papel no alto do livro; subir de nível em janela; placa do herói no desktop. Só tema claro |
+| `src/lib/rpg/fontes.ts` | Página do Livro do Jogador de cada magia, habilidade, talento, raça, antecedente, condição e regra (aparece no ⓘ) |
+| `src/app/` | Rotas: `/` (app) e `/api/personagem` (+ `/versoes`) · `src/lib/supabase/admin.ts` é o único acesso ao banco |
+| `supabase/migrations/` | SQL das tabelas `rpg_personagens` e `rpg_versoes` ([guia](supabase/LEIA-ME.md)) |
+| `design-system/` | Tokens, componentes e ícones do tema Grimório (importados pelo CSS do app) |
+| `e2e/` | Teste de ponta a ponta com Supabase simulado ([guia](e2e/LEIA-ME.md)) |
+
+Variáveis de ambiente (também na Vercel): `NEXT_PUBLIC_SUPABASE_URL` e `SUPABASE_SECRET_KEY` (chave secreta, só no servidor). Não há usuário nem login: o banco guarda uma única linha de personagem.
+
+> **Segurança:** sem login, quem souber o endereço do site lê e edita o personagem. Na Vercel, ligue **Deployment Protection** (Vercel Authentication ou senha) no projeto para restringir o acesso.
 
 ## 🛡️ Paladino (foco principal)
 | # | Arquivo | Conteúdo |
